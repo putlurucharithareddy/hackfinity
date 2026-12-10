@@ -22,7 +22,7 @@ export async function SiteNavbar() {
         Dashboard
       </Link>
       {isSuperAdmin && (
-        <Link href="/admin" className={ghostButtonClass}>
+        <Link href="/super-admin/dashboard" className={ghostButtonClass}>
           Admin
         </Link>
       )}

@@ -24,6 +24,9 @@ export function SiteFooter() {
           <Link href="/sign-up?type=organizer" className="hover:text-foreground">
             Host an event
           </Link>
+          <Link href="/super-admin/login" className="hover:text-foreground">
+            Super admin
+          </Link>
         </nav>
       </div>
     </footer>

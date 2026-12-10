@@ -52,7 +52,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             Browse events
           </Link>
           {isAdmin && (
-            <Link href="/admin" className={primarySubmitClass}>
+            <Link href="/super-admin/dashboard" className={primarySubmitClass}>
               Review queue
             </Link>
           )}

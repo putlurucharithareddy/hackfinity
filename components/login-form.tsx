@@ -56,6 +56,12 @@ export function LoginForm({ notice }: { notice?: string }) {
           Create an account
         </Link>
       </p>
+      <p className="text-center text-sm text-muted-foreground">
+        Admin or organizer reviewer?{' '}
+        <Link href="/super-admin/login" className="font-medium text-foreground underline underline-offset-4">
+          Super admin sign in
+        </Link>
+      </p>
     </form>
   )
 }

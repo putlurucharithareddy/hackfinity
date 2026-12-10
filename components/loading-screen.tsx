@@ -22,7 +22,7 @@ const LOADING_MESSAGES = [
   'Loading Hackfinity Platform...',
   'Almost Ready...',
 ] as const
-const GATED_PATHS = ['/login', '/sign-up', '/dashboard', '/admin']
+const GATED_PATHS = ['/login', '/sign-up', '/dashboard', '/super-admin']
 const RING_CIRCUMFERENCE = 603.2
 const PARTICLES = Array.from({ length: 16 }, (_, index) => ({
   left: `${(index * 37) % 100}%`,
