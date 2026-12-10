@@ -1,16 +1,27 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useEffect } from 'react'
 import { signIn } from '@/app/auth/actions'
+import { useLoadingScreen } from '@/components/loading-screen'
 import { Field, FormError, inputClass } from '@/components/form-controls'
 import { SubmitButton } from '@/components/submit-button'
 
 export function LoginForm({ notice }: { notice?: string }) {
   const [state, formAction] = useActionState(signIn, null)
+  const { startLoading, stopLoading } = useLoadingScreen()
+
+  useEffect(() => {
+    if (state?.error) stopLoading()
+  }, [state, stopLoading])
+
+  const submitWithLoading = (formData: FormData) => {
+    startLoading()
+    formAction(formData)
+  }
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form action={submitWithLoading} className="flex flex-col gap-5">
       {notice && (
         <p role="status" className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
           {notice}

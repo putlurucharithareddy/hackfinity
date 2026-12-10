@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { signUp } from '@/app/auth/actions'
+import { useLoadingScreen } from '@/components/loading-screen'
 import { Field, FormError, inputClass, textareaClass } from '@/components/form-controls'
 import { SubmitButton } from '@/components/submit-button'
 
@@ -17,9 +18,19 @@ export function SignUpForm({ initialType }: { initialType: AccountType }) {
   const [state, formAction] = useActionState(signUp, null)
   const [accountType, setAccountType] = useState<AccountType>(initialType)
   const isOrganizer = accountType === 'organizer'
+  const { startLoading, stopLoading } = useLoadingScreen()
+
+  useEffect(() => {
+    if (state?.error) stopLoading()
+  }, [state, stopLoading])
+
+  const submitWithLoading = (formData: FormData) => {
+    startLoading()
+    formAction(formData)
+  }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={submitWithLoading} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium text-foreground">I am joining as</legend>
         <div className="grid gap-3 sm:grid-cols-2">
