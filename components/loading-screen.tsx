@@ -15,7 +15,6 @@ import {
 
 const LOADING_SEQUENCE_MS = 5000
 const TEAM_NAME = 'INFINITY CODERS'
-const TEAM_MEMBERS = '[INSERT YOUR TEAM MEMBER NAMES]'
 const LOADING_MESSAGES = [
   'Initializing AI Agent...',
   'Preparing Intelligence...',
@@ -176,10 +175,7 @@ function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps)
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-xl font-semibold tracking-wide text-foreground">{TEAM_NAME}</p>
-          <p className="text-sm text-muted-foreground">{TEAM_MEMBERS}</p>
-        </div>
+        <p className="text-xl font-semibold tracking-wide text-foreground">{TEAM_NAME}</p>
 
         <p key={messageIndex} className="loading-message h-6 font-mono text-sm text-primary">
           {LOADING_MESSAGES[messageIndex]}
