@@ -175,7 +175,10 @@ function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps)
           </div>
         </div>
 
-        <p className="text-xl font-semibold tracking-wide text-foreground">{TEAM_NAME}</p>
+        <p className="text-base tracking-wide text-muted-foreground">
+          Created by{' '}
+          <span className="font-semibold text-primary drop-shadow-[0_0_10px_var(--primary)]">{TEAM_NAME}</span>
+        </p>
 
         <p key={messageIndex} className="loading-message h-6 font-mono text-sm text-primary">
           {LOADING_MESSAGES[messageIndex]}
