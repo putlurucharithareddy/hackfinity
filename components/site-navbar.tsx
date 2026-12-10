@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
@@ -46,12 +47,13 @@ export async function SiteNavbar() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="HACKFINITY home">
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-lg bg-primary font-display text-base font-bold text-primary-foreground"
-          >
-            H
-          </span>
+          <Image
+            src="/images/team-logo.jpeg"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-full"
+          />
           <span className="font-display text-lg font-bold tracking-tight">HACKFINITY</span>
         </Link>
 
