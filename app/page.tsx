@@ -6,16 +6,17 @@ import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { ProblemCard } from '@/components/problem-card'
 import { SectorCard } from '@/components/sector-card'
 import { EVENT_TYPES } from '@/lib/constants'
-import { getProblemStatements, getPublishedEvents, getSectorsWithCounts } from '@/lib/data'
+import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
 
 export default async function HomePage() {
   const [sectors, events, statements] = await Promise.all([
-    getSectorsWithCounts(),
+    getSectorsWithEventCounts(),
     getPublishedEvents({}),
     getProblemStatements({}),
   ])
 
   const upcomingEvents = events.slice(0, 3)
+  const sectorNames = new Map(sectors.map((sector) => [sector.slug, sector.name]))
   const featuredStatements = statements.slice(0, 3)
 
   return (
@@ -82,7 +83,7 @@ export default async function HomePage() {
               Explore by sector
             </h2>
             <p className="max-w-2xl text-muted-foreground">
-              Each sector groups curated problem statements you can build from, with difficulty and suggested stacks.
+              Pick a sector to see every published event in it.
             </p>
           </div>
           <Link href="/problem-statements" className="text-sm font-medium text-accent hover:text-accent/80">
@@ -108,7 +109,11 @@ export default async function HomePage() {
         {upcomingEvents.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {upcomingEvents.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <EventCard
+                key={event.id}
+                event={event}
+                sectorName={event.sector_slug ? sectorNames.get(event.sector_slug) : undefined}
+              />
             ))}
           </div>
         ) : (

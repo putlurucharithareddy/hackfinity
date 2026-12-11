@@ -24,8 +24,10 @@ export function EventForm({ sectors }: { sectors: Pick<Sector, 'slug' | 'name'>[
         <input id="organizerName" name="organizerName" required maxLength={160} className={inputClass} />
       </Field>
       <Field id="sectorSlug" label="Sector">
-        <select id="sectorSlug" name="sectorSlug" defaultValue="" className={inputClass}>
-          <option value="">No specific sector</option>
+        <select id="sectorSlug" name="sectorSlug" required defaultValue="" className={inputClass}>
+          <option value="" disabled>
+            Choose a sector
+          </option>
           {sectors.map((sector) => (
             <option key={sector.slug} value={sector.slug}>
               {sector.name}

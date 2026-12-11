@@ -37,6 +37,7 @@ export async function createEvent(_previous: EventFormState, formData: FormData)
   const deadline = toIsoDate(readField(formData, 'registrationDeadline'))
   const eventDate = toIsoDate(readField(formData, 'eventDate'))
 
+  if (!sectorSlug) return { error: 'Choose a sector for this event.' }
   if (title.length < 3 || title.length > 160) return { error: 'Title must be 3 to 160 characters.' }
   if (!organizerName || organizerName.length > 160) return { error: 'Enter the organizer name (up to 160 characters).' }
   if (!isOneOf(EVENT_TYPES, eventType)) return { error: 'Choose a valid event type.' }
@@ -62,6 +63,9 @@ export async function createEvent(_previous: EventFormState, formData: FormData)
   } = await supabase.auth.getUser()
   if (!user) return { error: 'Log in to create an event.' }
 
+  const { data: sector } = await supabase.from('sectors').select('slug').eq('slug', sectorSlug).maybeSingle()
+  if (!sector) return { error: 'Choose a valid sector.' }
+
   const slugBase = slugify(title) || 'event'
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`
 
@@ -70,7 +74,7 @@ export async function createEvent(_previous: EventFormState, formData: FormData)
     slug,
     title,
     organizer_name: organizerName,
-    sector_slug: sectorSlug || null,
+    sector_slug: sectorSlug,
     event_type: eventType as EventType,
     mode: mode as EventMode,
     difficulty: difficulty as Difficulty,

@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
-import { getPublishedEvents, getSectors } from '@/lib/data'
+import { getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -19,6 +19,14 @@ type SearchParams = {
   sector?: string | string[]
 }
 
+function sectorChipClass(active: boolean) {
+  return `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+    active
+      ? 'border-primary bg-primary text-primary-foreground'
+      : 'border-border text-muted-foreground hover:border-primary hover:text-foreground'
+  }`
+}
+
 export default async function EventsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams
   const query = firstParam(params.q) ?? ''
@@ -29,8 +37,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const type = (EVENT_TYPES as readonly string[]).includes(rawType) ? rawType : ''
   const mode = (EVENT_MODES as readonly string[]).includes(rawMode) ? rawMode : ''
 
-  const [sectors, events] = await Promise.all([getSectors(), getPublishedEvents({ query, type, mode, sector })])
+  const [sectors, events] = await Promise.all([
+    getSectorsWithEventCounts(),
+    getPublishedEvents({ query, type, mode, sector }),
+  ])
   const hasFilters = Boolean(query || type || mode || sector)
+  const sectorNames = new Map(sectors.map((item) => [item.slug, item.name]))
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6">
@@ -40,6 +52,28 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           Hackathons, competitions and workshops from organizers the HACKFINITY team has reviewed.
         </p>
       </header>
+
+      <nav aria-label="Browse events by sector">
+        <ul className="flex flex-wrap gap-2">
+          <li>
+            <Link href="/events" aria-current={sector ? undefined : 'page'} className={sectorChipClass(!sector)}>
+              All sectors
+            </Link>
+          </li>
+          {sectors.map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={`/events?sector=${encodeURIComponent(item.slug)}`}
+                aria-current={sector === item.slug ? 'page' : undefined}
+                className={sectorChipClass(sector === item.slug)}
+              >
+                {item.name}
+                <span className="text-xs opacity-80">({item.eventCount})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <form
         role="search"
@@ -110,7 +144,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       {events.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard
+              key={event.id}
+              event={event}
+              sectorName={event.sector_slug ? sectorNames.get(event.sector_slug) : undefined}
+            />
           ))}
         </div>
       ) : (

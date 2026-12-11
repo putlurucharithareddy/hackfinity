@@ -12,6 +12,8 @@ export type Sector = {
 
 export type SectorWithCount = Sector & { count: number }
 
+export type SectorWithEventCount = Sector & { eventCount: number }
+
 export type ProblemStatement = {
   code: string
   sector_slug: string
@@ -104,6 +106,23 @@ export async function getSectorsWithCounts(): Promise<SectorWithCount[]> {
   }
 
   return sectors.map((sector) => ({ ...sector, count: counts.get(sector.slug) ?? 0 }))
+}
+
+export async function getSectorsWithEventCounts(): Promise<SectorWithEventCount[]> {
+  const supabase = await createClient()
+  const [sectors, events] = await Promise.all([
+    getSectors(),
+    supabase.from('events').select('sector_slug').eq('status', 'published'),
+  ])
+
+  if (events.error) throw new Error('Could not load events.')
+
+  const counts = new Map<string, number>()
+  for (const row of events.data ?? []) {
+    if (row.sector_slug) counts.set(row.sector_slug, (counts.get(row.sector_slug) ?? 0) + 1)
+  }
+
+  return sectors.map((sector) => ({ ...sector, eventCount: counts.get(sector.slug) ?? 0 }))
 }
 
 export async function getProblemStatements(filters: {
