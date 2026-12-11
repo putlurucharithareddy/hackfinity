@@ -12,20 +12,36 @@ export const metadata: Metadata = {
   description: 'Curated problem statements across AI, cybersecurity, fintech, healthtech, smart cities and more.',
 }
 
-type SearchParams = { q?: string | string[]; sector?: string | string[]; difficulty?: string | string[] }
+type SearchParams = {
+  q?: string | string[]
+  sector?: string | string[]
+  difficulty?: string | string[]
+  code?: string | string[]
+  technology?: string | string[]
+}
 
 export default async function ProblemStatementsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams
   const query = firstParam(params.q) ?? ''
   const sector = firstParam(params.sector) ?? ''
   const difficulty = firstParam(params.difficulty) ?? ''
+  const problemId = firstParam(params.code) ?? ''
+  const technology = firstParam(params.technology) ?? ''
 
-  const [sectors, statements] = await Promise.all([
+  const [sectors, statements, allStatements] = await Promise.all([
     getSectors(),
-    getProblemStatements({ query, sector, difficulty: DIFFICULTIES.includes(difficulty as never) ? difficulty : '' }),
+    getProblemStatements({
+      query,
+      sector,
+      code: problemId,
+      technology,
+      difficulty: DIFFICULTIES.includes(difficulty as never) ? difficulty : '',
+    }),
+    getProblemStatements({}),
   ])
+  const technologies = [...new Set(allStatements.flatMap((statement) => statement.suggested_technologies))].sort()
 
-  const hasFilters = Boolean(query || sector || difficulty)
+  const hasFilters = Boolean(query || sector || difficulty || problemId || technology)
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6">
@@ -39,7 +55,7 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
       <form
         role="search"
         aria-label="Filter problem statements"
-        className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-[2fr_1.2fr_1fr_auto] md:items-end"
+        className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 xl:grid-cols-6 xl:items-end"
       >
         <div className="flex flex-col gap-2">
           <label htmlFor="q" className="text-sm font-medium">
@@ -75,6 +91,25 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
             {DIFFICULTIES.map((level) => (
               <option key={level} value={level}>
                 {level}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="code" className="text-sm font-medium">
+            Problem ID
+          </label>
+          <input id="code" name="code" defaultValue={problemId} placeholder="PS-AI-01" className={inputClass} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="technology" className="text-sm font-medium">
+            Technology
+          </label>
+          <select id="technology" name="technology" defaultValue={technology} className={inputClass}>
+            <option value="">Any technology</option>
+            {technologies.map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
           </select>

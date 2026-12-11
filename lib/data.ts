@@ -129,6 +129,8 @@ export async function getProblemStatements(filters: {
   sector?: string
   difficulty?: string
   query?: string
+  code?: string
+  technology?: string
 }): Promise<ProblemStatement[]> {
   const supabase = await createClient()
   let request = supabase
@@ -146,13 +148,18 @@ export async function getProblemStatements(filters: {
   if (error) throw new Error('Could not load problem statements.')
 
   const needle = cleanSearch(filters.query).toLowerCase()
+  const problemId = cleanSearch(filters.code).toLowerCase()
+  const technology = cleanSearch(filters.technology).toLowerCase()
   const rows = (data ?? []) as ProblemStatement[]
-  if (!needle) return rows
 
-  return rows.filter((row) =>
-    [row.code, row.title, row.description, ...row.suggested_technologies, ...row.required_skills].some((text) =>
-      text.toLowerCase().includes(needle),
-    ),
+  return rows.filter(
+    (row) =>
+      (!problemId || row.code.toLowerCase().includes(problemId)) &&
+      (!technology || row.suggested_technologies.some((item) => item.toLowerCase() === technology)) &&
+      (!needle ||
+        [row.code, row.title, row.description, ...row.suggested_technologies, ...row.required_skills].some((text) =>
+          text.toLowerCase().includes(needle),
+        )),
   )
 }
 

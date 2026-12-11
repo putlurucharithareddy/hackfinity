@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProblemStatement, getSectors } from '@/lib/data'
+import { createClient } from '@/lib/supabase/server'
+import { ProblemRegistrationForm } from '@/components/problem-registration-form'
 
 type Props = { params: Promise<{ code: string }> }
 
@@ -34,10 +36,24 @@ function DetailSection({ title, children }: { title: string; children: React.Rea
 
 export default async function ProblemStatementDetailPage({ params }: Props) {
   const { code } = await params
-  const [statement, sectors] = await Promise.all([getProblemStatement(code), getSectors()])
+  const supabase = await createClient()
+  const [statement, sectors, { data: auth }] = await Promise.all([
+    getProblemStatement(code),
+    getSectors(),
+    supabase.auth.getUser(),
+  ])
   if (!statement) notFound()
 
   const sector = sectors.find((item) => item.slug === statement.sector_slug)
+  const user = auth.user
+  const { data: registration } = user
+    ? await supabase
+        .from('problem_registrations')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('problem_statement_code', statement.code)
+        .maybeSingle()
+    : { data: null }
 
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-12 sm:px-6">
@@ -62,6 +78,22 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
           </Link>
         )}
       </header>
+
+      <section aria-labelledby="register-heading" className="flex flex-col gap-4 rounded-lg border border-border p-6">
+        <h2 id="register-heading" className="font-display text-xl font-semibold">
+          Register for this problem
+        </h2>
+        {!user && (
+          <p className="text-muted-foreground">
+            <Link href="/login" className="font-medium text-accent underline underline-offset-4">
+              Sign in
+            </Link>{' '}
+            to register your team for this problem statement.
+          </p>
+        )}
+        {user && registration && <p className="text-muted-foreground">You are registered for this problem statement.</p>}
+        {user && !registration && <ProblemRegistrationForm code={statement.code} />}
+      </section>
 
       <div className="grid gap-10 md:grid-cols-2">
         {statement.objectives && (
