@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/empty-state'
 import { primarySubmitClass } from '@/components/form-controls'
-import { getCurrentUserProfile, getOrganizerEvents, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
+import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -32,10 +32,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const isAdmin = role === 'super_admin'
   const { submitted } = await searchParams
 
-  const [registrations, problemRegistrations, organizerEvents] = await Promise.all([
+  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts] = await Promise.all([
     getUserRegistrations(user.id),
     getUserProblemRegistrations(user.id),
     isOrganizer ? getOrganizerEvents(user.id) : Promise.resolve([]),
+    role === 'student' ? getUserAptitudeAttempts(user.id) : Promise.resolve([]),
   ])
 
   return (
@@ -102,6 +103,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">You have not submitted any events yet.</p>
+          )}
+        </section>
+      )}
+
+      {role === 'student' && (
+        <section aria-labelledby="aptitude-scores-heading" className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <h2 id="aptitude-scores-heading" className="font-display text-2xl font-semibold">Aptitude Test Scores</h2>
+              <p className="text-sm text-muted-foreground">Your five most recent attempts.</p>
+            </div>
+            <Link href="/aptitude-test" className="text-sm font-medium text-primary underline-offset-4 hover:underline">Take a test</Link>
+          </div>
+          {aptitudeAttempts.length > 0 ? (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {aptitudeAttempts.map((attempt) => (
+                <li key={attempt.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      <p className="font-display font-semibold">{attempt.category === 'combined' ? 'Combined Mock Test' : `${attempt.category.charAt(0).toUpperCase()}${attempt.category.slice(1)} Aptitude`}</p>
+                      <p className="text-xs text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p>
+                    </div>
+                    <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">{attempt.status === 'submitted' ? 'Completed' : 'In progress'}</span>
+                  </div>
+                  {attempt.status === 'submitted' ? (
+                    <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score}/{attempt.question_count}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.percentage ?? 0).toFixed(0)}% accuracy</span></p>
+                  ) : <p className="text-sm text-muted-foreground">Awaiting submission</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">No test attempts yet. Your results will appear here after your first test.</p>
           )}
         </section>
       )}

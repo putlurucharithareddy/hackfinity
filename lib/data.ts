@@ -366,6 +366,32 @@ export async function getUserProblemRegistrations(userId: string): Promise<Stude
   })
 }
 
+export type AptitudeAttemptSummary = {
+  id: string
+  category: 'quantitative' | 'logical' | 'verbal' | 'technical' | 'combined'
+  difficulty: 'any' | 'easy' | 'medium' | 'hard'
+  question_count: number
+  score: number | null
+  percentage: number | null
+  duration_seconds: number | null
+  status: 'in_progress' | 'submitted'
+  submitted_at: string | null
+  created_at: string
+}
+
+export async function getUserAptitudeAttempts(userId: string): Promise<AptitudeAttemptSummary[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('aptitude_attempts')
+    .select('id, category, difficulty, question_count, score, percentage, duration_seconds, status, submitted_at, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(5)
+
+  if (error) throw new Error('Could not load your aptitude test scores.')
+  return (data ?? []) as AptitudeAttemptSummary[]
+}
+
 export async function getOrganizerEvents(organizerId: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
