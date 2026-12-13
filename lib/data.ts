@@ -12,7 +12,7 @@ export type Sector = {
 
 export type SectorWithCount = Sector & { count: number }
 
-export type SectorWithEventCount = Sector & { eventCount: number }
+export type SectorWithEventCount = Sector & { eventCount: number; statementCount: number }
 
 export type ProblemStatement = {
   code: string
@@ -64,7 +64,59 @@ export type EventListItem = Pick<
   | 'prize_pool'
   | 'registration_deadline'
   | 'event_date'
+  | 'team_size_max'
 >
+
+function normalizeSectorLabel(value: string) {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+const SECTOR_ALIASES: Record<string, string> = {
+  ai: 'ai',
+  artificialintelligence: 'ai',
+  ml: 'ml',
+  machinelearning: 'ml',
+  genai: 'gen-ai',
+  generativeai: 'gen-ai',
+  agenticai: 'agentic-ai',
+  cyber: 'cybersecurity',
+  cybersecurity: 'cybersecurity',
+  computervision: 'computer-vision',
+  nlp: 'nlp',
+  naturallanguageprocessing: 'nlp',
+  iot: 'iot',
+  internetofthings: 'iot',
+  robotics: 'robotics',
+  roboticsandautomation: 'robotics',
+  fintech: 'fintech',
+  healthtech: 'healthtech',
+  agritech: 'agritech',
+  edtech: 'edtech',
+  smartcity: 'smart-city',
+  bigdata: 'big-data',
+  bigdataanddatascience: 'big-data',
+  cloudcomputing: 'cloud-devops',
+  cloudcomputinganddevops: 'cloud-devops',
+  devops: 'cloud-devops',
+  disastermanagement: 'disaster-management',
+}
+
+export function resolveSectorSlug(value: string | null | undefined, sectors: Sector[]) {
+  const normalized = normalizeSectorLabel(value ?? '')
+  const alias = SECTOR_ALIASES[normalized]
+  if (alias && sectors.some((sector) => sector.slug === alias)) return alias
+
+  const match = sectors.find((sector) => {
+    const aliases = [sector.slug, sector.name, sector.name.replace(/\([^)]*\)/g, '')]
+    return aliases.some((candidate) => normalizeSectorLabel(candidate) === normalized)
+  })
+  return match?.slug
+}
 
 export type Profile = {
   id: string
@@ -102,7 +154,8 @@ export async function getSectorsWithCounts(): Promise<SectorWithCount[]> {
 
   const counts = new Map<string, number>()
   for (const row of statements.data ?? []) {
-    counts.set(row.sector_slug, (counts.get(row.sector_slug) ?? 0) + 1)
+    const sectorSlug = resolveSectorSlug(row.sector_slug, sectors)
+    if (sectorSlug) counts.set(sectorSlug, (counts.get(sectorSlug) ?? 0) + 1)
   }
 
   return sectors.map((sector) => ({ ...sector, count: counts.get(sector.slug) ?? 0 }))
@@ -110,19 +163,32 @@ export async function getSectorsWithCounts(): Promise<SectorWithCount[]> {
 
 export async function getSectorsWithEventCounts(): Promise<SectorWithEventCount[]> {
   const supabase = await createClient()
-  const [sectors, events] = await Promise.all([
+  const [sectors, events, statements] = await Promise.all([
     getSectors(),
     supabase.from('events').select('sector_slug').eq('status', 'published'),
+    supabase.from('problem_statements').select('sector_slug').eq('is_published', true),
   ])
 
   if (events.error) throw new Error('Could not load events.')
+  if (statements.error) throw new Error('Could not load problem statements.')
 
-  const counts = new Map<string, number>()
+  const eventCounts = new Map<string, number>()
   for (const row of events.data ?? []) {
-    if (row.sector_slug) counts.set(row.sector_slug, (counts.get(row.sector_slug) ?? 0) + 1)
+    const sectorSlug = row.sector_slug ? resolveSectorSlug(row.sector_slug, sectors) : undefined
+    if (sectorSlug) eventCounts.set(sectorSlug, (eventCounts.get(sectorSlug) ?? 0) + 1)
   }
 
-  return sectors.map((sector) => ({ ...sector, eventCount: counts.get(sector.slug) ?? 0 }))
+  const statementCounts = new Map<string, number>()
+  for (const row of statements.data ?? []) {
+    const sectorSlug = resolveSectorSlug(row.sector_slug, sectors)
+    if (sectorSlug) statementCounts.set(sectorSlug, (statementCounts.get(sectorSlug) ?? 0) + 1)
+  }
+
+  return sectors.map((sector) => ({
+    ...sector,
+    eventCount: eventCounts.get(sector.slug) ?? 0,
+    statementCount: statementCounts.get(sector.slug) ?? 0,
+  }))
 }
 
 export async function getProblemStatements(filters: {
@@ -141,19 +207,23 @@ export async function getProblemStatements(filters: {
     .eq('is_published', true)
     .order('code')
 
-  if (filters.sector) request = request.eq('sector_slug', filters.sector)
   if (filters.difficulty) request = request.eq('difficulty', filters.difficulty)
 
-  const { data, error } = await request
+  const [sectors, { data, error }] = await Promise.all([
+    filters.sector ? getSectors() : Promise.resolve([] as Sector[]),
+    request,
+  ])
   if (error) throw new Error('Could not load problem statements.')
 
   const needle = cleanSearch(filters.query).toLowerCase()
   const problemId = cleanSearch(filters.code).toLowerCase()
   const technology = cleanSearch(filters.technology).toLowerCase()
+  const sectorSlug = filters.sector ? resolveSectorSlug(filters.sector, sectors) : undefined
   const rows = (data ?? []) as ProblemStatement[]
 
   return rows.filter(
     (row) =>
+      (!filters.sector || (sectorSlug !== undefined && resolveSectorSlug(row.sector_slug, sectors) === sectorSlug)) &&
       (!problemId || row.code.toLowerCase().includes(problemId)) &&
       (!technology || row.suggested_technologies.some((item) => item.toLowerCase() === technology)) &&
       (!needle ||
@@ -188,21 +258,28 @@ export async function getPublishedEvents(filters: {
   let request = supabase
     .from('events')
     .select(
-      'id, slug, title, organizer_name, sector_slug, event_type, mode, difficulty, description, prize_pool, registration_deadline, event_date',
+      'id, slug, title, organizer_name, sector_slug, event_type, mode, difficulty, description, prize_pool, registration_deadline, event_date, team_size_max',
     )
     .eq('status', 'published')
     .order('event_date', { ascending: true })
 
   if (filters.type) request = request.eq('event_type', filters.type)
   if (filters.mode) request = request.eq('mode', filters.mode)
-  if (filters.sector) request = request.eq('sector_slug', filters.sector)
 
   const needle = cleanSearch(filters.query)
   if (needle) request = request.or(`title.ilike.%${needle}%,organizer_name.ilike.%${needle}%`)
 
-  const { data, error } = await request
+  const [sectors, { data, error }] = await Promise.all([
+    filters.sector ? getSectors() : Promise.resolve([] as Sector[]),
+    request,
+  ])
   if (error) throw new Error('Could not load events.')
-  return (data ?? []) as EventListItem[]
+
+  const sectorSlug = filters.sector ? resolveSectorSlug(filters.sector, sectors) : undefined
+  const rows = (data ?? []) as EventListItem[]
+  return filters.sector
+    ? rows.filter((event) => sectorSlug !== undefined && resolveSectorSlug(event.sector_slug, sectors) === sectorSlug)
+    : rows
 }
 
 export async function getEventBySlug(slug: string): Promise<EventRecord | null> {

@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/empty-state'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { ProblemCard } from '@/components/problem-card'
 import { DIFFICULTIES } from '@/lib/constants'
-import { getProblemStatements, getSectors } from '@/lib/data'
+import { getProblemStatements, getSectorsWithCounts } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
   const technology = firstParam(params.technology) ?? ''
 
   const [sectors, statements, allStatements] = await Promise.all([
-    getSectors(),
+    getSectorsWithCounts(),
     getProblemStatements({
       query,
       sector,
@@ -51,6 +51,31 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
           Start from a real challenge, pick the stack you know, and build something an organizer can evaluate.
         </p>
       </header>
+
+      <nav aria-label="Filter problem statements by sector">
+        <ul className="flex flex-wrap gap-2">
+          <li>
+            <Link
+              href="/problem-statements"
+              aria-current={!sector ? 'page' : undefined}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${!sector ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}`}
+            >
+              All Sectors ({sectors.reduce((sum, item) => sum + item.count, 0)})
+            </Link>
+          </li>
+          {sectors.map((item) => (
+            <li key={item.slug}>
+              <Link
+                href={`/problem-statements?sector=${encodeURIComponent(item.slug)}`}
+                aria-current={sector === item.slug ? 'page' : undefined}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${sector === item.slug ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-primary hover:text-foreground'}`}
+              >
+                {item.name} <span className="text-xs opacity-80">({item.count})</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <form
         role="search"
@@ -133,7 +158,11 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
       {statements.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {statements.map((statement) => (
-            <ProblemCard key={statement.code} statement={statement} />
+            <ProblemCard
+              key={statement.code}
+              statement={statement}
+              sectorName={sectors.find((item) => item.slug === statement.sector_slug)?.name}
+            />
           ))}
         </div>
       ) : (

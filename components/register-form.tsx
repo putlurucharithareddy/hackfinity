@@ -11,13 +11,17 @@ export function RegisterForm({
   eventSlug,
   teamSizeMax,
   problemStatements,
+  preselectedProblemCode,
 }: {
   eventId: string
   eventSlug: string
   teamSizeMax: number
   problemStatements: Pick<ProblemStatement, 'code' | 'title'>[]
+  preselectedProblemCode?: string
 }) {
   const [state, formAction] = useActionState(registerForEvent, null)
+  const teamNameId = `teamName-${eventId}`
+  const problemCodeId = `problemCode-${eventId}`
 
   if (state?.success) {
     return (
@@ -32,12 +36,12 @@ export function RegisterForm({
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="eventSlug" value={eventSlug} />
       <FormError message={state?.error} />
-      <Field id="teamName" label="Team name" hint={`Teams can have up to ${teamSizeMax} members. Leave empty to register solo.`}>
-        <input id="teamName" name="teamName" maxLength={80} className={inputClass} />
+      <Field id={teamNameId} label="Team name" hint={`Teams can have up to ${teamSizeMax} members. Leave empty to register solo.`}>
+        <input id={teamNameId} name="teamName" maxLength={80} className={inputClass} />
       </Field>
       {problemStatements.length > 0 && (
-        <Field id="problemCode" label="Problem statement (optional)">
-          <select id="problemCode" name="problemCode" defaultValue="" className={inputClass}>
+        <Field id={problemCodeId} label="Problem statement (optional)">
+          <select id={problemCodeId} name="problemCode" defaultValue={preselectedProblemCode ?? ''} className={inputClass}>
             <option value="">Decide later</option>
             {problemStatements.map((statement) => (
               <option key={statement.code} value={statement.code}>

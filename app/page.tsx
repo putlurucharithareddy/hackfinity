@@ -137,7 +137,11 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {featuredStatements.map((statement) => (
-            <ProblemCard key={statement.code} statement={statement} />
+            <ProblemCard
+              key={statement.code}
+              statement={statement}
+              sectorName={sectorNames.get(statement.sector_slug)}
+            />
           ))}
         </div>
       </section>

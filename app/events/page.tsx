@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
+import { ProblemCard } from '@/components/problem-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
-import { getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
+import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts, resolveSectorSlug } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -37,11 +38,14 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const type = (EVENT_TYPES as readonly string[]).includes(rawType) ? rawType : ''
   const mode = (EVENT_MODES as readonly string[]).includes(rawMode) ? rawMode : ''
 
-  const [sectors, events] = await Promise.all([
+  const [sectors, events, statements] = await Promise.all([
     getSectorsWithEventCounts(),
     getPublishedEvents({ query, type, mode, sector }),
+    getProblemStatements({ query, sector }),
   ])
+  const selectedSector = sector ? resolveSectorSlug(sector, sectors) ?? '' : ''
   const hasFilters = Boolean(query || type || mode || sector)
+  const statementCount = sectors.reduce((sum, item) => sum + item.statementCount, 0)
   const sectorNames = new Map(sectors.map((item) => [item.slug, item.name]))
 
   return (
@@ -56,19 +60,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <nav aria-label="Browse events by sector">
         <ul className="flex flex-wrap gap-2">
           <li>
-            <Link href="/events" aria-current={sector ? undefined : 'page'} className={sectorChipClass(!sector)}>
-              All sectors
+            <Link href="/events" aria-current={selectedSector ? undefined : 'page'} className={sectorChipClass(!selectedSector)}>
+              All Sectors ({statementCount})
             </Link>
           </li>
           {sectors.map((item) => (
             <li key={item.slug}>
               <Link
                 href={`/events?sector=${encodeURIComponent(item.slug)}`}
-                aria-current={sector === item.slug ? 'page' : undefined}
-                className={sectorChipClass(sector === item.slug)}
+                aria-current={selectedSector === item.slug ? 'page' : undefined}
+                className={sectorChipClass(selectedSector === item.slug)}
               >
                 {item.name}
-                <span className="text-xs opacity-80">({item.eventCount})</span>
+                <span className="text-xs opacity-80">({item.statementCount})</span>
               </Link>
             </li>
           ))}
@@ -116,7 +120,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <label htmlFor="sector" className="text-sm font-medium">
             Sector
           </label>
-          <select id="sector" name="sector" defaultValue={sector} className={inputClass}>
+          <select id="sector" name="sector" defaultValue={selectedSector} className={inputClass}>
             <option value="">All sectors</option>
             {sectors.map((item) => (
               <option key={item.slug} value={item.slug}>
@@ -159,6 +163,35 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           actionLabel="Clear filters"
         />
       )}
+
+      <section aria-labelledby="problem-statements-heading" className="flex flex-col gap-6 border-t border-border pt-10">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <h2 id="problem-statements-heading" className="font-display text-2xl font-bold tracking-tight">
+              Problem statements{selectedSector ? ` in ${sectorNames.get(selectedSector) ?? 'this sector'}` : ''}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {statements.length} {statements.length === 1 ? 'challenge' : 'challenges'} to build against
+            </p>
+          </div>
+          <Link href={`/problem-statements${selectedSector ? `?sector=${encodeURIComponent(selectedSector)}` : ''}`} className="text-sm font-medium text-accent underline underline-offset-4">
+            Browse all problem statements
+          </Link>
+        </header>
+        {statements.length > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {statements.map((statement) => (
+              <ProblemCard
+                key={statement.code}
+                statement={statement}
+                sectorName={sectorNames.get(statement.sector_slug)}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">No problem statements match this search.</p>
+        )}
+      </section>
     </div>
   )
 }

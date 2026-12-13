@@ -14,8 +14,9 @@ export function SectorCard({ sector }: { sector: SectorWithEventCount }) {
         <span className="grid size-10 place-items-center rounded-lg bg-secondary text-accent">
           <Icon aria-hidden="true" className="size-5" />
         </span>
-        <span className="text-xs font-medium text-muted-foreground">
-          {sector.eventCount} {sector.eventCount === 1 ? 'event' : 'events'}
+        <span className="text-right text-xs font-medium text-muted-foreground">
+          <span className="block">{sector.statementCount} {sector.statementCount === 1 ? 'Problem Statement' : 'Problem Statements'}</span>
+          <span className="block">{sector.eventCount} {sector.eventCount === 1 ? 'event' : 'events'}</span>
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
