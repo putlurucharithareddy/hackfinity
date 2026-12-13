@@ -301,22 +301,69 @@ export async function getCurrentUserProfile() {
   return { user, profile: (profile as Profile | null) ?? null }
 }
 
-export async function getUserRegistrations(userId: string) {
+export type RegistrationTeamMember = { fullName: string; email: string; mobile: string }
+
+export type StudentEventRegistration = {
+  id: string
+  full_name: string | null
+  mobile: string | null
+  email: string | null
+  team_name: string | null
+  team_leader_name: string | null
+  team_members: RegistrationTeamMember[]
+  registration_status: string
+  problem_statement_code: string | null
+  created_at: string
+  events: { slug: string; title: string; event_date: string } | null
+}
+
+export async function getUserRegistrations(userId: string): Promise<StudentEventRegistration[]> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('registrations')
-    .select('id, team_name, problem_statement_code, created_at, events(slug, title, event_date)')
+    .select('id, full_name, mobile, email, team_name, team_leader_name, team_members, registration_status, problem_statement_code, created_at, events(slug, title, event_date)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
   if (error) throw new Error('Could not load your registrations.')
-  return (data ?? []) as unknown as {
-    id: string
-    team_name: string | null
-    problem_statement_code: string | null
-    created_at: string
-    events: { slug: string; title: string; event_date: string } | null
-  }[]
+  return (data ?? []) as unknown as StudentEventRegistration[]
+}
+
+export type StudentProblemRegistration = Omit<StudentEventRegistration, 'events'> & {
+  event_id: string | null
+  problem_statement: { code: string; title: string; sector_slug: string } | null
+  sector_name: string | null
+}
+
+export async function getUserProblemRegistrations(userId: string): Promise<StudentProblemRegistration[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('problem_registrations')
+    .select('id, event_id, full_name, mobile, email, team_name, team_leader_name, team_members, registration_status, problem_statement_code, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+
+  if (error) throw new Error('Could not load your problem statement registrations.')
+  const rows = (data ?? []) as unknown as Omit<StudentProblemRegistration, 'problem_statement' | 'sector_name'>[]
+  const codes = [...new Set(rows.map((row) => row.problem_statement_code).filter((code): code is string => Boolean(code)))]
+  if (codes.length === 0) return rows.map((row) => ({ ...row, problem_statement: null, sector_name: null }))
+
+  const [{ data: statements, error: statementError }, sectors] = await Promise.all([
+    supabase.from('problem_statements').select('code, title, sector_slug').in('code', codes),
+    getSectors(),
+  ])
+  if (statementError) throw new Error('Could not load problem statement details.')
+
+  const statementByCode = new Map((statements ?? []).map((statement) => [statement.code, statement]))
+  const sectorBySlug = new Map(sectors.map((sector) => [sector.slug, sector.name]))
+  return rows.map((row) => {
+    const statement = row.problem_statement_code ? statementByCode.get(row.problem_statement_code) ?? null : null
+    return {
+      ...row,
+      problem_statement: statement,
+      sector_name: statement ? sectorBySlug.get(statement.sector_slug) ?? statement.sector_slug : null,
+    }
+  })
 }
 
 export async function getOrganizerEvents(organizerId: string) {

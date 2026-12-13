@@ -3,8 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ProblemRegistrationForm } from '@/components/problem-registration-form'
 import { RegisterForm } from '@/components/register-form'
-import { getProblemStatement, getPublishedEvents } from '@/lib/data'
-import { createClient } from '@/lib/supabase/server'
+import { getCurrentUserProfile, getProblemStatement, getPublishedEvents } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -18,13 +17,17 @@ export default async function ProblemRegistrationPage({ params }: Props) {
   const statement = await getProblemStatement(code)
   if (!statement) notFound()
 
-  const [events, supabase] = await Promise.all([
+  const [events, session] = await Promise.all([
     getPublishedEvents({ sector: statement.sector_slug }),
-    createClient(),
+    getCurrentUserProfile(),
   ])
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = session?.user
+  const prefill = {
+    fullName: session?.profile?.full_name ?? '',
+    mobile: session?.profile?.mobile ?? '',
+    email: user?.email ?? '',
+    teamName: session?.profile?.team_name ?? '',
+  }
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-12 sm:px-6">
@@ -67,6 +70,7 @@ export default async function ProblemRegistrationPage({ params }: Props) {
                         teamSizeMax={event.team_size_max}
                         problemStatements={[{ code: statement.code, title: statement.title }]}
                         preselectedProblemCode={statement.code}
+                        prefill={prefill}
                       />
                     </div>
                   ) : (
@@ -90,7 +94,7 @@ export default async function ProblemRegistrationPage({ params }: Props) {
               Sign in to register
             </Link>
           ) : (
-            <ProblemRegistrationForm code={statement.code} />
+            <ProblemRegistrationForm code={statement.code} prefill={prefill} />
           )}
           <Link href="/events" className="w-fit text-sm font-medium text-accent underline underline-offset-4">
             Browse all events

@@ -134,6 +134,12 @@ export default async function EventDetailPage({ params }: Props) {
                 eventSlug={event.slug}
                 teamSizeMax={event.team_size_max}
                 problemStatements={sectorStatements}
+                prefill={{
+                  fullName: session?.profile?.full_name ?? '',
+                  mobile: session?.profile?.mobile ?? '',
+                  email: session?.user.email ?? '',
+                  teamName: session?.profile?.team_name ?? '',
+                }}
               />
             )}
           </section>

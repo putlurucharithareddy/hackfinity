@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/empty-state'
 import { primarySubmitClass } from '@/components/form-controls'
-import { getCurrentUserProfile, getOrganizerEvents, getUserRegistrations } from '@/lib/data'
+import { getCurrentUserProfile, getOrganizerEvents, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -32,8 +32,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const isAdmin = role === 'super_admin'
   const { submitted } = await searchParams
 
-  const [registrations, organizerEvents] = await Promise.all([
+  const [registrations, problemRegistrations, organizerEvents] = await Promise.all([
     getUserRegistrations(user.id),
+    getUserProblemRegistrations(user.id),
     isOrganizer ? getOrganizerEvents(user.id) : Promise.resolve([]),
   ])
 
@@ -109,37 +110,104 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <h2 id="registrations-heading" className="font-display text-2xl font-semibold">
           Your registrations
         </h2>
-        {registrations.length > 0 ? (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {registrations.map((registration) => (
-              <li key={registration.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-6">
-                {registration.events ? (
-                  <>
-                    <Link href={`/events/${registration.events.slug}`} className="font-display text-lg font-semibold hover:underline underline-offset-4">
-                      {registration.events.title}
-                    </Link>
-                    <p className="text-sm text-muted-foreground">{formatDateTime(registration.events.event_date)}</p>
-                  </>
-                ) : (
-                  <p className="text-sm text-muted-foreground">This event is no longer available.</p>
-                )}
-                <dl className="mt-auto grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <dt className="text-muted-foreground">Team</dt>
-                    <dd className="font-medium">{registration.team_name ?? 'Solo'}</dd>
+        {registrations.length > 0 && (
+          <section aria-labelledby="event-registrations-heading" className="flex flex-col gap-4">
+            <h3 id="event-registrations-heading" className="font-display text-lg font-semibold">Registered Events & My Teams</h3>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {registrations.map((registration) => (
+                <li key={registration.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      {registration.events ? (
+                        <Link href={`/events/${registration.events.slug}`} className="font-display text-lg font-semibold hover:underline underline-offset-4">
+                          {registration.events.title}
+                        </Link>
+                      ) : (
+                        <p className="font-display text-lg font-semibold">Event registration</p>
+                      )}
+                      {registration.events && <p className="text-sm text-muted-foreground">{formatDateTime(registration.events.event_date)}</p>}
+                    </div>
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                      {registration.registration_status}
+                    </span>
                   </div>
-                  <div>
-                    <dt className="text-muted-foreground">Problem statement</dt>
-                    <dd className="font-medium">{registration.problem_statement_code ?? 'Not chosen'}</dd>
+                  <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                    <div><dt className="text-muted-foreground">Problem statement</dt><dd className="font-medium">{registration.problem_statement_code ?? 'Not chosen'}</dd></div>
+                    <div><dt className="text-muted-foreground">Team Name</dt><dd className="font-medium">{registration.team_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Full Name</dt><dd className="font-medium">{registration.full_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Team Leader</dt><dd className="font-medium">{registration.team_leader_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Mobile</dt><dd className="break-all font-medium">{registration.mobile ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Email</dt><dd className="break-all font-medium">{registration.email ?? 'Not provided'}</dd></div>
+                  </dl>
+                  {registration.team_members.length > 0 && (
+                    <div className="flex flex-col gap-2 border-t border-border pt-4">
+                      <h4 className="text-sm font-medium">Team Members ({registration.team_members.length})</h4>
+                      <ul className="flex flex-col gap-2">
+                        {registration.team_members.map((member, index) => (
+                          <li key={`${registration.id}-${index}`} className="rounded-lg bg-background p-3 text-sm">
+                            <p className="font-medium">{member.fullName}</p>
+                            <p className="break-all text-muted-foreground">{member.email} · {member.mobile}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {problemRegistrations.length > 0 && (
+          <section aria-labelledby="problem-registrations-heading" className="flex flex-col gap-4">
+            <h3 id="problem-registrations-heading" className="font-display text-lg font-semibold">Problem Statement Registrations</h3>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {problemRegistrations.map((registration) => (
+                <li key={registration.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      <p className="font-mono text-sm text-primary">{registration.problem_statement_code}</p>
+                      {registration.problem_statement ? (
+                        <Link href={`/problem-statements/${registration.problem_statement.code}`} className="font-display text-lg font-semibold hover:underline underline-offset-4">
+                          {registration.problem_statement.title}
+                        </Link>
+                      ) : <p className="font-display text-lg font-semibold">Problem statement details unavailable</p>}
+                      {registration.sector_name && <p className="text-sm text-muted-foreground">{registration.sector_name}</p>}
+                    </div>
+                    <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                      {registration.registration_status}
+                    </span>
                   </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-        ) : (
+                  <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                    <div><dt className="text-muted-foreground">Team Name</dt><dd className="font-medium">{registration.team_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Full Name</dt><dd className="font-medium">{registration.full_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Team Leader</dt><dd className="font-medium">{registration.team_leader_name ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Mobile</dt><dd className="break-all font-medium">{registration.mobile ?? 'Not provided'}</dd></div>
+                    <div><dt className="text-muted-foreground">Email</dt><dd className="break-all font-medium">{registration.email ?? 'Not provided'}</dd></div>
+                  </dl>
+                  {registration.team_members.length > 0 && (
+                    <div className="flex flex-col gap-2 border-t border-border pt-4">
+                      <h4 className="text-sm font-medium">Team Members ({registration.team_members.length})</h4>
+                      <ul className="flex flex-col gap-2">
+                        {registration.team_members.map((member, index) => (
+                          <li key={`${registration.id}-${index}`} className="rounded-lg bg-background p-3 text-sm">
+                            <p className="font-medium">{member.fullName}</p>
+                            <p className="break-all text-muted-foreground">{member.email} · {member.mobile}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {registrations.length === 0 && problemRegistrations.length === 0 && (
           <EmptyState
             title="No registrations yet"
-            description="Find an event you like and register with your team or solo."
+            description="Find an event or problem statement and register with your team."
             actionHref="/events"
             actionLabel="Browse events"
           />

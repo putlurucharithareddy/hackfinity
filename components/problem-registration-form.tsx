@@ -1,41 +1,34 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 import { registerForProblemStatement, type RegistrationState } from '@/app/problem-statements/actions'
+import { FormError, primarySubmitClass } from '@/components/form-controls'
+import { RegistrationDetailsFields, type RegistrationPrefill } from '@/components/registration-details-fields'
 
 const initialState: RegistrationState = { status: 'idle', message: '' }
 
-export function ProblemRegistrationForm({ code }: { code: string }) {
+export function ProblemRegistrationForm({ code, prefill }: { code: string; prefill?: RegistrationPrefill }) {
   const [state, formAction, isPending] = useActionState(registerForProblemStatement, initialState)
-  const statusClass = state.status === 'error' ? 'text-destructive' : 'text-muted-foreground'
+  const prefix = `problem-registration-${code.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`
+
+  if (state.status === 'registered') {
+    return (
+      <div role="status" className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm">
+        <p>{state.message}</p>
+        <Link href="/dashboard" className="w-fit font-medium text-primary underline underline-offset-4">Go to Student Dashboard</Link>
+      </div>
+    )
+  }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 sm:flex-row sm:items-end">
+    <form action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="code" value={code} />
-      <div className="flex flex-1 flex-col gap-2">
-        <label htmlFor="team-name" className="text-sm font-medium">
-          Team name (optional)
-        </label>
-        <input
-          id="team-name"
-          name="teamName"
-          maxLength={80}
-          autoComplete="off"
-          className="h-11 rounded-md border border-border bg-background px-3 text-foreground"
-        />
-      </div>
-      <button
-        type="submit"
-        disabled={isPending}
-        className="h-11 rounded-md bg-primary px-5 font-medium text-primary-foreground disabled:opacity-60"
-      >
-        {isPending ? 'Registering...' : 'Register for this problem'}
+      <FormError message={state.message || undefined} />
+      <RegistrationDetailsFields prefix={prefix} prefill={prefill} errors={state.fieldErrors} />
+      <button type="submit" disabled={isPending} className={`${primarySubmitClass} w-full sm:w-fit`}>
+        {isPending ? 'Registering…' : 'Register for this problem'}
       </button>
-      {state.message && (
-        <p role="status" aria-live="polite" className={`text-sm sm:basis-full ${statusClass}`}>
-          {state.message}
-        </p>
-      )}
     </form>
   )
 }
