@@ -14,6 +14,19 @@ export function SiteFooter() {
           <p className="text-sm leading-relaxed text-muted-foreground">
             Hackathons, competitions and curated problem statements for students and organizers.
           </p>
+          <section aria-label="Team credit" className="flex flex-col gap-3 border-t border-border pt-4">
+            <p className="text-sm font-medium text-foreground">
+              Created by <span className="font-semibold text-accent">INFINITY CODERS</span>
+            </p>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-sm font-semibold text-foreground">Team Members:</h2>
+              <ul className="flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground">
+                <li>PUTLURU CHARITHA REDDY</li>
+                <li>MEDA NAGA JASHWANTH</li>
+                <li>GOLLA PRABHANJAN</li>
+              </ul>
+            </div>
+          </section>
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
           {PRIMARY_NAV_LINKS.map((link) => (
