@@ -3,22 +3,23 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
-export type AptitudeCategory = 'quantitative' | 'logical' | 'verbal' | 'technical' | 'combined'
-export type AptitudeDifficulty = 'any' | 'easy' | 'medium' | 'hard'
+export type AptitudeCategory = 'quantitative' | 'logical' | 'verbal' | 'technical'
+export type AptitudeDifficulty = 'easy' | 'medium' | 'hard'
 
 export type AptitudeQuestion = {
   id: string
-  category: Exclude<AptitudeCategory, 'combined'>
-  difficulty: Exclude<AptitudeDifficulty, 'any'>
+  questionNumber: number
+  category: AptitudeCategory
+  difficulty: AptitudeDifficulty
   prompt: string
   options: string[]
-  explanation: string
 }
 
 export type AptitudeReviewQuestion = AptitudeQuestion & {
   correctOption: number
   selectedOption: number | null
   isCorrect: boolean
+  explanation: string
 }
 
 export type AptitudeTest = {
@@ -26,6 +27,8 @@ export type AptitudeTest = {
   startedAt: string
   expiresAt: string
   timeLimitSeconds: number
+  currentQuestionIndex: number
+  answers: Record<string, number>
   questions: AptitudeQuestion[]
 }
 
@@ -38,45 +41,68 @@ export type AptitudeResult = {
   review: AptitudeReviewQuestion[]
 }
 
-const validCategories: AptitudeCategory[] = ['quantitative', 'logical', 'verbal', 'technical', 'combined']
-const validDifficulties: AptitudeDifficulty[] = ['any', 'easy', 'medium', 'hard']
+const isValidAnswers = (answers: unknown): answers is Record<string, number> => {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return false
+  const entries = Object.entries(answers)
+  return entries.length <= 100 && entries.every(([id, answer]) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) &&
+    Number.isInteger(answer) && answer >= 0 && answer <= 3,
+  )
+}
 
-export async function startAptitudeTest(input: {
-  category: AptitudeCategory
-  difficulty: AptitudeDifficulty
-  questionCount: number
-}): Promise<{ data?: AptitudeTest; error?: string }> {
-  if (!input || !validCategories.includes(input.category) || !validDifficulties.includes(input.difficulty) ||
-      !Number.isInteger(input.questionCount) || input.questionCount < 1 || input.questionCount > 20) {
-    return { error: 'Choose a valid test mode and between 1 and 20 questions.' }
+const getAptitudeError = (error: { code?: string; message?: string }, fallback: string) => {
+  if (error.code === '28000') return 'Sign in with a student account to continue.'
+  if (error.code === '42501') return 'A student account is required to take this test.'
+  if (error.code === 'P0002') return 'This test attempt could not be found.'
+  if (error.code === '22023') return error.message || fallback
+  return fallback
+}
+
+export async function startAptitudeTest(): Promise<{ data?: AptitudeTest; error?: string }> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('start_aptitude_test', {
+    p_category: 'combined',
+    p_difficulty: 'any',
+    p_question_count: 100,
+  })
+
+  if (error) return { error: getAptitudeError(error, 'Could not start the test. Please try again.') }
+  return { data: data as AptitudeTest }
+}
+
+export async function resumeAptitudeTest(): Promise<{ data?: AptitudeTest | null; error?: string }> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('get_aptitude_test_progress')
+  if (error) return { error: getAptitudeError(error, 'Could not restore your saved test.') }
+  return { data: (data as AptitudeTest | null) ?? null }
+}
+
+export async function saveAptitudeProgress(input: {
+  attemptId: string
+  answers: Record<string, number>
+  currentQuestionIndex: number
+}): Promise<{ error?: string }> {
+  if (!input || !/^[0-9a-f-]{36}$/i.test(input.attemptId) || !isValidAnswers(input.answers) ||
+      !Number.isInteger(input.currentQuestionIndex) || input.currentQuestionIndex < 0 || input.currentQuestionIndex > 99) {
+    return { error: 'Your progress could not be saved.' }
   }
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('start_aptitude_test', {
-    p_category: input.category,
-    p_difficulty: input.difficulty,
-    p_question_count: input.questionCount,
+  const { error } = await supabase.rpc('save_aptitude_progress', {
+    p_attempt_id: input.attemptId,
+    p_answers: input.answers,
+    p_current_question_index: input.currentQuestionIndex,
   })
-
-  if (error) {
-    if (error.code === '28000') return { error: 'Sign in to start an aptitude test.' }
-    if (error.code === '42501') return { error: 'A student account is required to start an aptitude test.' }
-    if (error.code === '22023') return { error: error.message }
-    return { error: 'Could not start the test. Please try again.' }
-  }
-
-  return { data: data as AptitudeTest }
+  if (error) return { error: getAptitudeError(error, 'Your progress could not be saved.') }
+  return {}
 }
 
 export async function submitAptitudeTest(input: {
   attemptId: string
   answers: Record<string, number>
 }): Promise<{ data?: AptitudeResult; error?: string }> {
-  if (!input || typeof input.attemptId !== 'string' || input.attemptId.length > 64 || !input.answers ||
-      typeof input.answers !== 'object' || Array.isArray(input.answers) ||
-      Object.keys(input.answers).length > 20 ||
-      Object.values(input.answers).some((answer) => !Number.isInteger(answer) || answer < 0 || answer > 3)) {
-    return { error: 'Your answers could not be submitted. Please review and try again.' }
+  if (!input || typeof input.attemptId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.attemptId) || !isValidAnswers(input.answers)) {
+    return { error: 'Your answers could not be submitted. Please try again.' }
   }
 
   const supabase = await createClient()
@@ -85,13 +111,7 @@ export async function submitAptitudeTest(input: {
     p_answers: input.answers,
   })
 
-  if (error) {
-    if (error.code === '28000') return { error: 'Sign in to submit your test.' }
-    if (error.code === 'P0002') return { error: 'This test attempt could not be found.' }
-    if (error.code === '22023') return { error: error.message }
-    return { error: 'Could not submit the test. Please try again.' }
-  }
-
+  if (error) return { error: getAptitudeError(error, 'Could not submit the test. Please try again.') }
   revalidatePath('/dashboard')
   revalidatePath('/aptitude-test')
   return { data: data as AptitudeResult }

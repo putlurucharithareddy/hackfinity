@@ -22,9 +22,6 @@ function readSecret(formData: FormData, key: string) {
 type SupabaseAuthError = { code?: string; status?: number }
 
 function signInErrorMessage(error: SupabaseAuthError) {
-  if (error.code === 'email_not_confirmed') {
-    return 'Confirm your email first. Check your inbox for the confirmation link.'
-  }
   if (error.status === 429 || error.code === 'over_request_rate_limit') {
     return 'Too many attempts. Wait a moment and try again.'
   }
