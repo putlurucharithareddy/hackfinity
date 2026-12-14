@@ -52,7 +52,11 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
           <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">{statement.difficulty}</span>
         </div>
         <h1 className="font-display text-4xl font-bold tracking-tight text-balance">{statement.title}</h1>
-        <p className="text-lg leading-relaxed text-muted-foreground">{statement.description}</p>
+        {statement.description ? (
+          <p className="text-lg leading-relaxed text-muted-foreground">{statement.description}</p>
+        ) : (
+          <p className="text-lg leading-relaxed text-muted-foreground">The organizer has not added a description yet.</p>
+        )}
         {sector && (
           <Link
             href={`/events?sector=${sector.slug}`}
@@ -91,6 +95,11 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
             <p className="leading-relaxed text-muted-foreground">{statement.expected_solution}</p>
           </DetailSection>
         )}
+        {statement.technical_requirements && (
+          <DetailSection title="Technical requirements">
+            <p className="leading-relaxed text-muted-foreground">{statement.technical_requirements}</p>
+          </DetailSection>
+        )}
         {statement.key_features.length > 0 && (
           <DetailSection title="Key features">
             <BulletList items={statement.key_features} label="Key features" />
@@ -120,6 +129,11 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
         {statement.deliverables.length > 0 && (
           <DetailSection title="Deliverables">
             <BulletList items={statement.deliverables} label="Deliverables" />
+          </DetailSection>
+        )}
+        {statement.evaluation_criteria && (
+          <DetailSection title="Evaluation criteria">
+            <p className="leading-relaxed text-muted-foreground">{statement.evaluation_criteria}</p>
           </DetailSection>
         )}
         {statement.submission_guidelines && (
