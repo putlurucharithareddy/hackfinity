@@ -24,7 +24,6 @@ export default async function HomePage() {
       <section aria-labelledby="hero-heading" className="border-b border-border">
         <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
           <div className="flex flex-col gap-6">
-            <p className="text-sm font-medium text-accent">Hackathons, competitions and problem statements</p>
             <h1
               id="hero-heading"
               className="font-display text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
