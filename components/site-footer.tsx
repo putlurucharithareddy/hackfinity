@@ -19,7 +19,7 @@ export function SiteFooter() {
               Created by <span className="font-semibold text-accent">INFINITY CODERS</span>
             </p>
             <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-foreground">Team Members:</h2>
+              <h2 className="text-sm font-semibold text-foreground">Administrators:</h2>
               <ul className="flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground">
                 <li>PUTLURU CHARITHA REDDY</li>
                 <li>MEDA NAGA JASHWANTH</li>
