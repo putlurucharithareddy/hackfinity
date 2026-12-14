@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
 import { ProblemCard } from '@/components/problem-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
-import { EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
+import { EVENT_FILTER_TYPES, EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
 import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts, resolveSectorSlug } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
@@ -96,7 +96,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </label>
           <select id="type" name="type" defaultValue={type} className={inputClass}>
             <option value="">All types</option>
-            {EVENT_TYPES.map((item) => (
+            {EVENT_FILTER_TYPES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
