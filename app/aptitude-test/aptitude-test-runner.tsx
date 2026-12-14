@@ -57,7 +57,7 @@ export function AptitudeTestRunner({
   const [currentIndex, setCurrentIndex] = useState(initialTest?.currentQuestionIndex ?? 0)
   const [secondsLeft, setSecondsLeft] = useState(initialTest ? secondsUntil(initialTest.expiresAt) : 0)
   const [error, setError] = useState(initialError ?? '')
-  const [isSaving, setIsSaving] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false)
   const [reviewSection, setReviewSection] = useState<'all' | AptitudeCategory>('all')
   const [isPending, startTransition] = useTransition()
@@ -69,17 +69,27 @@ export function AptitudeTestRunner({
     if (!test) return
     const attemptId = test.attemptId
     const snapshot = { ...nextAnswers }
-    setIsSaving(true)
+    setSaveStatus('saving')
+    setError('')
     const saveTask = saveQueueRef.current
       .catch(() => undefined)
       .then(async () => {
-        const response = await saveAptitudeProgress({ attemptId, answers: snapshot, currentQuestionIndex: nextIndex })
-        if (response.error && Date.now() < new Date(test.expiresAt).getTime()) setError(response.error)
+        try {
+          const response = await saveAptitudeProgress({ attemptId, answers: snapshot, currentQuestionIndex: nextIndex })
+          if (saveQueueRef.current !== saveTask) return
+          if (response.error) {
+            setSaveStatus('error')
+            setError(response.error)
+          } else {
+            setSaveStatus('saved')
+          }
+        } catch {
+          if (saveQueueRef.current !== saveTask) return
+          setSaveStatus('error')
+          setError('Unable to save. Please try again.')
+        }
       })
     saveQueueRef.current = saveTask
-    void saveTask.finally(() => {
-      if (saveQueueRef.current === saveTask) setIsSaving(false)
-    })
   }
 
   const beginTest = () => {
@@ -264,7 +274,7 @@ export function AptitudeTestRunner({
 
         {error && <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">{error}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-          <p className="text-sm text-muted-foreground" role="status">{isSaving ? 'Saving progress…' : 'Progress saved automatically'}</p>
+          <p className="text-sm text-muted-foreground" role="status" aria-live="polite">{saveStatus === 'saving' ? 'Saving progress…' : saveStatus === 'saved' ? 'Progress saved' : saveStatus === 'error' ? 'Save failed. Change an answer or question to retry.' : 'Progress saves automatically'}</p>
           <div className="flex flex-wrap gap-2"><button type="button" disabled={currentIndex === 0 || isPending} onClick={() => goToQuestion(currentIndex - 1)} className="h-11 rounded-full border border-border px-5 text-sm font-medium disabled:opacity-40">Previous</button><button type="button" disabled={currentIndex === 99 || isPending} onClick={() => goToQuestion(currentIndex + 1)} className="h-11 rounded-full border border-border px-5 text-sm font-medium hover:bg-secondary disabled:opacity-40">Next</button><button type="button" disabled={isPending || submittingRef.current} onClick={() => setShowSubmitConfirmation(true)} className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-50">Submit test</button></div>
         </div>
         {showSubmitConfirmation && <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-4" onClick={(event) => { if (event.target === event.currentTarget) setShowSubmitConfirmation(false) }}><div role="alertdialog" aria-modal="true" aria-labelledby="submit-confirm-heading" aria-describedby="submit-confirm-description" className="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-xl"><p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Final check</p><h3 id="submit-confirm-heading" className="font-display text-2xl font-bold">Submit your assessment?</h3><p id="submit-confirm-description" className="leading-relaxed text-muted-foreground">You answered {answeredCount} of 100 questions. Unanswered questions will be marked incorrect, and you cannot change answers after submission.</p><div className="flex flex-wrap justify-end gap-2 pt-2"><button type="button" autoFocus onClick={() => setShowSubmitConfirmation(false)} className="h-11 rounded-full border border-border px-5 text-sm font-medium">Keep working</button><button type="button" onClick={completeSubmit} className="h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">Submit assessment</button></div></div></div>}

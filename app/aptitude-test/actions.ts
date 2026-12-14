@@ -59,22 +59,30 @@ const getAptitudeError = (error: { code?: string; message?: string }, fallback: 
 }
 
 export async function startAptitudeTest(): Promise<{ data?: AptitudeTest; error?: string }> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('start_aptitude_test', {
-    p_category: 'combined',
-    p_difficulty: 'any',
-    p_question_count: 100,
-  })
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('start_aptitude_test', {
+      p_category: 'combined',
+      p_difficulty: 'any',
+      p_question_count: 100,
+    })
 
-  if (error) return { error: getAptitudeError(error, 'Could not start the test. Please try again.') }
-  return { data: data as AptitudeTest }
+    if (error) return { error: getAptitudeError(error, 'Could not start the test. Please try again.') }
+    return { data: data as AptitudeTest }
+  } catch {
+    return { error: 'Could not start the test. Please try again.' }
+  }
 }
 
 export async function resumeAptitudeTest(): Promise<{ data?: AptitudeTest | null; error?: string }> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('get_aptitude_test_progress')
-  if (error) return { error: getAptitudeError(error, 'Could not restore your saved test.') }
-  return { data: (data as AptitudeTest | null) ?? null }
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('get_aptitude_test_progress')
+    if (error) return { error: getAptitudeError(error, 'Could not restore your saved test.') }
+    return { data: (data as AptitudeTest | null) ?? null }
+  } catch {
+    return { error: 'Could not restore your saved test.' }
+  }
 }
 
 export async function saveAptitudeProgress(input: {
@@ -87,14 +95,29 @@ export async function saveAptitudeProgress(input: {
     return { error: 'Your progress could not be saved.' }
   }
 
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('save_aptitude_progress', {
-    p_attempt_id: input.attemptId,
-    p_answers: input.answers,
-    p_current_question_index: input.currentQuestionIndex,
-  })
-  if (error) return { error: getAptitudeError(error, 'Your progress could not be saved.') }
-  return {}
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const supabase = await createClient()
+      const { error } = await supabase.rpc('save_aptitude_progress', {
+        p_attempt_id: input.attemptId,
+        p_answers: input.answers,
+        p_current_question_index: input.currentQuestionIndex,
+      })
+
+      if (!error) return {}
+
+      const retryable = ['PGRST000', 'PGRST001', 'PGRST002'].includes(error.code ?? '')
+      if (!retryable || attempt === 2) {
+        return { error: getAptitudeError(error, 'Unable to save. Please try again.') }
+      }
+    } catch {
+      if (attempt === 2) return { error: 'Unable to save. Please try again.' }
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)))
+  }
+
+  return { error: 'Unable to save. Please try again.' }
 }
 
 export async function submitAptitudeTest(input: {
@@ -105,14 +128,18 @@ export async function submitAptitudeTest(input: {
     return { error: 'Your answers could not be submitted. Please try again.' }
   }
 
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('submit_aptitude_test', {
-    p_attempt_id: input.attemptId,
-    p_answers: input.answers,
-  })
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('submit_aptitude_test', {
+      p_attempt_id: input.attemptId,
+      p_answers: input.answers,
+    })
 
-  if (error) return { error: getAptitudeError(error, 'Could not submit the test. Please try again.') }
-  revalidatePath('/dashboard')
-  revalidatePath('/aptitude-test')
-  return { data: data as AptitudeResult }
+    if (error) return { error: getAptitudeError(error, 'Could not submit the test. Please try again.') }
+    revalidatePath('/dashboard')
+    revalidatePath('/aptitude-test')
+    return { data: data as AptitudeResult }
+  } catch {
+    return { error: 'Could not submit the test. Please try again.' }
+  }
 }
