@@ -23,8 +23,6 @@ export type NavLink = { href: string; label: string }
 export const PRIMARY_NAV_LINKS: NavLink[] = [
   { href: '/events', label: 'Events' },
   { href: '/events?type=Hackathon', label: 'Hackathons' },
-  { href: '/events?type=Competition', label: 'Competitions' },
-  { href: '/events?type=Workshop', label: 'Workshops' },
   { href: '/problem-statements', label: 'Problem statements' },
   { href: '/aptitude-test', label: 'Aptitude Test' },
 ]

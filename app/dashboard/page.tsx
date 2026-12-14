@@ -58,6 +58,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               Review queue
             </Link>
           )}
+          {(isAdmin || (isOrganizer && profile?.organizer_status === 'approved')) && (
+            <Link href="/dashboard/problem-statements" className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:bg-secondary">
+              Manage problem statements
+            </Link>
+          )}
         </div>
       </header>
 

@@ -21,6 +21,8 @@ export type ProblemStatement = {
   description: string
   objectives: string | null
   expected_solution: string | null
+  technical_requirements: string | null
+  evaluation_criteria: string | null
   key_features: string[]
   required_skills: string[]
   suggested_technologies: string[]
@@ -29,6 +31,8 @@ export type ProblemStatement = {
   deliverables: string[]
   submission_guidelines: string | null
 }
+
+export type ManagedProblemStatement = ProblemStatement & { is_published: boolean }
 
 export type EventRecord = {
   id: string
@@ -191,6 +195,19 @@ export async function getSectorsWithEventCounts(): Promise<SectorWithEventCount[
   }))
 }
 
+export async function getManageableProblemStatements(): Promise<ManagedProblemStatement[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('problem_statements')
+    .select(
+      'code, sector_slug, title, description, objectives, expected_solution, technical_requirements, evaluation_criteria, key_features, required_skills, suggested_technologies, difficulty, expected_outcome, deliverables, submission_guidelines, is_published',
+    )
+    .order('code')
+
+  if (error) throw new Error('Could not load problem statements.')
+  return (data ?? []) as ManagedProblemStatement[]
+}
+
 export async function getProblemStatements(filters: {
   sector?: string
   difficulty?: string
@@ -202,7 +219,7 @@ export async function getProblemStatements(filters: {
   let request = supabase
     .from('problem_statements')
     .select(
-      'code, sector_slug, title, description, objectives, expected_solution, key_features, required_skills, suggested_technologies, difficulty, expected_outcome, deliverables, submission_guidelines',
+      'code, sector_slug, title, description, objectives, expected_solution, technical_requirements, evaluation_criteria, key_features, required_skills, suggested_technologies, difficulty, expected_outcome, deliverables, submission_guidelines',
     )
     .eq('is_published', true)
     .order('code')
@@ -238,7 +255,7 @@ export async function getProblemStatement(code: string): Promise<ProblemStatemen
   const { data, error } = await supabase
     .from('problem_statements')
     .select(
-      'code, sector_slug, title, description, objectives, expected_solution, key_features, required_skills, suggested_technologies, difficulty, expected_outcome, deliverables, submission_guidelines',
+      'code, sector_slug, title, description, objectives, expected_solution, technical_requirements, evaluation_criteria, key_features, required_skills, suggested_technologies, difficulty, expected_outcome, deliverables, submission_guidelines',
     )
     .eq('code', code)
     .eq('is_published', true)
