@@ -5,7 +5,7 @@ import { EventCard } from '@/components/event-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { ProblemCard } from '@/components/problem-card'
 import { SectorCard } from '@/components/sector-card'
-import { EVENT_TYPES } from '@/lib/constants'
+import { EVENT_FILTER_TYPES } from '@/lib/constants'
 import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
 
 export default async function HomePage() {
@@ -51,7 +51,7 @@ export default async function HomePage() {
               </button>
             </form>
             <ul className="flex flex-wrap gap-2" aria-label="Browse by event type">
-              {EVENT_TYPES.slice(0, 5).map((type) => (
+              {EVENT_FILTER_TYPES.map((type) => (
                 <li key={type}>
                   <Link
                     href={`/events?type=${encodeURIComponent(type)}`}

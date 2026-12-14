@@ -8,6 +8,8 @@ export const EVENT_TYPES = [
   'Technical Event',
 ] as const
 
+export const EVENT_FILTER_TYPES = ['Hackathon'] as const
+
 export const EVENT_MODES = ['Online', 'Offline', 'Hybrid'] as const
 
 export const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'] as const
