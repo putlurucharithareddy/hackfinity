@@ -3,9 +3,10 @@
 import { Home, LogOut, Settings2, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
+import { useDashboardMenu } from '@/components/dashboard/dashboard-menu-context'
 
 const links = [
   { href: '/dashboard', label: 'Home', icon: Home, exact: true },
@@ -25,7 +26,7 @@ function DashboardLinks({ pathname, onNavigate }: { pathname: string; onNavigate
               href={href}
               aria-current={active ? 'page' : undefined}
               onClick={onNavigate}
-              className={`inline-flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+              className={`inline-flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
                 active ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               }`}
             >
@@ -38,7 +39,7 @@ function DashboardLinks({ pathname, onNavigate }: { pathname: string; onNavigate
       <form action={signOut}>
         <button
           type="submit"
-          className="inline-flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <LogOut aria-hidden="true" className="size-4 shrink-0" />
           Logout
@@ -51,32 +52,23 @@ function DashboardLinks({ pathname, onNavigate }: { pathname: string; onNavigate
 export function DashboardNavigation({ children, role }: { children: ReactNode; role: string }) {
   const pathname = usePathname()
   const roleLabel = role.replaceAll('_', ' ')
-  const [isOpen, setIsOpen] = useState(false)
+  const { isOpen, setIsOpen } = useDashboardMenu()
 
   useEffect(() => {
-    const handleToggle = (event: Event) => {
-      setIsOpen((event as CustomEvent<boolean>).detail)
-    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false)
     }
 
-    window.addEventListener('dashboard-menu-toggle', handleToggle)
     window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('dashboard-menu-toggle', handleToggle)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [setIsOpen])
 
   useEffect(() => {
     setIsOpen(false)
-    window.dispatchEvent(new CustomEvent('dashboard-menu-state', { detail: false }))
-  }, [pathname])
+  }, [pathname, setIsOpen])
 
   function closeMenu() {
     setIsOpen(false)
-    window.dispatchEvent(new CustomEvent('dashboard-menu-state', { detail: false }))
   }
 
   return (
@@ -86,7 +78,7 @@ export function DashboardNavigation({ children, role }: { children: ReactNode; r
         aria-label="Close dashboard navigation"
         tabIndex={isOpen ? 0 : -1}
         onClick={closeMenu}
-        className={`fixed inset-0 z-40 bg-background/75 backdrop-blur-sm transition-opacity duration-300 md:hidden ${isOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}
+        className={`fixed inset-x-0 top-16 bottom-0 z-40 cursor-pointer bg-background/75 backdrop-blur-sm transition-opacity duration-300 md:hidden ${isOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}
       />
       <aside
         id="dashboard-navigation"
