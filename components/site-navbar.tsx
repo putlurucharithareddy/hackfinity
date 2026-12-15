@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
 import { MobileNav } from '@/components/mobile-nav'
+import { DashboardMenuTrigger } from '@/components/dashboard/dashboard-menu-trigger'
 import { PRIMARY_NAV_LINKS } from '@/lib/constants'
 import { getCurrentUserProfile } from '@/lib/data'
 
@@ -46,16 +47,19 @@ export async function SiteNavbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="HACKFINITY home">
-          <Image
-            src="/images/team-logo.jpeg"
-            alt=""
-            width={32}
-            height={32}
-            className="size-8 rounded-full"
-          />
-          <span className="font-display text-lg font-bold tracking-tight">HACKFINITY</span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <DashboardMenuTrigger />
+          <Link href="/" className="flex items-center gap-2.5" aria-label="HACKFINITY home">
+            <Image
+              src="/images/team-logo.jpeg"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8 rounded-full"
+            />
+            <span className="font-display text-lg font-bold tracking-tight">HACKFINITY</span>
+          </Link>
+        </div>
 
         <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
           {PRIMARY_NAV_LINKS.map((link) => (
