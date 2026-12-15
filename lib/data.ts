@@ -134,6 +134,9 @@ export type Profile = {
   team_name: string | null
   organization: string | null
   description: string | null
+  avatar_url: string | null
+  email_notifications: boolean
+  event_notifications: boolean
 }
 
 export async function getSectors(): Promise<Sector[]> {
@@ -407,6 +410,18 @@ export async function getUserAptitudeAttempts(userId: string): Promise<AptitudeA
 
   if (error) throw new Error('Could not load your aptitude test scores.')
   return (data ?? []) as AptitudeAttemptSummary[]
+}
+
+export async function getUserAptitudeAttemptCount(userId: string): Promise<number> {
+  const supabase = await createClient()
+  const { count, error } = await supabase
+    .from('aptitude_attempts')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('status', 'submitted')
+
+  if (error) throw new Error('Could not load your aptitude test score count.')
+  return count ?? 0
 }
 
 export async function getOrganizerEvents(organizerId: string) {

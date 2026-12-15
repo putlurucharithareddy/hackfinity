@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/empty-state'
 import { primarySubmitClass } from '@/components/form-controls'
-import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
+import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttemptCount, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -32,15 +32,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const isAdmin = role === 'super_admin'
   const { submitted } = await searchParams
 
-  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts] = await Promise.all([
+  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts, aptitudeScoreCount] = await Promise.all([
     getUserRegistrations(user.id),
     getUserProblemRegistrations(user.id),
     isOrganizer ? getOrganizerEvents(user.id) : Promise.resolve([]),
-    role === 'student' ? getUserAptitudeAttempts(user.id) : Promise.resolve([]),
+    getUserAptitudeAttempts(user.id),
+    getUserAptitudeAttemptCount(user.id),
   ])
+  const notificationCount = isOrganizer
+    ? Number(profile?.organizer_status === 'pending' || profile?.organizer_status === 'rejected') + organizerEvents.filter((event) => event.status === 'rejected').length
+    : 0
+  const latestScore = aptitudeAttempts.find((attempt) => attempt.status === 'submitted')
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
       <header className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-accent">{isAdmin ? 'Super admin' : isOrganizer ? 'Organizer' : 'Student'}</p>
@@ -65,6 +70,52 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           )}
         </div>
       </header>
+
+      <section aria-label="Account overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">Event registrations</p>
+          <p className="font-display text-3xl font-bold">{registrations.length}</p>
+          <p className="text-xs text-muted-foreground">Teams and events you joined</p>
+        </article>
+        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">Problem statements</p>
+          <p className="font-display text-3xl font-bold">{problemRegistrations.length}</p>
+          <p className="text-xs text-muted-foreground">Statements registered to your account</p>
+        </article>
+        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">Aptitude test scores</p>
+          <p className="font-display text-3xl font-bold">{aptitudeScoreCount}</p>
+          <p className="text-xs text-muted-foreground">{latestScore ? `Latest result: ${Number(latestScore.percentage ?? 0).toFixed(0)}%` : 'No completed tests yet'}</p>
+        </article>
+        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">Notifications</p>
+          <p className="font-display text-3xl font-bold">{notificationCount}</p>
+          <p className="text-xs text-muted-foreground">{notificationCount ? 'Account or event updates to review' : 'No new status updates'}</p>
+        </article>
+      </section>
+
+      <section aria-labelledby="quick-links-heading" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="quick-links-heading" className="font-display text-xl font-semibold">Quick links</h2>
+          <p className="text-sm text-muted-foreground">Pick up where you left off.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { href: '/events', title: 'Explore events', description: 'Find your next competition or workshop.' },
+            { href: '/problem-statements', title: 'Problem statements', description: 'Browse challenges and project ideas.' },
+            { href: '/aptitude-test', title: 'Aptitude tests', description: 'Practice and review your scores.' },
+            { href: '/', title: 'Back to website home', description: 'Return to the HACKFINITY homepage.' },
+          ].map((item) => (
+            <Link key={item.href} href={item.href} className="flex min-h-32 flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+              <span className="flex flex-col gap-2">
+                <span className="font-display text-base font-semibold">{item.title}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">{item.description}</span>
+              </span>
+              <span className="text-sm font-medium text-primary">Open <span aria-hidden="true">→</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {submitted && (
         <p role="status" className="rounded-xl border border-accent/40 bg-accent/10 px-5 py-4 text-sm">
