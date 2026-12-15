@@ -39,7 +39,7 @@ export function MobileNav({ links, authActions }: { links: NavLink[]; authAction
               </Link>
             ))}
           </nav>
-          <div className="mt-6 flex flex-wrap gap-3">{authActions}</div>
+          <div className="mt-6 flex flex-wrap gap-3" onClick={() => setOpen(false)}>{authActions}</div>
         </div>
       )}
     </div>

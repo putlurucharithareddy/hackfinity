@@ -22,7 +22,7 @@ const LOADING_MESSAGES = [
   'Loading Hackfinity Platform...',
   'Almost Ready...',
 ] as const
-const GATED_PATHS = ['/login', '/sign-up', '/dashboard', '/super-admin']
+const GATED_PATHS = ['/super-admin']
 const RING_CIRCUMFERENCE = 603.2
 const PARTICLES = Array.from({ length: 16 }, (_, index) => ({
   left: `${(index * 37) % 100}%`,
@@ -51,7 +51,7 @@ function isGatedPath(pathname: string) {
 
 export function LoadingScreenProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const [messageIndex, setMessageIndex] = useState(0)
   const [runId, setRunId] = useState(0)
   const lastPathname = useRef(pathname)
@@ -85,7 +85,8 @@ export function LoadingScreenProvider({ children }: { children: ReactNode }) {
     if (lastPathname.current === pathname) return
     lastPathname.current = pathname
     if (isGatedPath(pathname)) startLoading()
-  }, [pathname, startLoading])
+    else stopLoading()
+  }, [pathname, startLoading, stopLoading])
 
   const value = useMemo(() => ({ startLoading, stopLoading }), [startLoading, stopLoading])
 
