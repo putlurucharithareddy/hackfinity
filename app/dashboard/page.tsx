@@ -102,7 +102,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { href: '/events', title: 'Explore events', description: 'Find your next competition or workshop.' },
-            { href: '/problem-statements', title: 'Problem statements', description: 'Browse challenges and project ideas.' },
+            { href: '/hackathons', title: 'Hackathons', description: 'Explore hackathons and problem statements.' },
             { href: '/aptitude-test', title: 'Aptitude tests', description: 'Practice and review your scores.' },
             { href: '/', title: 'Back to website home', description: 'Return to the HACKFINITY homepage.' },
           ].map((item) => (
