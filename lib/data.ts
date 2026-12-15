@@ -273,6 +273,7 @@ export async function getPublishedEvents(filters: {
   type?: string
   mode?: string
   sector?: string
+  difficulty?: string
 }): Promise<EventListItem[]> {
   const supabase = await createClient()
   let request = supabase
@@ -285,6 +286,7 @@ export async function getPublishedEvents(filters: {
 
   if (filters.type) request = request.eq('event_type', filters.type)
   if (filters.mode) request = request.eq('mode', filters.mode)
+  if (filters.difficulty) request = request.eq('difficulty', filters.difficulty)
 
   const needle = cleanSearch(filters.query)
   if (needle) request = request.or(`title.ilike.%${needle}%,organizer_name.ilike.%${needle}%`)
