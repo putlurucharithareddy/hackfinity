@@ -12,7 +12,7 @@ export function SiteFooter() {
             <p className="font-display text-lg font-bold tracking-tight">HACKFINITY</p>
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Hackathons, competitions and curated problem statements for students and organizers.
+            Hackathons, competitions and opportunities for students and organizers.
           </p>
           <section aria-label="Team credit" className="flex flex-col gap-3 border-t border-border pt-4">
             <p className="text-sm font-medium text-foreground">

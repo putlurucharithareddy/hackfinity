@@ -2,15 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
-import { ProblemCard } from '@/components/problem-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
-import { EVENT_FILTER_TYPES, EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
-import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts, resolveSectorSlug } from '@/lib/data'
+import { DIFFICULTIES, EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
+import { getPublishedEvents, getSectors, resolveSectorSlug } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
 export const metadata: Metadata = {
   title: 'Events',
-  description: 'Hackathons, competitions, challenges and workshops from verified organizers.',
+  description: 'Browse published hackathons, competitions, workshops, quizzes, technical events and opportunities.',
 }
 
 type SearchParams = {
@@ -18,7 +17,13 @@ type SearchParams = {
   type?: string | string[]
   mode?: string | string[]
   sector?: string | string[]
+  difficulty?: string | string[]
+  sort?: string | string[]
 }
+
+const EVENT_SORT_OPTIONS = ['soonest', 'latest', 'title'] as const
+
+type EventSortOption = (typeof EVENT_SORT_OPTIONS)[number]
 
 function sectorChipClass(active: boolean) {
   return `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
@@ -34,26 +39,31 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const rawType = firstParam(params.type) ?? ''
   const rawMode = firstParam(params.mode) ?? ''
   const sector = firstParam(params.sector) ?? ''
+  const rawDifficulty = firstParam(params.difficulty) ?? ''
+  const rawSort = firstParam(params.sort) ?? ''
 
   const type = (EVENT_TYPES as readonly string[]).includes(rawType) ? rawType : ''
   const mode = (EVENT_MODES as readonly string[]).includes(rawMode) ? rawMode : ''
+  const difficulty = (DIFFICULTIES as readonly string[]).includes(rawDifficulty) ? rawDifficulty : ''
+  const sort: EventSortOption = EVENT_SORT_OPTIONS.includes(rawSort as EventSortOption) ? (rawSort as EventSortOption) : 'soonest'
 
-  const [sectors, events, statements] = await Promise.all([
-    getSectorsWithEventCounts(),
-    getPublishedEvents({ query, type, mode, sector }),
-    getProblemStatements({ query, sector }),
+  const [sectors, matchingEvents] = await Promise.all([
+    getSectors(),
+    getPublishedEvents({ query, type, mode, sector, difficulty }),
   ])
+  const events = [...matchingEvents]
+  if (sort === 'latest') events.reverse()
+  if (sort === 'title') events.sort((first, second) => first.title.localeCompare(second.title))
+
   const selectedSector = sector ? resolveSectorSlug(sector, sectors) ?? '' : ''
-  const hasFilters = Boolean(query || type || mode || sector)
-  const statementCount = sectors.reduce((sum, item) => sum + item.statementCount, 0)
-  const sectorNames = new Map(sectors.map((item) => [item.slug, item.name]))
+  const hasFilters = Boolean(query || type || mode || sector || difficulty || sort !== 'soonest')
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6">
       <header className="flex flex-col gap-3">
         <h1 className="font-display text-4xl font-bold tracking-tight">Events</h1>
         <p className="max-w-2xl leading-relaxed text-muted-foreground">
-          Hackathons, competitions and workshops from organizers the HACKFINITY team has reviewed.
+          Hackathons, competitions, workshops and more from organizers the HACKFINITY team has reviewed.
         </p>
       </header>
 
@@ -61,7 +71,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <ul className="flex flex-wrap gap-2">
           <li>
             <Link href="/events" aria-current={selectedSector ? undefined : 'page'} className={sectorChipClass(!selectedSector)}>
-              All Sectors ({statementCount})
+              All Sectors
             </Link>
           </li>
           {sectors.map((item) => (
@@ -72,7 +82,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 className={sectorChipClass(selectedSector === item.slug)}
               >
                 {item.name}
-                <span className="text-xs opacity-80">({item.statementCount})</span>
               </Link>
             </li>
           ))}
@@ -82,7 +91,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <form
         role="search"
         aria-label="Filter events"
-        className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-[2fr_1fr_1fr_1.2fr_auto] md:items-end"
+        className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 xl:grid-cols-4 xl:items-end"
       >
         <div className="flex flex-col gap-2">
           <label htmlFor="q" className="text-sm font-medium">
@@ -96,7 +105,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </label>
           <select id="type" name="type" defaultValue={type} className={inputClass}>
             <option value="">All types</option>
-            {EVENT_FILTER_TYPES.map((item) => (
+            {EVENT_TYPES.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>
@@ -129,6 +138,29 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             ))}
           </select>
         </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="difficulty" className="text-sm font-medium">
+            Difficulty
+          </label>
+          <select id="difficulty" name="difficulty" defaultValue={difficulty} className={inputClass}>
+            <option value="">Any level</option>
+            {DIFFICULTIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="sort" className="text-sm font-medium">
+            Sort
+          </label>
+          <select id="sort" name="sort" defaultValue={sort} className={inputClass}>
+            <option value="soonest">Soonest first</option>
+            <option value="latest">Latest first</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </div>
         <div className="flex items-center gap-3">
           <button type="submit" className={primarySubmitClass}>
             Apply
@@ -151,47 +183,18 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <EventCard
               key={event.id}
               event={event}
-              sectorName={event.sector_slug ? sectorNames.get(event.sector_slug) : undefined}
+              sectorName={event.sector_slug ? sectors.find((item) => item.slug === event.sector_slug)?.name : undefined}
             />
           ))}
         </div>
       ) : (
         <EmptyState
           title="No events match these filters"
-          description="Try a different type or sector, or check back after the next organizer submission is approved."
+          description="Try a different search or reset the event filters."
           actionHref="/events"
           actionLabel="Clear filters"
         />
       )}
-
-      <section aria-labelledby="problem-statements-heading" className="flex flex-col gap-6 border-t border-border pt-10">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <h2 id="problem-statements-heading" className="font-display text-2xl font-bold tracking-tight">
-              Problem statements{selectedSector ? ` in ${sectorNames.get(selectedSector) ?? 'this sector'}` : ''}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {statements.length} {statements.length === 1 ? 'challenge' : 'challenges'} to build against
-            </p>
-          </div>
-          <Link href={`/problem-statements${selectedSector ? `?sector=${encodeURIComponent(selectedSector)}` : ''}`} className="text-sm font-medium text-accent underline underline-offset-4">
-            Browse all problem statements
-          </Link>
-        </header>
-        {statements.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {statements.map((statement) => (
-              <ProblemCard
-                key={statement.code}
-                statement={statement}
-                sectorName={sectorNames.get(statement.sector_slug)}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">No problem statements match this search.</p>
-        )}
-      </section>
     </div>
   )
 }
