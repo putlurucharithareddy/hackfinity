@@ -27,7 +27,9 @@ export function ProblemCard({
           {statement.title}
         </Link>
       </h3>
-      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{statement.description}</p>
+      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+        {statement.description || 'Detailed challenge brief coming soon.'}
+      </p>
       <ul className="flex flex-wrap gap-2" aria-label="Suggested technologies">
         {statement.suggested_technologies.slice(0, 4).map((technology) => (
           <li key={technology} className="rounded-md bg-secondary px-2 py-1 text-xs text-secondary-foreground">

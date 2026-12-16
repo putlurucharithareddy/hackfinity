@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState } from '@/components/empty-state'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
-import { ProblemCard } from '@/components/problem-card'
+import { ProblemStatementGroups } from '@/components/problem-statement-groups'
 import { DIFFICULTIES } from '@/lib/constants'
 import { getProblemStatements, getSectorsWithCounts } from '@/lib/data'
 import { firstParam } from '@/lib/format'
@@ -156,15 +156,7 @@ export default async function ProblemStatementsPage({ searchParams }: { searchPa
       </p>
 
       {statements.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {statements.map((statement) => (
-            <ProblemCard
-              key={statement.code}
-              statement={statement}
-              sectorName={sectors.find((item) => item.slug === statement.sector_slug)?.name}
-            />
-          ))}
-        </div>
+        <ProblemStatementGroups sectors={sectors} statements={statements} />
       ) : (
         <EmptyState
           title="No statements match these filters"

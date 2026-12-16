@@ -247,9 +247,21 @@ export async function getProblemStatements(filters: {
       (!problemId || row.code.toLowerCase().includes(problemId)) &&
       (!technology || row.suggested_technologies.some((item) => item.toLowerCase() === technology)) &&
       (!needle ||
-        [row.code, row.title, row.description, ...row.suggested_technologies, ...row.required_skills].some((text) =>
-          text.toLowerCase().includes(needle),
-        )),
+        [
+          row.code,
+          row.title,
+          row.description,
+          row.objectives ?? '',
+          row.expected_solution ?? '',
+          row.technical_requirements ?? '',
+          row.evaluation_criteria ?? '',
+          row.expected_outcome ?? '',
+          row.submission_guidelines ?? '',
+          ...row.key_features,
+          ...row.required_skills,
+          ...row.suggested_technologies,
+          ...row.deliverables,
+        ].some((text) => text.toLowerCase().includes(needle))),
   )
 }
 
