@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function BulletList({ items, label }: { items: string[]; label: string }) {
-  if (items.length === 0) return null
+  if (items.length === 0) return <p className="leading-relaxed text-muted-foreground">Not provided yet.</p>
   return (
     <ul aria-label={label} className="flex list-disc flex-col gap-2 pl-5 leading-relaxed text-muted-foreground marker:text-accent">
       {items.map((item) => (
@@ -47,7 +47,7 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
 
       <header className="flex flex-col gap-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-          <span className="font-mono text-muted-foreground">{statement.code}</span>
+          <span className="font-mono text-muted-foreground">Problem ID: {statement.code}</span>
           {sector && <span className="rounded-full bg-primary/15 px-2.5 py-1 text-primary">{sector.name}</span>}
           <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">{statement.difficulty}</span>
         </div>
@@ -80,38 +80,43 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
           href={`/problem-statements/${statement.code}/register`}
           className="inline-flex h-11 w-fit items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          Register for this Hackathon or Competition
+          Register for this Problem Statement
         </Link>
       </section>
 
-      <div className="grid gap-10 md:grid-cols-2">
-        {statement.objectives && (
-          <DetailSection title="Objectives">
-            <p className="leading-relaxed text-muted-foreground">{statement.objectives}</p>
-          </DetailSection>
-        )}
-        {statement.expected_solution && (
-          <DetailSection title="Expected solution">
-            <p className="leading-relaxed text-muted-foreground">{statement.expected_solution}</p>
-          </DetailSection>
-        )}
-        {statement.technical_requirements && (
-          <DetailSection title="Technical requirements">
-            <p className="leading-relaxed text-muted-foreground">{statement.technical_requirements}</p>
-          </DetailSection>
-        )}
-        {statement.key_features.length > 0 && (
-          <DetailSection title="Key features">
-            <BulletList items={statement.key_features} label="Key features" />
-          </DetailSection>
-        )}
-        {statement.required_skills.length > 0 && (
-          <DetailSection title="Required skills">
-            <BulletList items={statement.required_skills} label="Required skills" />
-          </DetailSection>
-        )}
-        {statement.suggested_technologies.length > 0 && (
-          <DetailSection title="Suggested technologies">
+      <div className="grid gap-8 md:grid-cols-2">
+        <DetailSection title="Problem ID">
+          <p className="font-mono leading-relaxed text-muted-foreground">{statement.code}</p>
+        </DetailSection>
+        <DetailSection title="Title">
+          <p className="leading-relaxed text-muted-foreground">{statement.title}</p>
+        </DetailSection>
+        <DetailSection title="Sector">
+          <p className="leading-relaxed text-muted-foreground">{sector?.name ?? statement.sector_slug}</p>
+        </DetailSection>
+        <DetailSection title="Detailed Description">
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+            {statement.description || 'Not provided yet.'}
+          </p>
+        </DetailSection>
+        <DetailSection title="Objectives">
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+            {statement.objectives || 'Not provided yet.'}
+          </p>
+        </DetailSection>
+        <DetailSection title="Expected Solution">
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+            {statement.expected_solution || 'Not provided yet.'}
+          </p>
+        </DetailSection>
+        <DetailSection title="Key Features">
+          <BulletList items={statement.key_features} label="Key features" />
+        </DetailSection>
+        <DetailSection title="Required Skills">
+          <BulletList items={statement.required_skills} label="Required skills" />
+        </DetailSection>
+        <DetailSection title="Suggested Technologies">
+          {statement.suggested_technologies.length > 0 ? (
             <ul aria-label="Suggested technologies" className="flex flex-wrap gap-2">
               {statement.suggested_technologies.map((technology) => (
                 <li key={technology} className="rounded-md bg-secondary px-2.5 py-1.5 text-sm text-secondary-foreground">
@@ -119,26 +124,34 @@ export default async function ProblemStatementDetailPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          </DetailSection>
-        )}
-        {statement.expected_outcome && (
-          <DetailSection title="Expected outcome">
-            <p className="leading-relaxed text-muted-foreground">{statement.expected_outcome}</p>
-          </DetailSection>
-        )}
-        {statement.deliverables.length > 0 && (
-          <DetailSection title="Deliverables">
-            <BulletList items={statement.deliverables} label="Deliverables" />
+          ) : (
+            <p className="leading-relaxed text-muted-foreground">Not provided yet.</p>
+          )}
+        </DetailSection>
+        <DetailSection title="Difficulty Level">
+          <p className="leading-relaxed text-muted-foreground">{statement.difficulty}</p>
+        </DetailSection>
+        <DetailSection title="Expected Outcome">
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+            {statement.expected_outcome || 'Not provided yet.'}
+          </p>
+        </DetailSection>
+        <DetailSection title="Deliverables">
+          <BulletList items={statement.deliverables} label="Deliverables" />
+        </DetailSection>
+        <DetailSection title="Submission Guidelines">
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+            {statement.submission_guidelines || 'Not provided yet.'}
+          </p>
+        </DetailSection>
+        {statement.technical_requirements && (
+          <DetailSection title="Technical Requirements">
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{statement.technical_requirements}</p>
           </DetailSection>
         )}
         {statement.evaluation_criteria && (
-          <DetailSection title="Evaluation criteria">
-            <p className="leading-relaxed text-muted-foreground">{statement.evaluation_criteria}</p>
-          </DetailSection>
-        )}
-        {statement.submission_guidelines && (
-          <DetailSection title="Submission guidelines">
-            <p className="leading-relaxed text-muted-foreground">{statement.submission_guidelines}</p>
+          <DetailSection title="Evaluation Criteria">
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{statement.evaluation_criteria}</p>
           </DetailSection>
         )}
       </div>

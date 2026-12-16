@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
+import { ProblemStatementGroups } from '@/components/problem-statement-groups'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { DIFFICULTIES, EVENT_MODES, EVENT_TYPES } from '@/lib/constants'
-import { getPublishedEvents, getSectors, resolveSectorSlug } from '@/lib/data'
+import { getProblemStatements, getPublishedEvents, getSectorsWithCounts, resolveSectorSlug } from '@/lib/data'
 import { firstParam } from '@/lib/format'
 
 export const metadata: Metadata = {
   title: 'Events',
-  description: 'Browse published hackathons, competitions, workshops, quizzes, technical events and opportunities.',
+  description: 'Browse published events and curated problem statements across all 17 HACKFINITY sectors.',
 }
 
 type SearchParams = {
@@ -18,6 +19,8 @@ type SearchParams = {
   mode?: string | string[]
   sector?: string | string[]
   difficulty?: string | string[]
+  code?: string | string[]
+  technology?: string | string[]
   sort?: string | string[]
 }
 
@@ -40,6 +43,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const rawMode = firstParam(params.mode) ?? ''
   const sector = firstParam(params.sector) ?? ''
   const rawDifficulty = firstParam(params.difficulty) ?? ''
+  const problemId = firstParam(params.code) ?? ''
+  const technology = firstParam(params.technology) ?? ''
   const rawSort = firstParam(params.sort) ?? ''
 
   const type = (EVENT_TYPES as readonly string[]).includes(rawType) ? rawType : ''
@@ -47,16 +52,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const difficulty = (DIFFICULTIES as readonly string[]).includes(rawDifficulty) ? rawDifficulty : ''
   const sort: EventSortOption = EVENT_SORT_OPTIONS.includes(rawSort as EventSortOption) ? (rawSort as EventSortOption) : 'soonest'
 
-  const [sectors, matchingEvents] = await Promise.all([
-    getSectors(),
+  const [sectors, matchingEvents, statements, allStatements] = await Promise.all([
+    getSectorsWithCounts(),
     getPublishedEvents({ query, type, mode, sector, difficulty }),
+    getProblemStatements({ query, sector, difficulty, code: problemId, technology }),
+    getProblemStatements({}),
   ])
+  const technologies = [...new Set(allStatements.flatMap((statement) => statement.suggested_technologies))].sort()
   const events = [...matchingEvents]
   if (sort === 'latest') events.reverse()
   if (sort === 'title') events.sort((first, second) => first.title.localeCompare(second.title))
 
   const selectedSector = sector ? resolveSectorSlug(sector, sectors) ?? '' : ''
-  const hasFilters = Boolean(query || type || mode || sector || difficulty || sort !== 'soonest')
+  const hasFilters = Boolean(query || type || mode || sector || difficulty || problemId || technology || sort !== 'soonest')
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6">
@@ -71,7 +79,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <ul className="flex flex-wrap gap-2">
           <li>
             <Link href="/events" aria-current={selectedSector ? undefined : 'page'} className={sectorChipClass(!selectedSector)}>
-              All Sectors
+              All Sectors ({sectors.reduce((sum, item) => sum + item.count, 0)})
             </Link>
           </li>
           {sectors.map((item) => (
@@ -81,7 +89,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 aria-current={selectedSector === item.slug ? 'page' : undefined}
                 className={sectorChipClass(selectedSector === item.slug)}
               >
-                {item.name}
+                {item.name} <span className="text-xs opacity-80">({item.count})</span>
               </Link>
             </li>
           ))}
@@ -95,9 +103,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       >
         <div className="flex flex-col gap-2">
           <label htmlFor="q" className="text-sm font-medium">
-            Search
+            Keyword search
           </label>
-          <input id="q" name="q" defaultValue={query} placeholder="Event or organizer" className={inputClass} />
+          <input id="q" name="q" defaultValue={query} placeholder="Event, organizer, title, skill" className={inputClass} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="type" className="text-sm font-medium">
@@ -152,6 +160,25 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </select>
         </div>
         <div className="flex flex-col gap-2">
+          <label htmlFor="code" className="text-sm font-medium">
+            Problem ID
+          </label>
+          <input id="code" name="code" defaultValue={problemId} placeholder="PS-AI-01" className={inputClass} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="technology" className="text-sm font-medium">
+            Technology
+          </label>
+          <select id="technology" name="technology" defaultValue={technology} className={inputClass}>
+            <option value="">Any technology</option>
+            {technologies.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
           <label htmlFor="sort" className="text-sm font-medium">
             Sort
           </label>
@@ -173,28 +200,55 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         </div>
       </form>
 
-      <p className="text-sm text-muted-foreground" aria-live="polite">
-        Showing {events.length} {events.length === 1 ? 'event' : 'events'}
-      </p>
+      <section aria-labelledby="statements-heading" className="flex flex-col gap-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="statements-heading" className="font-display text-2xl font-semibold">
+            Problem statements
+          </h2>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            Showing {statements.length} {statements.length === 1 ? 'statement' : 'statements'}
+          </p>
+        </header>
+        {statements.length > 0 ? (
+          <ProblemStatementGroups sectors={sectors} statements={statements} />
+        ) : (
+          <EmptyState
+            title="No problem statements match these filters"
+            description="Try another sector, keyword, difficulty, problem ID, or technology."
+            actionHref="/events"
+            actionLabel="Clear filters"
+          />
+        )}
+      </section>
 
-      {events.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {events.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              sectorName={event.sector_slug ? sectors.find((item) => item.slug === event.sector_slug)?.name : undefined}
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          title="No events match these filters"
-          description="Try a different search or reset the event filters."
-          actionHref="/events"
-          actionLabel="Clear filters"
-        />
-      )}
+      <section aria-labelledby="events-heading" className="flex flex-col gap-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="events-heading" className="font-display text-2xl font-semibold">
+            Published events
+          </h2>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            Showing {events.length} {events.length === 1 ? 'event' : 'events'}
+          </p>
+        </header>
+        {events.length > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                sectorName={event.sector_slug ? sectors.find((item) => item.slug === event.sector_slug)?.name : undefined}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title="No events match these filters"
+            description="Try a different search or reset the event filters."
+            actionHref="/events"
+            actionLabel="Clear event filters"
+          />
+        )}
+      </section>
     </div>
   )
 }
