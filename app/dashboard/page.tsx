@@ -176,7 +176,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-2">
               <h2 id="aptitude-scores-heading" className="font-display text-2xl font-semibold">Aptitude Test Scores</h2>
-              <p className="text-sm text-muted-foreground">Your recent full-length aptitude assessments.</p>
+              <p className="text-sm text-muted-foreground">Your recent aptitude tests across all four sections.</p>
             </div>
             <Link href="/aptitude-test" className="text-sm font-medium text-primary underline-offset-4 hover:underline">Take a test</Link>
           </div>
@@ -186,14 +186,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <li key={attempt.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-col gap-1">
-                      <p className="font-display font-semibold">Full Aptitude Assessment</p>
+                      <p className="font-display font-semibold">{{ quantitative: 'Quantitative aptitude', logical: 'Logical reasoning', verbal: 'Verbal ability', technical: 'Technical / CS fundamentals', full: 'Full aptitude assessment' }[attempt.test_type]}</p>
                       <p className="text-xs text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p>
                     </div>
                     <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">{attempt.status === 'submitted' ? 'Completed' : 'In progress'}</span>
                   </div>
                   {attempt.status === 'submitted' ? (
-                    <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score}/{attempt.question_count}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.percentage ?? 0).toFixed(0)}% accuracy</span></p>
-                  ) : <p className="text-sm text-muted-foreground">Awaiting submission</p>}
+                    <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score}/{attempt.total_questions}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.accuracy ?? 0).toFixed(0)}% accuracy</span></p>
+                  ) : <p className="text-sm text-muted-foreground">Progress saved · {attempt.total_questions} questions</p>}
+                  <Link href={attempt.status === 'submitted' ? `/aptitude-test/${attempt.test_type}/results/${attempt.id}` : `/aptitude-test/${attempt.test_type}`} className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline">{attempt.status === 'submitted' ? 'View results' : 'Resume test'}</Link>
                 </li>
               ))}
             </ul>

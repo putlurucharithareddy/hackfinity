@@ -403,10 +403,14 @@ export async function getUserProblemRegistrations(userId: string): Promise<Stude
 export type AptitudeAttemptSummary = {
   id: string
   category: 'quantitative' | 'logical' | 'verbal' | 'technical' | 'combined'
+  test_type: 'quantitative' | 'logical' | 'verbal' | 'technical' | 'full'
   difficulty: 'any' | 'easy' | 'medium' | 'hard'
   question_count: number
+  total_questions: number
   score: number | null
+  accuracy: number | null
   percentage: number | null
+  time_used: number | null
   duration_seconds: number | null
   status: 'in_progress' | 'submitted'
   submitted_at: string | null
@@ -417,7 +421,7 @@ export async function getUserAptitudeAttempts(userId: string): Promise<AptitudeA
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('aptitude_attempts')
-    .select('id, category, difficulty, question_count, score, percentage, duration_seconds, status, submitted_at, created_at')
+    .select('id, category, test_type, difficulty, question_count, total_questions, score, accuracy, percentage, time_used, duration_seconds, status, submitted_at, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
 
