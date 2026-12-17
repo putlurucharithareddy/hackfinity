@@ -2,11 +2,11 @@ import Link from 'next/link'
 import type { AptitudeResult, AptitudeTestType } from '@/app/aptitude-test/actions'
 
 const sectionNames: Record<string, string> = {
-  quantitative: 'Quantitative aptitude',
-  logical: 'Logical reasoning',
-  verbal: 'Verbal ability',
-  technical: 'Technical / CS fundamentals',
-  full: 'Full aptitude assessment',
+  quantitative: 'Quantitative Aptitude',
+  logical: 'Logical Reasoning',
+  verbal: 'Verbal Ability',
+  technical: 'Technical Aptitude',
+  full: 'Full 4-Section Aptitude Test',
 }
 
 const difficultyNames: Record<string, string> = {
@@ -32,8 +32,8 @@ export function AptitudeResultView({ result }: { result: AptitudeResult }) {
           <p className="text-muted-foreground">Your score and answer review are saved to your dashboard.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/aptitude-test" className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-primary/50">All tests</Link>
-          <Link href={`/aptitude-test/${result.testType as AptitudeTestType}`} className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Retake this test</Link>
+          <Link href="/aptitude-test" className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-medium hover:border-primary/50">Back to All Tests</Link>
+          <Link href={`/aptitude-test/${result.testType as AptitudeTestType}`} className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Retake This Test</Link>
         </div>
       </header>
 
@@ -61,7 +61,7 @@ export function AptitudeResultView({ result }: { result: AptitudeResult }) {
           {(['quantitative', 'logical', 'verbal', 'technical'] as const).map((category) => {
             const questions = result.review.filter((question) => question.category === category)
             const score = questions.filter((question) => question.isCorrect).length
-            return <div key={category} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"><div className="flex items-center justify-between gap-3"><h4 className="font-semibold">{sectionNames[category]}</h4><span className="font-mono text-sm">{score} / {questions.length}</span></div><div className="h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{ width: `${questions.length ? (score / questions.length) * 100 : 0}%` }} /></div></div>
+            return <div key={category} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"><div className="flex items-center justify-between gap-3"><h4 className="font-semibold">{sectionNames[category]}</h4><span className="font-mono text-sm">{score} / 25</span></div><div className="h-2 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{ width: `${(score / 25) * 100}%` }} /></div></div>
           })}
         </div>
       </section>}
