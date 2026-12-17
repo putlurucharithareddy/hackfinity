@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/empty-state'
 import { primarySubmitClass } from '@/components/form-controls'
 import { SummaryCardDialogs } from '@/components/dashboard/summary-card-dialogs'
-import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
+import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttempts, getUserAptitudeSectionSummaries, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -33,11 +33,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const isAdmin = role === 'super_admin'
   const { submitted } = await searchParams
 
-  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts] = await Promise.all([
+  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts, aptitudeSectionSummaries] = await Promise.all([
     getUserRegistrations(user.id),
     getUserProblemRegistrations(user.id),
     isOrganizer ? getOrganizerEvents(user.id) : Promise.resolve([]),
     getUserAptitudeAttempts(user.id),
+    role === 'student' ? getUserAptitudeSectionSummaries() : Promise.resolve([]),
   ])
   const notifications = [
     ...registrations.map((registration) => ({
@@ -97,6 +98,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         registrations={registrations}
         problemRegistrations={problemRegistrations}
         aptitudeAttempts={aptitudeAttempts}
+        aptitudeSectionSummaries={aptitudeSectionSummaries}
         notifications={notifications}
       />
 

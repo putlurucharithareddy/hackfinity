@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import type { AptitudeAttemptSummary, StudentEventRegistration, StudentProblemRegistration } from '@/lib/data'
+import type { AptitudeAttemptSummary, AptitudeSectionSummary, StudentEventRegistration, StudentProblemRegistration } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 type StatusUpdate = { id: string; title: string; team: string; status: string; date: string; href: string }
@@ -21,11 +21,13 @@ export function SummaryCardDialogs({
   registrations,
   problemRegistrations,
   aptitudeAttempts,
+  aptitudeSectionSummaries,
   notifications,
 }: {
   registrations: StudentEventRegistration[]
   problemRegistrations: StudentProblemRegistration[]
   aptitudeAttempts: AptitudeAttemptSummary[]
+  aptitudeSectionSummaries: AptitudeSectionSummary[]
   notifications: StatusUpdate[]
 }) {
   const [active, setActive] = useState<SummaryCard | null>(null)
@@ -164,7 +166,19 @@ export function SummaryCardDialogs({
                         <span className={statusClass}>{attempt.status === 'submitted' ? 'Completed' : 'In progress'}</span>
                       </div>
                       {attempt.status === 'submitted' ? <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score ?? 0}/100</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.percentage ?? 0).toFixed(0)}%</span></p> : <p className="text-sm text-muted-foreground">This attempt is in progress.</p>}
-                      <p className="text-sm text-muted-foreground">Section-wise summary: {attempt.category === 'combined' ? 'Section scores were not saved for this past attempt.' : `${attempt.category} · ${attempt.score ?? 0} / ${attempt.question_count} correct`}</p>
+                      {attempt.category === 'combined' ? (() => {
+                        const sections = aptitudeSectionSummaries.filter((summary) => summary.attempt_id === attempt.id)
+                        return sections.length > 0 ? (
+                          <dl aria-label="Section scores" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {sections.map((section) => (
+                              <div key={`${attempt.id}-${section.category}`} className="flex flex-col gap-1 rounded-lg border border-border px-3 py-2">
+                                <dt className="text-xs capitalize text-muted-foreground">{section.category}</dt>
+                                <dd className="font-mono text-sm font-semibold">{section.section_score}<span className="text-muted-foreground">/{section.section_total}</span></dd>
+                              </div>
+                            ))}
+                          </dl>
+                        ) : <p className="text-sm text-muted-foreground">Section breakdown unavailable.</p>
+                      })() : <p className="text-sm text-muted-foreground">Section score: {attempt.category} · {attempt.score ?? 0} / {attempt.question_count} correct</p>}
                       <div className="flex flex-wrap gap-3">
                         {attempt.status === 'in_progress' ? <Link href="/aptitude-test" onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Resume test</Link> : <Link href="/aptitude-test" onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:border-primary/50">Retake Test</Link>}
                       </div>

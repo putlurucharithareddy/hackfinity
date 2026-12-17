@@ -425,6 +425,21 @@ export async function getUserAptitudeAttempts(userId: string): Promise<AptitudeA
   return (data ?? []) as AptitudeAttemptSummary[]
 }
 
+export type AptitudeSectionSummary = {
+  attempt_id: string
+  category: 'quantitative' | 'logical' | 'verbal' | 'technical'
+  section_score: number
+  section_total: number
+}
+
+export async function getUserAptitudeSectionSummaries(): Promise<AptitudeSectionSummary[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('get_my_aptitude_section_summaries')
+
+  if (error) throw new Error('Could not load your aptitude section scores.')
+  return (data ?? []) as AptitudeSectionSummary[]
+}
+
 export async function getUserAptitudeAttemptCount(userId: string): Promise<number> {
   const supabase = await createClient()
   const { count, error } = await supabase
