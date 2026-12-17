@@ -162,10 +162,10 @@ export function SummaryCardDialogs({
                   {aptitudeAttempts.map((attempt) => (
                     <li key={attempt.id} className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex flex-col gap-1"><h3 className="font-display font-semibold">{{ quantitative: 'Quantitative aptitude', logical: 'Logical reasoning', verbal: 'Verbal ability', technical: 'Technical / CS fundamentals', full: 'Full aptitude assessment' }[attempt.test_type]}</h3><p className="text-sm text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p></div>
+                        <div className="flex flex-col gap-1"><h3 className="font-display font-semibold">{{ quantitative: 'Quantitative Aptitude', logical: 'Logical Reasoning', verbal: 'Verbal Ability', technical: 'Technical Aptitude', full: 'Full 4-Section Aptitude Test' }[attempt.test_type]}</h3><p className="text-sm text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p></div>
                         <span className={statusClass}>{attempt.status === 'submitted' ? 'Completed' : 'In progress'}</span>
                       </div>
-                      {attempt.status === 'submitted' ? <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score ?? 0}/{attempt.total_questions}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.accuracy ?? 0).toFixed(0)}%</span></p> : <p className="text-sm text-muted-foreground">This attempt is in progress.</p>}
+                      {attempt.status === 'submitted' ? <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score ?? 0} / {attempt.total_questions}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.accuracy ?? 0).toFixed(0)}%</span></p> : <p className="text-sm text-muted-foreground">This attempt is in progress.</p>}
                       {attempt.test_type === 'full' ? (() => {
                         const sections = aptitudeSectionSummaries.filter((summary) => summary.attempt_id === attempt.id)
                         return sections.length > 0 ? (
