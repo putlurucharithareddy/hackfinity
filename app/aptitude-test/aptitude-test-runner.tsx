@@ -120,7 +120,6 @@ export function AptitudeTestRunner({
         return
       }
       router.push(`/aptitude-test/${test.testType}/results/${test.attemptId}`)
-      router.refresh()
     })
   }
 
