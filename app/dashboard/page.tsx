@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/empty-state'
 import { primarySubmitClass } from '@/components/form-controls'
-import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttemptCount, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
+import { SummaryCardDialogs } from '@/components/dashboard/summary-card-dialogs'
+import { getCurrentUserProfile, getOrganizerEvents, getUserAptitudeAttempts, getUserProblemRegistrations, getUserRegistrations } from '@/lib/data'
 import { formatDateTime } from '@/lib/format'
 
 export const metadata: Metadata = {
@@ -32,17 +33,38 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const isAdmin = role === 'super_admin'
   const { submitted } = await searchParams
 
-  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts, aptitudeScoreCount] = await Promise.all([
+  const [registrations, problemRegistrations, organizerEvents, aptitudeAttempts] = await Promise.all([
     getUserRegistrations(user.id),
     getUserProblemRegistrations(user.id),
     isOrganizer ? getOrganizerEvents(user.id) : Promise.resolve([]),
     getUserAptitudeAttempts(user.id),
-    getUserAptitudeAttemptCount(user.id),
   ])
-  const notificationCount = isOrganizer
-    ? Number(profile?.organizer_status === 'pending' || profile?.organizer_status === 'rejected') + organizerEvents.filter((event) => event.status === 'rejected').length
-    : 0
-  const latestScore = aptitudeAttempts.find((attempt) => attempt.status === 'submitted')
+  const notifications = [
+    ...registrations.map((registration) => ({
+      id: `event-${registration.id}`,
+      title: registration.events?.title ?? 'Event registration',
+      team: registration.team_name ?? 'No team name provided',
+      status: registration.registration_status,
+      date: registration.created_at,
+      href: registration.events ? `/events/${registration.events.slug}` : '/events',
+    })),
+    ...problemRegistrations.map((registration) => ({
+      id: `problem-${registration.id}`,
+      title: registration.problem_statement?.title ?? registration.problem_statement_code ?? 'Problem statement registration',
+      team: registration.team_name ?? 'No team name provided',
+      status: registration.registration_status,
+      date: registration.created_at,
+      href: registration.problem_statement ? `/problem-statements/${registration.problem_statement.code}` : '/problem-statements',
+    })),
+    ...(isOrganizer ? organizerEvents.filter((event) => event.status === 'rejected').map((event) => ({
+      id: `organizer-event-${event.id}`,
+      title: `${event.title} was not approved`,
+      team: 'Organizer account',
+      status: 'rejected',
+      date: event.event_date,
+      href: `/events/${event.slug}`,
+    })) : []),
+  ]
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
@@ -71,28 +93,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </header>
 
-      <section aria-label="Account overview" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Event registrations</p>
-          <p className="font-display text-3xl font-bold">{registrations.length}</p>
-          <p className="text-xs text-muted-foreground">Teams and events you joined</p>
-        </article>
-        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Problem statements</p>
-          <p className="font-display text-3xl font-bold">{problemRegistrations.length}</p>
-          <p className="text-xs text-muted-foreground">Statements registered to your account</p>
-        </article>
-        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Aptitude test scores</p>
-          <p className="font-display text-3xl font-bold">{aptitudeScoreCount}</p>
-          <p className="text-xs text-muted-foreground">{latestScore ? `Latest result: ${Number(latestScore.percentage ?? 0).toFixed(0)}%` : 'No completed tests yet'}</p>
-        </article>
-        <article className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">Notifications</p>
-          <p className="font-display text-3xl font-bold">{notificationCount}</p>
-          <p className="text-xs text-muted-foreground">{notificationCount ? 'Account or event updates to review' : 'No new status updates'}</p>
-        </article>
-      </section>
+      <SummaryCardDialogs
+        registrations={registrations}
+        problemRegistrations={problemRegistrations}
+        aptitudeAttempts={aptitudeAttempts}
+        notifications={notifications}
+      />
 
       <section aria-labelledby="quick-links-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">

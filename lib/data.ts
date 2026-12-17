@@ -420,7 +420,6 @@ export async function getUserAptitudeAttempts(userId: string): Promise<AptitudeA
     .select('id, category, difficulty, question_count, score, percentage, duration_seconds, status, submitted_at, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
-    .limit(5)
 
   if (error) throw new Error('Could not load your aptitude test scores.')
   return (data ?? []) as AptitudeAttemptSummary[]
