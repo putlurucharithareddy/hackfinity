@@ -162,11 +162,11 @@ export function SummaryCardDialogs({
                   {aptitudeAttempts.map((attempt) => (
                     <li key={attempt.id} className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex flex-col gap-1"><h3 className="font-display font-semibold">{attempt.category === 'combined' ? 'Full Aptitude Assessment' : `${attempt.category} assessment`}</h3><p className="text-sm text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p></div>
+                        <div className="flex flex-col gap-1"><h3 className="font-display font-semibold">{{ quantitative: 'Quantitative aptitude', logical: 'Logical reasoning', verbal: 'Verbal ability', technical: 'Technical / CS fundamentals', full: 'Full aptitude assessment' }[attempt.test_type]}</h3><p className="text-sm text-muted-foreground">{formatDateTime(attempt.submitted_at ?? attempt.created_at)}</p></div>
                         <span className={statusClass}>{attempt.status === 'submitted' ? 'Completed' : 'In progress'}</span>
                       </div>
-                      {attempt.status === 'submitted' ? <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score ?? 0}/100</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.percentage ?? 0).toFixed(0)}%</span></p> : <p className="text-sm text-muted-foreground">This attempt is in progress.</p>}
-                      {attempt.category === 'combined' ? (() => {
+                      {attempt.status === 'submitted' ? <p className="font-mono text-sm"><strong className="text-xl text-primary">{attempt.score ?? 0}/{attempt.total_questions}</strong><span className="ml-2 text-muted-foreground">· {Number(attempt.accuracy ?? 0).toFixed(0)}%</span></p> : <p className="text-sm text-muted-foreground">This attempt is in progress.</p>}
+                      {attempt.test_type === 'full' ? (() => {
                         const sections = aptitudeSectionSummaries.filter((summary) => summary.attempt_id === attempt.id)
                         return sections.length > 0 ? (
                           <dl aria-label="Section scores" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -178,14 +178,14 @@ export function SummaryCardDialogs({
                             ))}
                           </dl>
                         ) : <p className="text-sm text-muted-foreground">Section breakdown unavailable.</p>
-                      })() : <p className="text-sm text-muted-foreground">Section score: {attempt.category} · {attempt.score ?? 0} / {attempt.question_count} correct</p>}
+                      })() : <p className="text-sm text-muted-foreground">Section score: {attempt.score ?? 0} / {attempt.total_questions} correct</p>}
                       <div className="flex flex-wrap gap-3">
-                        {attempt.status === 'in_progress' ? <Link href="/aptitude-test" onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Resume test</Link> : <Link href="/aptitude-test" onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:border-primary/50">Retake Test</Link>}
+                        {attempt.status === 'in_progress' ? <Link href={`/aptitude-test/${attempt.test_type}`} onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Resume test</Link> : <div className="flex flex-wrap gap-2"><Link href={`/aptitude-test/${attempt.test_type}/results/${attempt.id}`} onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:border-primary/50">View results</Link><Link href={`/aptitude-test/${attempt.test_type}`} onClick={() => setActive(null)} className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:border-primary/50">Retake test</Link></div>}
                       </div>
                     </li>
                   ))}
                 </ul>
-              ) : <EmptyDialog title="No aptitude attempts yet" description="Start an assessment to see your scores and progress here." actionHref="/aptitude-test" actionLabel="Take an aptitude test" onNavigate={() => setActive(null)} />)}
+              ) : <EmptyDialog title="No aptitude attempts yet" description="Start an assessment to see your scores and progress here." actionHref="/aptitude-test" actionLabel="Choose a test" onNavigate={() => setActive(null)} />)}
 
               {active === 'notifications' && (notifications.length ? (
                 <ul className="flex flex-col gap-3">

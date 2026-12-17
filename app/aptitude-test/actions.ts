@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
 export type AptitudeCategory = 'quantitative' | 'logical' | 'verbal' | 'technical'
+export type AptitudeTestType = AptitudeCategory | 'full'
 export type AptitudeDifficulty = 'easy' | 'medium' | 'hard'
 
 export type AptitudeQuestion = {
@@ -24,6 +25,7 @@ export type AptitudeReviewQuestion = AptitudeQuestion & {
 
 export type AptitudeTest = {
   attemptId: string
+  testType: AptitudeTestType
   startedAt: string
   expiresAt: string
   timeLimitSeconds: number
@@ -34,12 +36,17 @@ export type AptitudeTest = {
 
 export type AptitudeResult = {
   attemptId: string
+  testType: AptitudeTestType
   score: number
   total: number
   percentage: number
   timeTakenSeconds: number
+  timeLimitSeconds: number
   review: AptitudeReviewQuestion[]
 }
+
+const isTestType = (value: unknown): value is AptitudeTestType =>
+  value === 'full' || value === 'quantitative' || value === 'logical' || value === 'verbal' || value === 'technical'
 
 const isValidAnswers = (answers: unknown): answers is Record<string, number> => {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return false
@@ -58,13 +65,16 @@ const getAptitudeError = (error: { code?: string; message?: string }, fallback: 
   return fallback
 }
 
-export async function startAptitudeTest(): Promise<{ data?: AptitudeTest; error?: string }> {
+export async function startAptitudeTest(testType: AptitudeTestType): Promise<{ data?: AptitudeTest; error?: string }> {
+  if (!isTestType(testType)) return { error: 'Select a valid aptitude test.' }
+
   try {
     const supabase = await createClient()
+    const isFullTest = testType === 'full'
     const { data, error } = await supabase.rpc('start_aptitude_test', {
-      p_category: 'combined',
+      p_category: isFullTest ? 'combined' : testType,
       p_difficulty: 'any',
-      p_question_count: 100,
+      p_question_count: isFullTest ? 100 : 25,
     })
 
     if (error) return { error: getAptitudeError(error, 'Could not start the test. Please try again.') }
@@ -74,10 +84,12 @@ export async function startAptitudeTest(): Promise<{ data?: AptitudeTest; error?
   }
 }
 
-export async function resumeAptitudeTest(): Promise<{ data?: AptitudeTest | null; error?: string }> {
+export async function resumeAptitudeTest(testType: AptitudeTestType): Promise<{ data?: AptitudeTest | null; error?: string }> {
+  if (!isTestType(testType)) return { error: 'Select a valid aptitude test.' }
+
   try {
     const supabase = await createClient()
-    const { data, error } = await supabase.rpc('get_aptitude_test_progress')
+    const { data, error } = await supabase.rpc('get_aptitude_test_progress', { p_test_type: testType })
     if (error) return { error: getAptitudeError(error, 'Could not restore your saved test.') }
     return { data: (data as AptitudeTest | null) ?? null }
   } catch {
@@ -138,6 +150,7 @@ export async function submitAptitudeTest(input: {
     if (error) return { error: getAptitudeError(error, 'Could not submit the test. Please try again.') }
     revalidatePath('/dashboard')
     revalidatePath('/aptitude-test')
+    revalidatePath('/aptitude-test/[section]', 'page')
     return { data: data as AptitudeResult }
   } catch {
     return { error: 'Could not submit the test. Please try again.' }
