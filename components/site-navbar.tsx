@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
 import { MobileNav } from '@/components/mobile-nav'
@@ -74,14 +75,16 @@ export async function SiteNavbar() {
           displayName={session?.profile?.full_name || session?.user.email || 'Account'}
           email={session?.user.email ?? ''}
           role={session?.profile?.role ?? 'student'}
+          organizerStatus={session?.profile?.organizer_status ?? null}
           avatarUrl={session?.profile?.avatar_url ?? null}
-          mobile={session?.profile?.mobile ?? null}
-          college={session?.profile?.college ?? null}
-          teamName={session?.profile?.team_name ?? null}
           dashboardHref={isSuperAdmin ? '/super-admin/dashboard' : '/dashboard'}
           signOutAction={
             <form action={signOut}>
-              <button type="submit" className={`${primaryButtonClass} w-full justify-center`}>
+              <button
+                type="submit"
+                className="flex min-h-12 w-full items-center gap-4 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <LogOut aria-hidden="true" className="size-5 shrink-0" />
                 Sign out
               </button>
             </form>
