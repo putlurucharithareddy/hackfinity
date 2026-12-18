@@ -3,7 +3,6 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
 import { MobileNav } from '@/components/mobile-nav'
-import { DashboardMenuTrigger } from '@/components/dashboard/dashboard-menu-trigger'
 import { PRIMARY_NAV_LINKS } from '@/lib/constants'
 import { getCurrentUserProfile } from '@/lib/data'
 
@@ -19,7 +18,7 @@ export async function SiteNavbar() {
 
   const authActions: ReactNode = session ? (
     <>
-      <Link href="/dashboard" className={ghostButtonClass}>
+      <Link href={isSuperAdmin ? '/super-admin/dashboard' : '/dashboard'} className={ghostButtonClass}>
         Dashboard
       </Link>
       {isSuperAdmin && (
@@ -48,7 +47,6 @@ export async function SiteNavbar() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <DashboardMenuTrigger />
           <Link href="/" className="flex items-center gap-2.5" aria-label="HACKFINITY home">
             <Image
               src="/images/team-logo.jpeg"
@@ -71,7 +69,21 @@ export async function SiteNavbar() {
 
         <div className="hidden items-center gap-2 lg:flex">{authActions}</div>
 
-        <MobileNav links={PRIMARY_NAV_LINKS} authActions={authActions} />
+        <MobileNav
+          signedIn={Boolean(session)}
+          displayName={session?.profile?.full_name || session?.user.email || 'Account'}
+          email={session?.user.email ?? ''}
+          role={session?.profile?.role ?? 'student'}
+          dashboardHref={isSuperAdmin ? '/super-admin/dashboard' : '/dashboard'}
+          signOutAction={
+            <form action={signOut}>
+              <button type="submit" className={`${primaryButtonClass} w-full justify-center`}>
+                Sign out
+              </button>
+            </form>
+          }
+          loginActions={authActions}
+        />
       </div>
     </header>
   )
