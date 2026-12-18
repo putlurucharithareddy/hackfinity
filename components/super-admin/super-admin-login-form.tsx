@@ -9,19 +9,14 @@ import { SubmitButton } from '@/components/submit-button'
 export function SuperAdminLoginForm({ notice }: { notice?: string }) {
   const [state, formAction] = useActionState(superAdminSignIn, null)
   const [showPassword, setShowPassword] = useState(false)
-  const { startLoading, stopLoading } = useLoadingScreen()
+  const { startPendingLoading, stopLoading } = useLoadingScreen()
 
   useEffect(() => {
     if (state?.error) stopLoading()
   }, [state, stopLoading])
 
-  const submitWithLoading = (formData: FormData) => {
-    startLoading()
-    formAction(formData)
-  }
-
   return (
-    <form action={submitWithLoading} className="flex flex-col gap-5">
+    <form action={formAction} onSubmitCapture={startPendingLoading} className="flex flex-col gap-5">
       {notice && (
         <p role="status" className="rounded-lg border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-foreground">
           {notice}
