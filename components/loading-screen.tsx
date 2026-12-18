@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react'
 
@@ -23,6 +24,7 @@ const LOADING_MESSAGES = [
   'Almost Ready...',
 ] as const
 const GATED_PATHS = ['/super-admin']
+const AUTH_PATHS = ['/login', '/sign-up', '/super-admin/login']
 const RING_CIRCUMFERENCE = 603.2
 const PARTICLES = Array.from({ length: 16 }, (_, index) => ({
   left: `${(index * 37) % 100}%`,
@@ -33,11 +35,13 @@ const PARTICLES = Array.from({ length: 16 }, (_, index) => ({
 
 type LoadingScreenContextValue = {
   startLoading: () => void
+  startPendingLoading: () => void
   stopLoading: () => void
 }
 
 const LoadingScreenContext = createContext<LoadingScreenContextValue>({
   startLoading: () => {},
+  startPendingLoading: () => {},
   stopLoading: () => {},
 })
 
@@ -45,16 +49,22 @@ export function useLoadingScreen() {
   return useContext(LoadingScreenContext)
 }
 
-function isGatedPath(pathname: string) {
-  return GATED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+function matchesPath(pathname: string, paths: string[]) {
+  return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+}
+
+function shouldShowForPath(pathname: string) {
+  return matchesPath(pathname, GATED_PATHS) || matchesPath(pathname, AUTH_PATHS)
 }
 
 export function LoadingScreenProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [messageIndex, setMessageIndex] = useState(0)
   const [runId, setRunId] = useState(0)
   const lastPathname = useRef(pathname)
+  const pendingRef = useRef(false)
+  const pendingTimeoutRef = useRef<number | null>(null)
 
   const startLoading = useCallback(() => {
     setMessageIndex(0)
@@ -63,8 +73,24 @@ export function LoadingScreenProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const stopLoading = useCallback(() => {
+    pendingRef.current = false
+    if (pendingTimeoutRef.current !== null) {
+      window.clearTimeout(pendingTimeoutRef.current)
+      pendingTimeoutRef.current = null
+    }
     setIsLoading(false)
   }, [])
+
+  const startPendingLoading = useCallback(() => {
+    pendingRef.current = true
+    if (pendingTimeoutRef.current !== null) window.clearTimeout(pendingTimeoutRef.current)
+    pendingTimeoutRef.current = window.setTimeout(() => {
+      pendingRef.current = false
+      pendingTimeoutRef.current = null
+      setIsLoading(false)
+    }, 15000)
+    startLoading()
+  }, [startLoading])
 
   useEffect(() => {
     if (!isLoading) return
@@ -73,26 +99,69 @@ export function LoadingScreenProvider({ children }: { children: ReactNode }) {
     const messageTimer = window.setInterval(() => {
       setMessageIndex((index) => Math.min(index + 1, LOADING_MESSAGES.length - 1))
     }, messageIntervalMs)
-    const hideTimer = window.setTimeout(() => setIsLoading(false), LOADING_SEQUENCE_MS)
+    const hideTimer = pendingRef.current
+      ? null
+      : window.setTimeout(() => setIsLoading(false), LOADING_SEQUENCE_MS)
 
     return () => {
       window.clearInterval(messageTimer)
-      window.clearTimeout(hideTimer)
+      if (hideTimer !== null) window.clearTimeout(hideTimer)
     }
   }, [isLoading, runId])
 
   useEffect(() => {
     if (lastPathname.current === pathname) return
     lastPathname.current = pathname
-    if (isGatedPath(pathname)) startLoading()
+
+    if (pendingTimeoutRef.current !== null) {
+      window.clearTimeout(pendingTimeoutRef.current)
+      pendingTimeoutRef.current = null
+    }
+    pendingRef.current = false
+
+    if (shouldShowForPath(pathname)) startLoading()
     else stopLoading()
   }, [pathname, startLoading, stopLoading])
 
-  const value = useMemo(() => ({ startLoading, stopLoading }), [startLoading, stopLoading])
+  useEffect(
+    () => () => {
+      if (pendingTimeoutRef.current !== null) window.clearTimeout(pendingTimeoutRef.current)
+    },
+    [],
+  )
+
+  const handleNavigationClick = useCallback(
+    (event: ReactMouseEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return
+      }
+      if (!(event.target instanceof Element)) return
+
+      const anchor = event.target.closest<HTMLAnchorElement>('a[href]')
+      if (!anchor || anchor.hasAttribute('download') || anchor.target === '_blank') return
+
+      const destination = new URL(anchor.href, window.location.href)
+      if (destination.origin !== window.location.origin || !shouldShowForPath(destination.pathname) || isLoading) return
+      if (destination.pathname === window.location.pathname) {
+        if (destination.search !== window.location.search) startLoading()
+        return
+      }
+
+      startPendingLoading()
+    },
+    [isLoading, startPendingLoading],
+  )
+
+  const value = useMemo(
+    () => ({ startLoading, startPendingLoading, stopLoading }),
+    [startLoading, startPendingLoading, stopLoading],
+  )
 
   return (
     <LoadingScreenContext.Provider value={value}>
-      {children}
+      <div className="contents" onClickCapture={handleNavigationClick}>
+        {children}
+      </div>
       <LoadingOverlay isVisible={isLoading} messageIndex={messageIndex} runId={runId} />
     </LoadingScreenContext.Provider>
   )
@@ -109,13 +178,10 @@ function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps)
     <div
       role="status"
       aria-live="polite"
-      className={`loading-overlay fixed inset-0 z-[100] flex items-center justify-center overflow-hidden px-6 transition-[opacity,visibility] duration-500 ${
+      className={`loading-overlay fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden px-6 transition-[opacity,visibility] duration-500 ${
         isVisible ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'
       }`}
     >
-      <noscript>
-        <style>{'.loading-overlay{display:none!important}'}</style>
-      </noscript>
       <div aria-hidden="true" className="loading-backdrop absolute inset-0" />
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
         {PARTICLES.map((particle, index) => (
@@ -141,7 +207,7 @@ function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps)
             <defs>
               <linearGradient id="loading-ring-gradient" x1="0" x2="1" y1="0" y2="1">
                 <stop offset="0%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#22d3ee" />
+                <stop offset="100%" stopColor="#c084fc" />
               </linearGradient>
             </defs>
             <circle cx="100" cy="100" r="96" fill="none" strokeWidth="2" className="stroke-border" />
@@ -168,6 +234,7 @@ function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps)
               fill
               sizes="176px"
               priority
+              loading="eager"
               className="rounded-full object-cover"
             />
             <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">

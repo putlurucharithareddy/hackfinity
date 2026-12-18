@@ -18,19 +18,14 @@ export function SignUpForm({ initialType }: { initialType: AccountType }) {
   const [state, formAction] = useActionState(signUp, null)
   const [accountType, setAccountType] = useState<AccountType>(initialType)
   const isOrganizer = accountType === 'organizer'
-  const { startLoading, stopLoading } = useLoadingScreen()
+  const { startPendingLoading, stopLoading } = useLoadingScreen()
 
   useEffect(() => {
     if (state?.error) stopLoading()
   }, [state, stopLoading])
 
-  const submitWithLoading = (formData: FormData) => {
-    startLoading()
-    formAction(formData)
-  }
-
   return (
-    <form action={submitWithLoading} className="flex flex-col gap-6">
+    <form action={formAction} onSubmitCapture={startPendingLoading} className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium text-foreground">I am joining as</legend>
         <div className="grid gap-3 sm:grid-cols-2">
