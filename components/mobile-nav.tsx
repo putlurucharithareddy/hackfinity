@@ -19,6 +19,10 @@ export function MobileNav({
   displayName,
   email,
   role,
+  avatarUrl,
+  mobile,
+  college,
+  teamName,
   dashboardHref,
   signOutAction,
   loginActions,
@@ -27,11 +31,32 @@ export function MobileNav({
   displayName: string
   email: string
   role: string
+  avatarUrl: string | null
+  mobile: string | null
+  college: string | null
+  teamName: string | null
   dashboardHref: string
   signOutAction: ReactNode
   loginActions: ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
+  const roleLabel = role === 'super_admin'
+    ? 'Super Admin'
+    : role === 'organizer'
+      ? 'Organizer'
+      : 'Student'
+  const profileDetails = [
+    mobile ? { label: 'Mobile', value: mobile } : null,
+    college ? { label: 'College', value: college } : null,
+    teamName ? { label: 'Team', value: teamName } : null,
+  ].filter((detail): detail is { label: string; value: string } => detail !== null)
   const menuId = useId()
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -72,13 +97,37 @@ export function MobileNav({
           className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl"
         >
           {signedIn && (
-            <div className="flex flex-col gap-1 border-b border-border bg-card px-5 py-4">
-              <span className="truncate font-medium">{displayName}</span>
-              <span className="truncate text-sm text-muted-foreground">{email}</span>
-              <span className="mt-2 w-fit rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium capitalize text-primary">
-                {role.replaceAll('_', ' ')}
+            <Link
+              href="/dashboard/profile"
+              onClick={() => setOpen(false)}
+              aria-label={`View profile for ${displayName}`}
+              className="flex flex-col gap-4 border-b border-border bg-card px-5 py-5 transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:flex-row sm:items-center"
+            >
+              <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full border border-primary/30 bg-primary/15 text-lg font-semibold text-primary">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt="" className="size-full object-cover" />
+                ) : (
+                  <span aria-hidden="true">{initials || 'U'}</span>
+                )}
               </span>
-            </div>
+              <span className="flex min-w-0 flex-col gap-1.5">
+                <span className="truncate font-semibold text-foreground">{displayName}</span>
+                <span className="truncate text-sm text-muted-foreground">{email}</span>
+                <span className="mt-1 w-fit rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                  {roleLabel}
+                </span>
+                {profileDetails.length > 0 && (
+                  <span className="flex flex-col gap-1 pt-1 text-xs text-muted-foreground">
+                    {profileDetails.map((detail) => (
+                      <span key={detail.label} className="flex min-w-0 gap-1.5">
+                        <span className="shrink-0">{detail.label}:</span>
+                        <span className="truncate">{detail.value}</span>
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </span>
+            </Link>
           )}
 
           <nav aria-label="Menu" className="flex flex-col gap-1 p-2">
