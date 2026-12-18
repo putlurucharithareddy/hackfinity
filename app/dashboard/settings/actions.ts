@@ -62,6 +62,7 @@ export async function updateDashboardProfile(
 
   if (error) return { status: 'error', message: 'We could not save your profile. Please try again.' }
 
+  revalidatePath('/', 'layout')
   revalidatePath('/dashboard')
   revalidatePath('/dashboard/profile')
   return { status: 'success', message: 'Your profile has been updated.' }

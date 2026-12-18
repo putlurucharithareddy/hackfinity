@@ -74,6 +74,10 @@ export async function SiteNavbar() {
           displayName={session?.profile?.full_name || session?.user.email || 'Account'}
           email={session?.user.email ?? ''}
           role={session?.profile?.role ?? 'student'}
+          avatarUrl={session?.profile?.avatar_url ?? null}
+          mobile={session?.profile?.mobile ?? null}
+          college={session?.profile?.college ?? null}
+          teamName={session?.profile?.team_name ?? null}
           dashboardHref={isSuperAdmin ? '/super-admin/dashboard' : '/dashboard'}
           signOutAction={
             <form action={signOut}>
