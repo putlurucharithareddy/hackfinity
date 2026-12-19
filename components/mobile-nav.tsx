@@ -100,7 +100,20 @@ export function MobileNav({
   }
 
   return (
-    <div className="shrink-0">
+    <div className="flex shrink-0 items-center gap-2">
+      {signedIn && (
+        <Link
+          href="/dashboard/profile"
+          aria-label={`View profile for ${displayName}`}
+          className="hidden size-10 place-items-center overflow-hidden rounded-full border border-primary/30 bg-primary/15 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:grid"
+        >
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <span aria-hidden="true">{initials || 'U'}</span>
+          )}
+        </Link>
+      )}
       <button
         ref={triggerRef}
         type="button"
@@ -181,16 +194,12 @@ export function MobileNav({
                 )
               })}
 
-            {signedIn && (
-              <div onClick={closeMenu}>
-                {signOutAction}
-              </div>
-            )}
           </nav>
 
           <footer className="shrink-0 border-t border-border bg-card/70 px-4 py-5 sm:px-6 sm:py-6">
             {signedIn ? (
-              <div className="flex items-center gap-3">
+              <>
+                <div className="flex items-center gap-3">
                 <Link
                   href="/dashboard/profile"
                   onClick={closeMenu}
@@ -221,6 +230,10 @@ export function MobileNav({
                   <Settings aria-hidden="true" className="size-5" />
                 </Link>
               </div>
+                <div className="mt-4" onClick={closeMenu}>
+                  {signOutAction}
+                </div>
+              </>
             ) : (
               <div className="flex flex-col gap-2" onClick={closeMenu}>
                 {loginActions}

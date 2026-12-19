@@ -16,24 +16,7 @@ const primaryButtonClass =
 export async function SiteNavbar() {
   const session = await getCurrentUserProfile()
   const isSuperAdmin = session?.profile?.role === 'super_admin'
-
-  const authActions: ReactNode = session ? (
-    <>
-      <Link href={isSuperAdmin ? '/super-admin/dashboard' : '/dashboard'} className={ghostButtonClass}>
-        Dashboard
-      </Link>
-      {isSuperAdmin && (
-        <Link href="/super-admin/dashboard" className={ghostButtonClass}>
-          Admin
-        </Link>
-      )}
-      <form action={signOut}>
-        <button type="submit" className={primaryButtonClass}>
-          Sign out
-        </button>
-      </form>
-    </>
-  ) : (
+  const authActions: ReactNode = (
     <>
       <Link href="/login" className={ghostButtonClass}>
         Log in
@@ -68,7 +51,7 @@ export async function SiteNavbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">{authActions}</div>
+        {!session && <div className="hidden items-center gap-2 lg:flex">{authActions}</div>}
 
         <MobileNav
           signedIn={Boolean(session)}
