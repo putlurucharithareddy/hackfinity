@@ -1,0 +1,28 @@
+import type { Metadata } from 'next'
+import { ContactSupportForm } from '@/components/legal/contact-support-form'
+import { InfoPageShell } from '@/components/legal/info-page-shell'
+
+export const metadata: Metadata = {
+  title: 'Contact & Support',
+  description: 'Get help with your HACKFINITY account, event registration, or platform experience.',
+}
+
+export default function ContactPage() {
+  return (
+    <InfoPageShell
+      eyebrow="We’re here to help"
+      title="Contact & Support"
+      intro="Tell us what you need help with. Our team aims to respond within 2 business days."
+    >
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <ContactSupportForm />
+        <aside className="flex flex-col gap-3 rounded-2xl border border-border bg-secondary/60 p-5 sm:p-6">
+          <h2 className="font-display text-xl font-semibold">Prefer email?</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">Reach the HACKFINITY team directly for account, event, or platform support.</p>
+          <a href="mailto:infinitycoders1@gmail.com" className="break-all font-medium text-accent underline underline-offset-4">infinitycoders1@gmail.com</a>
+          <p className="text-sm leading-relaxed text-muted-foreground">We aim to reply within 2 business days.</p>
+        </aside>
+      </div>
+    </InfoPageShell>
+  )
+}

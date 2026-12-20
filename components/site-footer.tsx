@@ -28,19 +28,33 @@ export function SiteFooter() {
             </div>
           </section>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
-          {PRIMARY_NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-foreground">
-              {link.label}
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <nav aria-label="Company" className="flex flex-col gap-3 text-sm text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">Company</h2>
+            <Link href="/about" className="hover:text-foreground">About Us</Link>
+            <Link href="/contact" className="hover:text-foreground">Contact &amp; Support</Link>
+            <Link href="/faq" className="hover:text-foreground">FAQ</Link>
+          </nav>
+          <nav aria-label="Legal" className="flex flex-col gap-3 text-sm text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">Legal</h2>
+            <Link href="/privacy-policy" className="hover:text-foreground">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms &amp; Conditions</Link>
+          </nav>
+          <nav aria-label="Explore HACKFINITY" className="flex flex-col gap-3 text-sm text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">Explore</h2>
+            {PRIMARY_NAV_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-foreground">
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/sign-up?type=organizer" className="hover:text-foreground">
+              Host an event
             </Link>
-          ))}
-          <Link href="/sign-up?type=organizer" className="hover:text-foreground">
-            Host an event
-          </Link>
-          <Link href="/super-admin/login" className="hover:text-foreground">
-            Super admin
-          </Link>
-        </nav>
+            <Link href="/super-admin/login" className="hover:text-foreground">
+              Super admin
+            </Link>
+          </nav>
+        </div>
       </div>
     </footer>
   )

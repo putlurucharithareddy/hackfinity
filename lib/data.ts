@@ -1,5 +1,6 @@
 import type { Difficulty, EventMode, EventType } from '@/lib/constants'
 import { cleanSearch } from '@/lib/format'
+import { hasSupabaseEnv } from '@/lib/supabase/env'
 import { createClient } from '@/lib/supabase/server'
 
 export type Sector = {
@@ -324,6 +325,8 @@ export async function getEventBySlug(slug: string): Promise<EventRecord | null> 
 }
 
 export async function getCurrentUserProfile() {
+  if (!hasSupabaseEnv()) return null
+
   const supabase = await createClient()
   const {
     data: { user },
