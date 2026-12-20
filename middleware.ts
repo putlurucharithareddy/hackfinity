@@ -1,7 +1,9 @@
-import type { NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
+import { hasSupabaseEnv } from '@/lib/supabase/env'
 import { updateSession } from '@/lib/supabase/proxy'
 
 export async function middleware(request: NextRequest) {
+  if (!hasSupabaseEnv()) return NextResponse.next({ request })
   return updateSession(request)
 }
 

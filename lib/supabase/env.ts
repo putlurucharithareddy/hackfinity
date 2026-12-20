@@ -1,4 +1,4 @@
-export function getSupabaseEnv() {
+export function getSupabaseEnvOrNull() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL
   const key =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
@@ -6,9 +6,17 @@ export function getSupabaseEnv() {
     process.env.SUPABASE_PUBLISHABLE_KEY ??
     process.env.SUPABASE_ANON_KEY
 
-  if (!url || !key) {
+  return url && key ? { url, key } : null
+}
+
+export function hasSupabaseEnv() {
+  return getSupabaseEnvOrNull() !== null
+}
+
+export function getSupabaseEnv() {
+  const config = getSupabaseEnvOrNull()
+  if (!config) {
     throw new Error('Supabase URL and publishable/anon key environment variables are required.')
   }
-
-  return { url, key }
+  return config
 }
