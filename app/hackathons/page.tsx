@@ -16,6 +16,8 @@ import { firstParam } from '@/lib/format'
 export const metadata: Metadata = {
   title: 'Hackathons',
   description: 'Explore approved hackathons and browse 51 problem statements across 17 sectors.',
+  alternates: { canonical: '/hackathons' },
+  openGraph: { type: 'website', title: 'Hackathons on HACKFINITY', description: 'Explore approved hackathons and browse 51 problem statements across 17 sectors.', url: '/hackathons' },
 }
 
 type SearchParams = {

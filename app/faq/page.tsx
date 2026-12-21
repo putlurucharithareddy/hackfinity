@@ -6,6 +6,8 @@ import { InfoPageShell } from '@/components/legal/info-page-shell'
 export const metadata: Metadata = {
   title: 'FAQ',
   description: 'Answers to common questions about HACKFINITY accounts, events, tests, challenges, and organizers.',
+  alternates: { canonical: '/faq' },
+  openGraph: { type: 'website', title: 'HACKFINITY FAQ', description: 'Answers to common questions about HACKFINITY accounts, events, tests, challenges, and organizers.', url: '/faq' },
 }
 
 export default function FaqPage() {

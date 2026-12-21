@@ -15,8 +15,29 @@ const testTitles: Record<AptitudeTestType, string> = {
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
   const { section } = await params
-  if (!testTypes.includes(section as AptitudeTestType)) return { title: 'Aptitude Test' }
-  return { title: `${testTitles[section as AptitudeTestType]} | HACKFINITY` }
+  if (!testTypes.includes(section as AptitudeTestType)) {
+    return { title: 'Aptitude Test', robots: { index: false, follow: false } }
+  }
+  const testType = section as AptitudeTestType
+  const pageUrl = `/aptitude-test/${testType}`
+  const imageUrl = `https://www.hackfinity.infinitycoders-ai.cv/aptitude-test/${testType}/og`
+  const description = testType === 'full'
+    ? 'Take the complete 100-question, four-section aptitude assessment on HACKFINITY.'
+    : `Practice 25 ${testTitles[testType].toLowerCase()} questions in a timed test on HACKFINITY.`
+  return {
+    title: testTitles[testType],
+    description,
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      type: 'website',
+      siteName: 'HACKFINITY',
+      title: testTitles[testType],
+      description,
+      url: pageUrl,
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: `${testTitles[testType]} on HACKFINITY` }],
+    },
+    twitter: { card: 'summary_large_image', title: testTitles[testType], description, images: [imageUrl] },
+  }
 }
 
 export default async function AptitudeSectionPage({ params }: { params: Promise<{ section: string }> }) {

@@ -5,6 +5,13 @@ import { InfoPageShell } from '@/components/legal/info-page-shell'
 export const metadata: Metadata = {
   title: 'About Us',
   description: 'Learn about HACKFINITY, a platform by INFINITY CODERS for student innovation and organizer-led events.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    type: 'website',
+    title: 'About HACKFINITY',
+    description: 'Learn about HACKFINITY, a platform by INFINITY CODERS for student innovation and organizer-led events.',
+    url: '/about',
+  },
 }
 
 const pillars = [

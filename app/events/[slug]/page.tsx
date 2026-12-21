@@ -22,8 +22,34 @@ const STATUS_LABELS = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const event = await getEventBySlug(slug)
-  if (!event || event.status !== 'published') return { title: 'Event not found' }
-  return { title: event.title, description: event.description.slice(0, 160) }
+  if (!event || event.status !== 'published') {
+    return { title: 'Event not found', robots: { index: false, follow: false } }
+  }
+  const pageUrl = `/events/${event.slug}`
+  const imageUrl = `https://www.hackfinity.infinitycoders-ai.cv/events/${event.slug}/og`
+  const description = event.description.slice(0, 160)
+  return {
+    title: event.title,
+    description,
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      type: 'article',
+      siteName: 'HACKFINITY',
+      title: event.title,
+      description,
+      url: pageUrl,
+      images: [
+        { url: imageUrl, width: 1200, height: 630, alt: `${event.title} — HACKFINITY event` },
+        ...(event.banner_url ? [{ url: event.banner_url, width: 1200, height: 630, alt: `${event.title} banner` }] : []),
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: event.title,
+      description,
+      images: [imageUrl],
+    },
+  }
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -53,9 +79,40 @@ export default async function EventDetailPage({ params }: Props) {
   ])
 
   const sectorName = sectors.find((sector) => sector.slug === event.sector_slug)?.name
+  const eventUrl = `https://www.hackfinity.infinitycoders-ai.cv/events/${event.slug}`
+  const eventSchema = event.status === 'published'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Event',
+        name: event.title,
+        description: event.description,
+        startDate: event.event_date,
+        endDate: event.event_date,
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode:
+          event.mode === 'Online'
+            ? 'https://schema.org/OnlineEventAttendanceMode'
+            : event.mode === 'Hybrid'
+              ? 'https://schema.org/MixedEventAttendanceMode'
+              : 'https://schema.org/OfflineEventAttendanceMode',
+        url: eventUrl,
+        image: event.banner_url ?? `https://www.hackfinity.infinitycoders-ai.cv/events/${event.slug}/og`,
+        organizer: { '@type': 'Organization', name: event.organizer_name },
+        location:
+          event.mode === 'Online'
+            ? { '@type': 'VirtualLocation', url: eventUrl }
+            : { '@type': 'Place', name: event.mode },
+      }
+    : null
 
   return (
     <article className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-12 sm:px-6">
+      {eventSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, '\\u003c') }}
+        />
+      )}
       <Link href="/events" className="text-sm text-muted-foreground hover:text-foreground">
         Back to events
       </Link>

@@ -5,6 +5,8 @@ import { InfoPageShell } from '@/components/legal/info-page-shell'
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How HACKFINITY collects, uses, protects, and manages your personal information.',
+  alternates: { canonical: '/privacy-policy' },
+  openGraph: { type: 'website', title: 'HACKFINITY Privacy Policy', description: 'How HACKFINITY collects, uses, protects, and manages your personal information.', url: '/privacy-policy' },
 }
 
 const sections = [
