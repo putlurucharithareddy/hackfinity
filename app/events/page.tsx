@@ -12,7 +12,13 @@ export const metadata: Metadata = {
   title: 'Events',
   description: 'Browse published events and curated problem statements across all 17 HACKFINITY sectors.',
   alternates: { canonical: '/events' },
-  openGraph: { type: 'website', title: 'Events on HACKFINITY', description: 'Browse published events and curated problem statements across all 17 HACKFINITY sectors.', url: '/events' },
+  openGraph: {
+    type: 'website',
+    title: 'Events on HACKFINITY',
+    description: 'Browse published events and curated problem statements across all 17 HACKFINITY sectors.',
+    url: '/events',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'Events on HACKFINITY' }],
+  },
 }
 
 type SearchParams = {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     title: 'About HACKFINITY',
     description: 'Learn about HACKFINITY, a platform by INFINITY CODERS for student innovation and organizer-led events.',
     url: '/about',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'About HACKFINITY' }],
   },
 }
 

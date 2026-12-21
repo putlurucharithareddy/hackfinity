@@ -7,7 +7,13 @@ export const metadata: Metadata = {
   title: 'FAQ',
   description: 'Answers to common questions about HACKFINITY accounts, events, tests, challenges, and organizers.',
   alternates: { canonical: '/faq' },
-  openGraph: { type: 'website', title: 'HACKFINITY FAQ', description: 'Answers to common questions about HACKFINITY accounts, events, tests, challenges, and organizers.', url: '/faq' },
+  openGraph: {
+    type: 'website',
+    title: 'HACKFINITY FAQ',
+    description: 'Answers to common questions about HACKFINITY accounts, events, tests, challenges, and organizers.',
+    url: '/faq',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'HACKFINITY FAQ' }],
+  },
 }
 
 export default function FaqPage() {

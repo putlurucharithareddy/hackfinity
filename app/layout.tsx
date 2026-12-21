@@ -38,6 +38,7 @@ export const metadata: Metadata = {
   generator: 'v0.app',
   icons: {
     icon: [{ url: '/infinity-mark.svg', type: 'image/svg+xml' }],
+    apple: '/apple-icon',
   },
 }
 

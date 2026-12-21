@@ -11,7 +11,13 @@ export const metadata: Metadata = {
   title: 'Problem statements',
   description: 'Curated problem statements across AI, cybersecurity, fintech, healthtech, smart cities and more.',
   alternates: { canonical: '/problem-statements' },
-  openGraph: { type: 'website', title: 'Problem statements on HACKFINITY', description: 'Curated problem statements across AI, cybersecurity, fintech, healthtech, smart cities and more.', url: '/problem-statements' },
+  openGraph: {
+    type: 'website',
+    title: 'Problem statements on HACKFINITY',
+    description: 'Curated problem statements across AI, cybersecurity, fintech, healthtech, smart cities and more.',
+    url: '/problem-statements',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'Problem statements on HACKFINITY' }],
+  },
 }
 
 type SearchParams = {

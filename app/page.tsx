@@ -11,7 +11,11 @@ import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts } f
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', url: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.' }],
+  },
 }
 
 export default async function HomePage() {
