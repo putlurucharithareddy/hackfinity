@@ -5,6 +5,14 @@ import { InfoPageShell } from '@/components/legal/info-page-shell'
 export const metadata: Metadata = {
   title: 'Contact & Support',
   description: 'Get help with your HACKFINITY account, event registration, or platform experience.',
+  alternates: { canonical: '/contact' },
+  openGraph: {
+    type: 'website',
+    title: 'Contact HACKFINITY',
+    description: 'Get help with your HACKFINITY account, event registration, or platform experience.',
+    url: '/contact',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'Contact HACKFINITY' }],
+  },
 }
 
 export default function ContactPage() {

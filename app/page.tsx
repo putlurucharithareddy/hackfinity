@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { EmptyState } from '@/components/empty-state'
 import { EventCard } from '@/components/event-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
@@ -7,6 +8,15 @@ import { ProblemCard } from '@/components/problem-card'
 import { SectorCard } from '@/components/sector-card'
 import { EVENT_FILTER_TYPES } from '@/lib/constants'
 import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.' }],
+  },
+}
 
 export default async function HomePage() {
   const [sectors, events, statements] = await Promise.all([
@@ -19,8 +29,24 @@ export default async function HomePage() {
   const sectorNames = new Map(sectors.map((sector) => [sector.slug, sector.name]))
   const featuredStatements = statements.slice(0, 3)
 
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'INFINITY CODERS',
+    url: 'https://www.hackfinity.infinitycoders-ai.cv/',
+    logo: 'https://www.hackfinity.infinitycoders-ai.cv/infinity-mark.svg',
+    brand: {
+      '@type': 'Brand',
+      name: 'HACKFINITY',
+    },
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c') }}
+      />
       <section aria-labelledby="hero-heading" className="border-b border-border">
         <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
           <div className="flex flex-col gap-6">

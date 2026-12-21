@@ -8,8 +8,29 @@ type Props = { params: Promise<{ code: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params
   const statement = await getProblemStatement(code)
-  if (!statement) return { title: 'Problem statement not found' }
-  return { title: `${statement.code}: ${statement.title}`, description: statement.description }
+  if (!statement) return { title: 'Problem statement not found', robots: { index: false, follow: false } }
+  const pageUrl = `/problem-statements/${statement.code}`
+  const imageUrl = `https://www.hackfinity.infinitycoders-ai.cv/problem-statements/${encodeURIComponent(statement.code)}/og`
+  const description = statement.description.slice(0, 160)
+  return {
+    title: `${statement.code}: ${statement.title}`,
+    description,
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      type: 'website',
+      siteName: 'HACKFINITY',
+      title: `${statement.code}: ${statement.title}`,
+      description,
+      url: pageUrl,
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: `${statement.code}: ${statement.title}` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${statement.code}: ${statement.title}`,
+      description,
+      images: [imageUrl],
+    },
+  }
 }
 
 function BulletList({ items, label }: { items: string[]; label: string }) {

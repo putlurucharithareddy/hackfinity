@@ -5,6 +5,21 @@ import { ArrowUpRight, BrainCircuit, Calculator, ClipboardList, Code2, Clock3, M
 export const metadata: Metadata = {
   title: 'Aptitude Practice',
   description: 'Choose one of four independent section tests or take the complete 100-question aptitude assessment.',
+  alternates: { canonical: '/aptitude-test' },
+  openGraph: {
+    type: 'website',
+    siteName: 'HACKFINITY',
+    title: 'Aptitude Practice',
+    description: 'Choose a 25-question section test or take the complete 100-question HACKFINITY aptitude assessment.',
+    url: '/aptitude-test',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/aptitude-test/og', width: 1200, height: 630, alt: 'HACKFINITY Aptitude Practice' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Aptitude Practice',
+    description: 'Choose from five timed aptitude tests on HACKFINITY.',
+    images: ['https://www.hackfinity.infinitycoders-ai.cv/aptitude-test/og'],
+  },
 }
 
 const tests = [

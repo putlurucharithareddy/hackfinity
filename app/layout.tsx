@@ -11,29 +11,34 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.hackfinity.infinitycoders-ai.cv/'),
   title: {
-    default: 'HACKFINITY | Hackathons, competitions and problem statements',
+    default: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.',
     template: '%s | HACKFINITY',
   },
   description:
-    'Discover hackathons, competitions, workshops and curated problem statements across AI, cybersecurity, fintech, healthtech and more.',
+    'Discover hackathons, 17 sectors, 51 problem statements, coding challenges, and aptitude tests. Built by INFINITY CODERS.',
+  openGraph: {
+    type: 'website',
+    siteName: 'HACKFINITY',
+    title: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.',
+    description:
+      'Discover hackathons, 17 sectors, 51 problem statements, coding challenges, and aptitude tests. Built by INFINITY CODERS.',
+    url: '/',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.',
+    description:
+      'Discover hackathons, 17 sectors, 51 problem statements, coding challenges, and aptitude tests. Built by INFINITY CODERS.',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', alt: 'HACKFINITY — Hack Beyond Limits. Create Beyond Imagination.' }],
+  },
+  robots: { index: true, follow: true },
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: [{ url: '/infinity-mark.svg', type: 'image/svg+xml' }],
+    apple: '/apple-icon',
   },
 }
 

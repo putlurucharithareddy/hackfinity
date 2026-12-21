@@ -5,6 +5,14 @@ import { InfoPageShell } from '@/components/legal/info-page-shell'
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
   description: 'Terms and participation rules for using the HACKFINITY platform.',
+  alternates: { canonical: '/terms' },
+  openGraph: {
+    type: 'website',
+    title: 'HACKFINITY Terms & Conditions',
+    description: 'Terms and participation rules for using the HACKFINITY platform.',
+    url: '/terms',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'HACKFINITY Terms & Conditions' }],
+  },
 }
 
 const sections = [
