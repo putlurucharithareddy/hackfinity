@@ -30,7 +30,7 @@ export function SuperAdminLoginForm({ notice }: { notice?: string }) {
           type="email"
           autoComplete="username"
           required
-          placeholder="admin@hackfinity.dev"
+          placeholder="you@example.com"
           className={inputClass}
         />
       </Field>
