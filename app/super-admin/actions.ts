@@ -7,6 +7,7 @@ import { requireSuperAdmin } from '@/lib/super-admin'
 import { createClient } from '@/lib/supabase/server'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const SUPER_ADMIN_EMAIL = 'infinitycoders1@gmail.com'
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function readValue(formData: FormData, key: string) {
@@ -24,7 +25,12 @@ export async function superAdminSignIn(_previous: AuthFormState, formData: FormD
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) return { error: 'Invalid email or password.' }
+  if (error) return { error: error.message }
+
+  if (data.user.email?.toLowerCase() !== SUPER_ADMIN_EMAIL) {
+    await supabase.auth.signOut()
+    return { error: 'Role mismatch: this account does not have super admin access.' }
+  }
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
@@ -32,9 +38,14 @@ export async function superAdminSignIn(_previous: AuthFormState, formData: FormD
     .eq('id', data.user.id)
     .maybeSingle()
 
-  if (profileError || profile?.role !== 'super_admin') {
+  if (profileError) {
     await supabase.auth.signOut()
-    return { error: 'This account does not have super admin access.' }
+    return { error: profileError.message }
+  }
+
+  if (profile?.role !== 'super_admin') {
+    await supabase.auth.signOut()
+    return { error: 'Role mismatch: this account does not have super admin access.' }
   }
 
   redirect('/super-admin/dashboard')
