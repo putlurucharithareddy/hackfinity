@@ -4,10 +4,9 @@ import { LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { signOut } from '@/app/auth/actions'
 import { MobileNav } from '@/components/mobile-nav'
-import { PRIMARY_NAV_LINKS } from '@/lib/constants'
+import { PrimaryNavLinks } from '@/components/primary-nav-links'
 import { getCurrentUserProfile } from '@/lib/data'
 
-const linkClass = 'transition-colors hover:text-foreground focus-visible:text-foreground'
 const ghostButtonClass =
   'inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary'
 const primaryButtonClass =
@@ -44,11 +43,7 @@ export async function SiteNavbar() {
         </div>
 
         <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
-          {PRIMARY_NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className={linkClass}>
-              {link.label}
-            </Link>
-          ))}
+          <PrimaryNavLinks />
         </nav>
 
         {!session && <div className="hidden items-center gap-2 lg:flex">{authActions}</div>}

@@ -23,6 +23,7 @@ export type Difficulty = (typeof DIFFICULTIES)[number]
 export type NavLink = { href: string; label: string }
 
 export const PRIMARY_NAV_LINKS: NavLink[] = [
+  { href: '/', label: 'Home' },
   { href: '/events', label: 'Events' },
   { href: '/hackathons', label: 'Hackathons' },
   { href: '/aptitude-test', label: 'Aptitude Test' },
