@@ -1,0 +1,58 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
+import { CodingWorkspace } from '@/components/coding/coding-workspace'
+import { CODING_CHALLENGES, CODING_LANGUAGES } from '@/lib/coding-challenges'
+import { isJudge0Configured } from '@/lib/judge0'
+
+const description =
+  'Practice interview-style coding problems with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a Judge0 sandbox.'
+
+export const metadata: Metadata = {
+  title: 'Coding challenges',
+  description,
+  alternates: { canonical: '/coding-challenges' },
+  openGraph: {
+    type: 'website',
+    title: 'Coding challenges on HACKFINITY',
+    description,
+    url: '/coding-challenges',
+    images: [{ url: 'https://www.hackfinity.infinitycoders-ai.cv/og', width: 1200, height: 630, alt: 'Coding challenges on HACKFINITY' }],
+  },
+}
+
+export default function CodingChallengesPage() {
+  const runnerConfigured = isJudge0Configured()
+  const testCount = CODING_CHALLENGES[0].tests.length
+
+  return (
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 sm:py-16">
+      <header className="flex flex-col gap-5 border-b border-border pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex max-w-3xl flex-col gap-3">
+          <p className="text-sm font-semibold tracking-[0.16em] text-accent uppercase">Practice room</p>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+            Sharpen the algorithm before the interview.
+          </h1>
+          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Read the brief, write a solution in {CODING_LANGUAGES.length} languages, and test it against sample and
+            hidden cases. Each run checks {testCount} cases, and hidden inputs never leave the server.
+          </p>
+        </div>
+        <Link
+          href="/problem-statements"
+          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Browse project problem statements
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
+      </header>
+
+      <CodingWorkspace runnerConfigured={runnerConfigured} />
+
+      <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+        Practice submissions are sent to the configured Judge0 runner for evaluation and are not saved to your
+        HACKFINITY account. Your code draft stays in this browser tab and resets when you reload or close it.
+      </p>
+    </div>
+  )
+}

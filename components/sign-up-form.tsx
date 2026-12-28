@@ -137,6 +137,12 @@ export function SignUpForm({ initialType }: { initialType: AccountType }) {
           Log in
         </Link>
       </p>
+      <p className="text-center text-sm text-muted-foreground">
+        Stuck creating an account?{' '}
+        <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">
+          Contact &amp; Support
+        </Link>
+      </p>
     </form>
   )
 }

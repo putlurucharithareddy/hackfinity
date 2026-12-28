@@ -27,4 +27,5 @@ export const PRIMARY_NAV_LINKS: NavLink[] = [
   { href: '/events', label: 'Events' },
   { href: '/hackathons', label: 'Hackathons' },
   { href: '/aptitude-test', label: 'Aptitude Test' },
+  { href: '/coding-challenges', label: 'Code Practice' },
 ]

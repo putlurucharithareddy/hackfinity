@@ -97,7 +97,7 @@ export default async function HackathonsPage({ searchParams }: { searchParams: P
       <section aria-labelledby="statements-heading" className="flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <h2 id="statements-heading" className="font-display text-3xl font-semibold text-balance">
-            17 Sectors &amp; 51 Problem Statements
+            {sectors.length} Sectors &amp; {allStatements.length} Problem Statements
           </h2>
           <p className="max-w-2xl leading-relaxed text-muted-foreground">
             Browse the full challenge catalog and find a problem statement to register for, whether or not a hackathon is live.
