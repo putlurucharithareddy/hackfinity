@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import {
   CODING_LANGUAGES,
+  HIDDEN_TESTS_PER_CHALLENGE,
   type CodeRunProvider,
   type CodeRunResponse,
   type CodeRunTestResult,
@@ -231,14 +232,15 @@ export function EditorPanel({
   result: CodeRunResponse | null
   requestError: string | null
 }) {
-  const hiddenCount = challenge.tests.filter((test) => test.hidden).length
-  const visibleCount = challenge.tests.length - hiddenCount
+  const visibleCount = challenge.tests.length
+  const hiddenCount = HIDDEN_TESTS_PER_CHALLENGE
+  const totalCount = visibleCount + hiddenCount
   const actionsDisabled = !runnerConfigured || running || code.trim().length === 0
   const runnerStatus = !runnerConfigured
     ? 'No code runner is configured on this server. Run tests is disabled, but you can still edit code and check the examples.'
     : runnerLabel === 'Judge0'
-      ? `Judge0 runner connected. Run tests or Submit to check ${challenge.tests.length} cases in an isolated sandbox.`
-      : `Free ${runnerLabel ?? 'Piston'} runner ready. Run tests or Submit to check ${challenge.tests.length} cases in Python, JavaScript, C++, and Java.`
+      ? `Judge0 runner connected. Run tests or Submit to check ${totalCount} cases in an isolated sandbox.`
+      : `Free ${runnerLabel ?? 'Piston'} runner ready. Run tests or Submit to check ${totalCount} cases in Python, JavaScript, C++, and Java.`
 
   return (
     <section
