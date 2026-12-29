@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/aptitude-test/verbal',
     '/aptitude-test/technical',
     '/aptitude-test/full',
+    '/coding-challenges',
     '/about',
     '/faq',
     '/contact',

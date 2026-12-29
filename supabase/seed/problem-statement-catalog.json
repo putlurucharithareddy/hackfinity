@@ -1,0 +1,971 @@
+[
+  {
+    "code": "PS-AG-01",
+    "difficulty": "Beginner",
+    "description": "Office teams lose hours routing routine requests such as invoice intake, leave approval, and vendor onboarding between inboxes. Build a small multi-agent assistant that classifies each request, drafts the next action, and waits for a named human approver before changing any record. The demo should make every step, tool call, and approval decision visible in a single audit trail.",
+    "objectives": "Model a three-stage office workflow, delegate bounded tasks to separate agents, and prove that no external action occurs without a recorded human approval.",
+    "expected_solution": "A responsive web console where a request enters through a form, planner and worker agents prepare a proposed action, and an approver can accept, edit, or reject it before the execution agent completes the task.",
+    "key_features": [
+      "Request intake with structured fields for category, owner, and due date",
+      "Planner and worker agents with a visible reasoning and tool-call timeline",
+      "Approval gate that blocks execution until a reviewer confirms the draft",
+      "Retry and rollback controls for failed or rejected tool actions"
+    ],
+    "required_skills": ["TypeScript or Python", "function and tool design", "state machines", "API integration"],
+    "suggested_technologies": ["LangGraph", "TypeScript", "Next.js", "PostgreSQL", "Zod"],
+    "expected_outcome": "A working office workflow prototype that completes at least three synthetic request types end to end and shows an auditable record of approvals, failures, and retries.",
+    "technical_requirements": "Persist every run, agent step, and approval in PostgreSQL; keep model credentials server-side; bound loops and retries; use a deterministic mock tool for any email or record update.",
+    "evaluation_criteria": "Correct routing of test requests, reliable enforcement of approval gates, clarity of the audit trail, graceful recovery from a simulated tool failure, and accessibility of the operator console.",
+    "deliverables": ["Runnable workflow console with setup instructions", "Agent graph and tool permission diagram", "Audit-log export from three scripted scenarios", "Evaluation notes covering failed runs and limits"]
+  },
+  {
+    "code": "PS-AG-02",
+    "difficulty": "Intermediate",
+    "description": "Students and analysts need more than a wall of generated prose when surveying a new topic. Create a research assistant that turns a question into a search plan, retrieves papers from open scholarly sources, and produces a cited briefing that clearly separates evidence from inference. It must flag conflicting findings and show which claims lack a supporting source.",
+    "objectives": "Combine retrieval, citation tracking, and source quality checks so that a research brief can be verified line by line rather than trusted at face value.",
+    "expected_solution": "A research workspace that decomposes a question, queries open scholarly APIs, stores passages with metadata, and generates a structured brief with inline citations, conflict notes, and a missing-evidence list.",
+    "key_features": [
+      "Question decomposition into sub-queries with editable search terms",
+      "Document ingestion that preserves title, authors, year, and DOI",
+      "Claim-level citations with a side panel showing the supporting passage",
+      "Conflict and evidence-gap report for contradictory or unsupported claims"
+    ],
+    "required_skills": ["Python", "retrieval-augmented generation", "academic API use", "evaluation design"],
+    "suggested_technologies": ["LlamaIndex", "Python", "FastAPI", "Qdrant", "Semantic Scholar API"],
+    "expected_outcome": "A cited brief generated from at least ten real open-access sources, with every factual sentence linked to a retrieved passage or marked as an inference.",
+    "technical_requirements": "Store document chunks with source identifiers; enforce per-claim citation validation; rate-limit external API calls; cache responses locally so demos work offline.",
+    "evaluation_criteria": "Citation faithfulness, coverage of the research question, handling of conflicting sources, reproducibility of a sample run, and usability of the evidence side panel.",
+    "deliverables": ["Research assistant web app", "Ingested sample corpus with provenance metadata", "Two generated briefs with claim-by-claim citations", "Evaluation table measuring unsupported claims"]
+  },
+  {
+    "code": "PS-AG-03",
+    "difficulty": "Advanced",
+    "description": "Project managers juggle shifting dependencies, stale estimates, and status updates scattered across chat and task tools. Build a planning agent that reads a project graph, identifies schedule risk, and proposes rescheduling options for a manager to approve. The agent must never silently move deadlines or assign work; every change should be previewed with its downstream impact.",
+    "objectives": "Design a durable, tool-using planning agent that reasons over dependencies and capacity while keeping consequential schedule changes under explicit human control.",
+    "expected_solution": "A project control room that imports tasks and dependencies, runs a risk analysis, presents ranked recovery options with affected milestones, and applies an approved change as a reversible workflow.",
+    "key_features": [
+      "Dependency graph view with critical-path and slack calculations",
+      "Risk findings tied to capacity, blocked tasks, and overdue estimates",
+      "Approval previews showing who and what a reschedule would affect",
+      "Durable workflow execution with compensating actions for rollback"
+    ],
+    "required_skills": ["workflow orchestration", "graph algorithms", "Python or TypeScript", "authorization design"],
+    "suggested_technologies": ["Temporal", "Python", "FastAPI", "PostgreSQL", "Slack API"],
+    "expected_outcome": "An approval-gated planning agent that detects injected schedule risks, proposes actionable recovery plans, and restores the prior plan if an approved update fails midway.",
+    "technical_requirements": "Run long tasks through a durable workflow engine; check caller permissions before every task mutation; version plans; make each write idempotent and compensatable; log tool inputs and outputs.",
+    "evaluation_criteria": "Accuracy of critical-path findings, safety of write actions, quality of recovery options, correctness of rollback, and clarity of the approval interface.",
+    "deliverables": ["Deployable agent service and dashboard", "Sample project graph with seeded risk scenarios", "Workflow trace for one approved and one rolled-back change", "Threat model and permission matrix"]
+  },
+  {
+    "code": "PS-AGRI-01",
+    "difficulty": "Beginner",
+    "description": "Small farms often spot leaf disease only after yield has already dropped. Build an offline-friendly classifier that accepts a leaf photo, predicts the likely disease among a small set of common classes, and shows the visual regions that influenced the answer. Outputs should include confidence and a clear prompt to consult an agricultural extension officer when the image is unclear.",
+    "objectives": "Train and evaluate an image classifier on public leaf imagery, explain its predictions, and package it in an interface that works with a phone camera in low-connectivity conditions.",
+    "expected_solution": "A lightweight web or mobile client that captures a leaf photo, runs an exported model locally or through an API, and presents the top prediction, confidence, attention heatmap, and practical next steps.",
+    "key_features": [
+      "Camera upload with blur, brightness, and leaf-presence checks",
+      "Top-three disease predictions with calibrated confidence scores",
+      "Grad-CAM heatmap explaining each prediction",
+      "Offline caching of the model and a short disease guidance library"
+    ],
+    "required_skills": ["Python", "transfer learning", "model evaluation", "basic web or mobile UI"],
+    "suggested_technologies": ["PyTorch", "torchvision", "ONNX Runtime", "FastAPI", "PlantVillage dataset"],
+    "expected_outcome": "A tested crop-disease demo with a held-out accuracy report, a confusion matrix, and a clear statement of which diseases and field conditions it does not recognize reliably.",
+    "technical_requirements": "Split public data by source so augmented copies do not leak across sets; export an inference-friendly model; reject low-information images; show confidence rather than a single forced label.",
+    "evaluation_criteria": "Held-out classification quality, calibration of confidence, usefulness of the heatmap, behavior on out-of-distribution images, and clarity of user guidance.",
+    "deliverables": ["Trained model and exported inference file", "Web or mobile demo", "Dataset split and evaluation notebook", "Limitations and field-use guide"]
+  },
+  {
+    "code": "PS-AGRI-02",
+    "difficulty": "Intermediate",
+    "description": "A blanket fertilizer or crop recommendation ignores how soil, rainfall, and season interact on a particular plot. Build a decision-support tool that combines soil-test values with local climate summaries to rank suitable crops and explain the main factors behind each recommendation. The system should distinguish missing measurements from low values and recommend a lab test when data is incomplete.",
+    "objectives": "Build an interpretable recommendation pipeline on public soil and climate data that helps a farmer compare crops and understand the trade-offs.",
+    "expected_solution": "A mapping and form interface that ingests soil nutrients, pH, and location-based climate data, ranks crops with confidence bands, and displays per-feature explanations and data-quality warnings.",
+    "key_features": [
+      "Soil-test form with validation and missing-value handling",
+      "Location-based rainfall and temperature lookup from open climate data",
+      "Ranked crop recommendations with confidence and suitability range",
+      "Feature explanations and alternative crop scenarios"
+    ],
+    "required_skills": ["Python", "feature engineering", "tabular machine learning", "explainability"],
+    "suggested_technologies": ["scikit-learn", "XGBoost", "GeoPandas", "FastAPI", "NASA POWER API"],
+    "expected_outcome": "An explainable crop recommender evaluated against a held-out dataset, with examples showing how a changed nutrient or rainfall value alters the ranking.",
+    "technical_requirements": "Validate units and ranges for every soil input; document dataset provenance; cache climate lookups; return uncertainty and reject out-of-range inputs instead of extrapolating silently.",
+    "evaluation_criteria": "Recommendation quality on held-out data, calibration of reported confidence, correctness of explanations, handling of incomplete inputs, and usability of the comparison view.",
+    "deliverables": ["Recommendation service and interface", "Cleaned dataset and feature dictionary", "Model card with metrics and limitations", "Scenario walkthrough for three farms"]
+  },
+  {
+    "code": "PS-AGRI-03",
+    "difficulty": "Advanced",
+    "description": "Farmers decide when to sell without seeing how prices at nearby markets are likely to move. Create a forecasting service that ingests public mandi price records, forecasts the next few weeks for selected crops and markets, and exposes uncertainty bands alongside the factors driving the forecast. It should automatically detect stale reporting and avoid presenting a precise point estimate when recent data is missing.",
+    "objectives": "Operationalize a time-series forecasting pipeline with data-quality gates, backtesting, and an API that explains forecast uncertainty.",
+    "expected_solution": "An automated pipeline that ingests and validates daily market prices, trains per-market models, publishes forecasts with intervals, and serves a dashboard with backtest accuracy and supply-weather context.",
+    "key_features": [
+      "Scheduled ingestion with schema, duplicate, and staleness checks",
+      "Horizon forecasts with prediction intervals per crop and market",
+      "Backtesting dashboard comparing seasonal baselines and learned models",
+      "Alerts for abnormal price spikes and disappearing market reports"
+    ],
+    "required_skills": ["time-series forecasting", "data pipelines", "Python", "API design", "model monitoring"],
+    "suggested_technologies": ["Prophet", "pandas", "Apache Airflow", "FastAPI", "PostgreSQL"],
+    "expected_outcome": "A reproducible forecast pipeline that beats or clearly documents its baseline on backtests and communicates uncertainty and data freshness on every forecast card.",
+    "technical_requirements": "Use a time-ordered train/test split; handle holidays and missing days explicitly; record data-source timestamps; expose freshness metadata; containerize pipeline and API.",
+    "evaluation_criteria": "Backtest accuracy against a seasonal naive baseline, interval coverage, data-quality handling, reproducibility of pipeline runs, and clarity of uncertainty communication.",
+    "deliverables": ["Airflow pipeline and forecast API", "Dashboard with forecasts and backtests", "Data-quality report", "Model card covering drift and failure cases"]
+  },
+  {
+    "code": "PS-AI-01",
+    "difficulty": "Beginner",
+    "description": "A personal assistant is only useful if it asks before acting and remembers why it made a choice. Build a command-line or web assistant that turns short natural-language requests into calendar events, reminders, and note drafts while keeping the user in control. Every write action should display a preview and require confirmation, and ambiguous dates should trigger a clarifying question.",
+    "objectives": "Practice intent extraction, tool calling, and confirmation design for a single-user assistant with a small, well-defined set of actions.",
+    "expected_solution": "An assistant interface that parses a request, explains the proposed action, collects missing details, saves confirmed items, and lists upcoming reminders in a simple daily agenda.",
+    "key_features": [
+      "Natural-language intent detection for reminders, events, and notes",
+      "Preview-and-confirm step before any stored change",
+      "Clarification prompts for relative or ambiguous dates",
+      "Daily agenda with edit and cancel actions"
+    ],
+    "required_skills": ["Python or TypeScript", "prompt design", "structured output validation", "basic persistence"],
+    "suggested_technologies": ["Python", "FastAPI", "OpenAI API", "SQLite", "Pydantic"],
+    "expected_outcome": "A dependable single-user assistant that correctly handles ten scripted requests, including ambiguous dates and cancellation, without making unconfirmed changes.",
+    "technical_requirements": "Validate model output with a schema; resolve dates in the user's timezone; store only the minimum needed data; mock notifications instead of sending external messages.",
+    "evaluation_criteria": "Intent and slot accuracy, safety of confirmation flow, quality of clarification questions, correctness of date handling, and clarity of the agenda view.",
+    "deliverables": ["Assistant app with sample conversation script", "Tool schemas and date-resolution rules", "Test log covering ten requests", "Known-limitations note"]
+  },
+  {
+    "code": "PS-AI-02",
+    "difficulty": "Intermediate",
+    "description": "News claims spread faster than fact-checkers can respond, and a binary label hides why a model made its call. Build a fake-news classifier that combines article text with simple source and style signals, reports calibrated confidence, and highlights the sentences that most influenced the decision. It must show examples of false positives and avoid presenting the score as proof of truth.",
+    "objectives": "Develop an evidence-aware text classifier with calibration and local explanations, and evaluate it on genuinely unseen publishers rather than a random article split.",
+    "expected_solution": "A web tool that accepts an article or passage, predicts the likelihood of misleading content with calibrated confidence, highlights influential spans, and shows similar training examples for comparison.",
+    "key_features": [
+      "Text preprocessing and source metadata extraction",
+      "Calibrated probability with an abstain option for low-confidence inputs",
+      "Token-level explanation highlighting and supporting examples",
+      "Evaluation dashboard showing publisher-held-out performance"
+    ],
+    "required_skills": ["NLP", "Python", "model calibration", "explainable AI", "evaluation"],
+    "suggested_technologies": ["Hugging Face Transformers", "DistilBERT", "scikit-learn", "SHAP", "FastAPI"],
+    "expected_outcome": "A calibrated fake-news detector evaluated with a publisher-held-out split, accompanied by a transparent report of false positives, shortcut risks, and deployment limits.",
+    "technical_requirements": "Prevent publisher or duplicate leakage across splits; calibrate probabilities on a validation set; cap input length; strip tracking parameters; do not scrape paywalled content.",
+    "evaluation_criteria": "Publisher-held-out F1 and calibration error, faithfulness of highlighted spans, quality of abstention behavior, and clarity of the limitations statement.",
+    "deliverables": ["Classifier API and web interface", "Dataset card and leakage-safe splits", "Calibration and explanation report", "Sample analyses for five articles"]
+  },
+  {
+    "code": "PS-AI-03",
+    "difficulty": "Advanced",
+    "description": "Recruitment teams want help screening applications, but automated rejection can encode bias and hide accountability. Build a candidate-review assistant that only ranks and summarizes applicants against explicit job criteria, documents evidence for every score, and routes low-confidence or adverse decisions to a human reviewer. The system must not use protected attributes or make final hiring decisions.",
+    "objectives": "Design a human-in-the-loop screening assistant with explainable scoring, bias auditing, and clear limits on automated authority.",
+    "expected_solution": "A recruiter dashboard that ingests structured resumes, maps evidence to a configurable rubric, produces evidence-linked scores and adverse-impact reports, and records reviewer overrides.",
+    "key_features": [
+      "Configurable rubric with must-have and nice-to-have criteria",
+      "Evidence excerpts linked to each candidate score",
+      "Adverse-impact and fairness dashboard across synthetic groups",
+      "Reviewer override queue that logs reasons for every decision"
+    ],
+    "required_skills": ["NLP", "fairness evaluation", "Python", "authorization", "human-in-the-loop design"],
+    "suggested_technologies": ["spaCy", "scikit-learn", "FastAPI", "PostgreSQL", "SHAP"],
+    "expected_outcome": "A screening assistant that shows evidence for every recommendation, passes a scripted human-override check, and reports bias metrics without auto-rejecting candidates.",
+    "technical_requirements": "Exclude protected attributes and proxies from scoring where feasible; redact personal contact details before review; store model version and rubric version with each score; require authenticated reviewer actions.",
+    "evaluation_criteria": "Rubric alignment, evidence traceability, fairness reporting quality, strength of override controls, and resilience against prompt or resume injection.",
+    "deliverables": ["Recruiter dashboard and scoring service", "Synthetic resume test set", "Fairness and override audit report", "Policy controls and deployment checklist"]
+  },
+  {
+    "code": "PS-BD-01",
+    "difficulty": "Beginner",
+    "description": "Brand teams see trending hashtags hours after they matter. Build a streaming dashboard that ingests a simulated social feed, counts emerging topics in sliding windows, and separates genuine growth from a burst caused by repeated reposts. The demo should let a user click a trend to inspect representative posts and the time window that produced the spike.",
+    "objectives": "Learn event streaming and windowed aggregation by building a real-time trend view over synthetic or public feed data.",
+    "expected_solution": "A small producer-stream-processor pipeline that computes rolling hashtag counts, flags bursts against historical baselines, and displays trends with sample posts and spike timestamps.",
+    "key_features": [
+      "Synthetic feed producer with configurable event rate",
+      "Sliding-window hashtag and topic counts with burst detection",
+      "Trend detail showing volume chart and representative posts",
+      "Rules for reducing spam and duplicate repost inflation"
+    ],
+    "required_skills": ["Python", "event streaming", "windowed aggregation", "data visualization"],
+    "suggested_technologies": ["Apache Kafka", "Python", "Apache Flink", "Elasticsearch", "Grafana"],
+    "expected_outcome": "A live dashboard that surfaces injected trends within seconds and correctly distinguishes a coordinated repost spike from organic growth in a recorded test scenario.",
+    "technical_requirements": "Use synthetic or public API data; cap event rates; handle late or out-of-order events; store raw events separately from aggregates; document window size and thresholds.",
+    "evaluation_criteria": "Detection latency, correctness of window counts, spam-resistance of burst logic, clarity of the trend detail view, and reproducibility of the demo scenario.",
+    "deliverables": ["Producer, processor, and dashboard", "Recorded demo scenario with expected outcomes", "Architecture diagram", "Latency and accuracy measurements"]
+  },
+  {
+    "code": "PS-BD-02",
+    "difficulty": "Intermediate",
+    "description": "Store managers need forecasts they can act on at the shelf and warehouse level, not one aggregate number. Build a batch forecasting pipeline that predicts weekly SKU demand for several stores, accounts for promotions and stockouts, and publishes both point forecasts and intervals to a dashboard. Users should be able to drill from a region down to a store and compare forecasts with actuals.",
+    "objectives": "Build a layered demand-forecasting pipeline with hierarchical reconciliation and a clear backtesting workflow.",
+    "expected_solution": "A scheduled ELT and modeling pipeline that creates store-SKU features, forecasts demand, reconciles totals, and serves a dashboard with accuracy, intervals, and promotion effects.",
+    "key_features": [
+      "Batch ingestion and cleaning of sales, promotions, inventory, and calendar data",
+      "Store-SKU forecasts with prediction intervals and hierarchy rollups",
+      "Backtest view comparing model, baseline, and promotional lift",
+      "Exception list of high-error or stockout-affected series"
+    ],
+    "required_skills": ["SQL", "Python", "time-series forecasting", "data modeling", "visualization"],
+    "suggested_technologies": ["Apache Spark", "dbt", "Snowflake", "Apache Airflow", "Prophet"],
+    "expected_outcome": "A reproducible forecasting pipeline that produces store-SKU forecasts and lowers weighted error versus a seasonal baseline on at least one department.",
+    "technical_requirements": "Use time-based splits; mask stockout periods during training; reconcile forecasts against store totals; version datasets and models; keep the dashboard read-only.",
+    "evaluation_criteria": "Forecast error versus baseline, interval quality, handling of promotions and stockouts, pipeline reproducibility, and usefulness of drill-downs.",
+    "deliverables": ["Pipeline code and data model", "Forecast dashboard", "Backtest report by department", "Runbook for weekly refresh"]
+  },
+  {
+    "code": "PS-BD-03",
+    "difficulty": "Advanced",
+    "description": "Public-health teams need to compare trends across districts without exposing individuals or overreacting to small counts. Build an analytics platform that ingests anonymized case, vaccination, and bed-availability extracts, suppresses small cells, and detects unusual rises relative to recent history. Every signal should show its data completeness, aggregation level, and revision status before an analyst can publish an alert.",
+    "objectives": "Design a privacy-preserving public-health analytics pipeline with data-quality gates, small-cell suppression, and explainable anomaly detection.",
+    "expected_solution": "An ELT and analytics stack that standardizes district data, produces suppressed dashboards, runs weekly anomaly checks, and requires an analyst to review and annotate each alert before publication.",
+    "key_features": [
+      "Ingestion contracts for case, immunization, and capacity extracts",
+      "K-anonymity suppression and aggregation safeguards",
+      "District-level anomaly detection with completeness-adjusted thresholds",
+      "Analyst review queue with alert annotations and revision history"
+    ],
+    "required_skills": ["data engineering", "epidemiological metrics", "statistical anomaly detection", "privacy engineering"],
+    "suggested_technologies": ["Apache Spark", "Delta Lake", "dbt", "Superset", "AWS Glue"],
+    "expected_outcome": "A tested public-health dashboard and alert pipeline that suppresses small cells, flags a seeded outbreak signal, and records analyst approval before alerts are visible.",
+    "technical_requirements": "Keep raw identifiable fields out of analytics tables; enforce suppression in the serving layer; track data completeness and late revisions; make alert rules configurable and testable.",
+    "evaluation_criteria": "Suppression correctness, anomaly precision on seeded scenarios, handling of late and incomplete reports, auditability of alerts, and clarity of the dashboard.",
+    "deliverables": ["Ingestion jobs and analytics models", "Suppressed public dashboard", "Anomaly rule tests and seeded scenarios", "Privacy and data-governance memo"]
+  },
+  {
+    "code": "PS-CL-01",
+    "difficulty": "Beginner",
+    "description": "Small teams still deploy by copying build artifacts onto a server, which makes rollbacks stressful. Build a simplified deployment service that takes a repository and branch, runs a build, deploys to a preview environment, and records health checks and logs. Each deployment should have a visible status timeline and a one-click rollback to the previous healthy release.",
+    "objectives": "Understand container builds, deployment state, health verification, and rollback by implementing a minimal internal deployment workflow.",
+    "expected_solution": "A control panel and API that schedules a container build, deploys a preview instance, verifies its health endpoint, and promotes or rolls back based on recorded release state.",
+    "key_features": [
+      "Deployment creation with branch selection and build log streaming",
+      "State timeline from queued to built, deployed, healthy, or failed",
+      "Health checks gating promotion of a release",
+      "Rollback to the last healthy deployment with retained logs"
+    ],
+    "required_skills": ["Docker", "CI scripting", "Go or TypeScript", "HTTP health checks", "basic web UI"],
+    "suggested_technologies": ["Go", "Docker", "Kubernetes", "Helm", "GitHub Actions"],
+    "expected_outcome": "A working deployment demo that ships a sample app, detects a deliberately broken health check, and rolls back to the previous version with an accurate history.",
+    "technical_requirements": "Run builds in an isolated workspace; never expose registry credentials to the browser; use readiness and liveness checks; cap log retention; make rollback idempotent.",
+    "evaluation_criteria": "Reliability of deployment state transitions, correctness of rollback, clarity of logs and status, handling of build or health failures, and basic access control.",
+    "deliverables": ["Deployment API and dashboard", "Container and pipeline configuration", "Demo app with healthy and failing releases", "Operations runbook"]
+  },
+  {
+    "code": "PS-CL-02",
+    "difficulty": "Intermediate",
+    "description": "Cloud bills often grow through idle test environments, oversized instances, and forgotten volumes rather than deliberate spending. Build a cost-review tool that imports a synthetic or exported billing dataset, detects waste patterns, and ranks savings recommendations with effort and risk. Owners should be able to review a recommendation, mark it accepted or dismissed, and see estimated savings without the tool making infrastructure changes.",
+    "objectives": "Build an ingestion-to-recommendation pipeline that turns raw cost and usage data into prioritized, owner-attributed savings opportunities.",
+    "expected_solution": "A dashboard that normalizes billing exports, applies idle and rightsizing rules, presents monthly trends by service and tag, and tracks recommendation decisions in an audit log.",
+    "key_features": [
+      "Billing export import with tag and account normalization",
+      "Idle, untagged, and rightsizing detectors with confidence levels",
+      "Savings backlog with owner, effort, risk, and review state",
+      "Monthly cost trend and forecast against budget"
+    ],
+    "required_skills": ["cloud cost data analysis", "SQL", "Python", "rule design", "dashboarding"],
+    "suggested_technologies": ["Python", "AWS Cost Explorer API", "dbt", "Terraform", "Grafana"],
+    "expected_outcome": "A cost-review dashboard that identifies seeded waste scenarios, estimates savings with stated assumptions, and keeps a complete decision history without mutating cloud resources.",
+    "technical_requirements": "Treat all billing data as read-only; redact account identifiers where needed; explain each rule and its assumptions; use synthetic or owner-approved exports; store decisions with reviewer and timestamp.",
+    "evaluation_criteria": "Precision of waste detection, reasonableness of savings estimates, clarity of prioritization, usability of review flow, and reproducibility of cost calculations.",
+    "deliverables": ["Import pipeline and analysis rules", "Savings dashboard", "Synthetic billing dataset with known waste cases", "Methodology and assumptions note"]
+  },
+  {
+    "code": "PS-CL-03",
+    "difficulty": "Advanced",
+    "description": "Application logs contain the first signs of an outage, but keyword alerts create noise and expose sensitive values. Build a log-monitoring service that ingests structured application logs, redacts secrets and personal data at ingestion, and groups anomalies by service and error signature. On-call engineers should receive a concise incident timeline with representative redacted samples and a link to the affected deployment.",
+    "objectives": "Design a streaming log pipeline with redaction, log-template grouping, and anomaly detection that produces actionable alerts rather than raw error spikes.",
+    "expected_solution": "A collector and analysis service that parses and redacts logs, summarizes templates, detects rare error patterns, and sends deduplicated alerts to a review dashboard with incident timelines.",
+    "key_features": [
+      "Structured log ingestion with schema and timestamp validation",
+      "Redaction pipeline for tokens, passwords, emails, and phone numbers",
+      "Log-template clustering and rarity-based anomaly scoring",
+      "Alert deduplication with incident timeline and service ownership"
+    ],
+    "required_skills": ["stream processing", "log parsing", "Python or Go", "anomaly detection", "observability"],
+    "suggested_technologies": ["OpenTelemetry", "Loki", "Grafana", "Python", "Kafka"],
+    "expected_outcome": "A working monitoring pipeline that catches an injected failure, redacts seeded secrets before storage, and produces one grouped incident instead of hundreds of duplicate alerts.",
+    "technical_requirements": "Redact before persistence; encrypt log storage; cap cardinality of labels; rate-limit notifications; preserve deployment version with log entries; never send raw PII to third-party alert channels.",
+    "evaluation_criteria": "Redaction recall on seeded sensitive values, anomaly detection quality, alert deduplication, usefulness of incident context, and operational performance under load.",
+    "deliverables": ["Log collector and analysis service", "Monitoring dashboard and alert configuration", "Redaction and anomaly test results", "Incident-response integration guide"]
+  },
+  {
+    "code": "PS-CV-01",
+    "difficulty": "Beginner",
+    "description": "Potholes and cracked roads are usually reported one complaint at a time. Build a road-damage detector that accepts a dashcam or phone image, localizes cracks and potholes, and assigns a simple severity level with the detected area highlighted. The tool should group duplicate reports taken near the same location and export a prioritized inspection list for a municipal engineer.",
+    "objectives": "Apply object detection to public road imagery, add basic severity and deduplication rules, and present results in a reviewable map or list.",
+    "expected_solution": "An upload and review app that runs a trained detector, draws labeled damage regions, lets a reviewer confirm severity, and exports confirmed reports as a sorted CSV or map layer.",
+    "key_features": [
+      "Image upload with detection overlay and confidence threshold",
+      "Severity rules based on damage class and relative bounding-box area",
+      "Duplicate grouping by timestamp and coarse location",
+      "Review queue with confirm, edit, and export actions"
+    ],
+    "required_skills": ["Python", "object detection", "OpenCV", "data labeling", "evaluation"],
+    "suggested_technologies": ["YOLOv8", "OpenCV", "PyTorch", "FastAPI", "MapLibre GL"],
+    "expected_outcome": "A road-damage demo evaluated on a public or self-collected consented set, with precision and recall reported per damage class and a usable inspection export.",
+    "technical_requirements": "Use open or consented road images; strip EXIF location unless explicitly needed; run inference with bounded image size; require reviewer confirmation before export; document class definitions.",
+    "evaluation_criteria": "Detection quality by class, correctness of severity rules, deduplication behavior, usability of review flow, and honesty of limitations in varying lighting and weather.",
+    "deliverables": ["Trained detector and annotated sample set", "Review web app", "Evaluation report with confusion examples", "Exported inspection list from demo images"]
+  },
+  {
+    "code": "PS-CV-02",
+    "difficulty": "Intermediate",
+    "description": "Manual attendance is slow and face-based systems often ignore consent, spoofing, and failure cases. Build a classroom attendance prototype that enrolls students with explicit consent, checks liveness before matching, and marks attendance only above a configurable threshold. Ambiguous matches must go to a teacher review queue, and every record should show which model and threshold produced it.",
+    "objectives": "Implement a consent-aware face matching workflow with liveness checks, threshold calibration, and teacher override controls.",
+    "expected_solution": "A staff web app that captures consented enrollment images, processes a classroom frame or short clip, shows accepted and uncertain matches, and lets a teacher confirm or reject attendance before it is stored.",
+    "key_features": [
+      "Consent-based enrollment with photo quality checks",
+      "Liveness check using blink or head-turn challenge",
+      "Thresholded face matching with an uncertain-match review queue",
+      "Attendance session report with teacher override and export"
+    ],
+    "required_skills": ["Python", "face embeddings", "OpenCV", "privacy design", "threshold evaluation"],
+    "suggested_technologies": ["InsightFace", "ONNX Runtime", "OpenCV", "FastAPI", "PostgreSQL"],
+    "expected_outcome": "A tested attendance prototype that resists a printed-photo spoof, sends borderline matches to review, and documents demographic performance limits on consented synthetic or public test images.",
+    "technical_requirements": "Store embeddings, not raw face images, after enrollment unless consent says otherwise; encrypt templates; delete temporary frames; enforce staff authentication; make thresholds configurable per session.",
+    "evaluation_criteria": "Matching accuracy and calibration, liveness resistance, privacy safeguards, completeness of teacher review flow, and accessibility of the staff interface.",
+    "deliverables": ["Enrollment and attendance app", "Consented synthetic test scenario and results", "Threshold calibration report", "Privacy notice and data-retention design"]
+  },
+  {
+    "code": "PS-CV-03",
+    "difficulty": "Advanced",
+    "description": "Sorting facilities need fast material classification, but misclassified items contaminate recycling streams. Build a multi-label waste classifier that identifies material and contamination in a conveyor image, reports uncertainty, and triggers a reject decision only above a tuned confidence threshold. Include a simulation mode that shows throughput, reject rate, and the cost of false accepts versus false rejects.",
+    "objectives": "Build an edge-ready multi-label vision system with calibrated uncertainty, reject logic, and a simulation view for operational trade-offs.",
+    "expected_solution": "An inference pipeline that classifies waste images, segments contaminant regions, logs decisions with model version, and exposes a dashboard for threshold tuning and throughput simulation.",
+    "key_features": [
+      "Multi-label material classification with confidence calibration",
+      "Contaminant localization and reject-rule configuration",
+      "Edge-style batched inference with latency measurements",
+      "Throughput simulation comparing threshold policies and error costs"
+    ],
+    "required_skills": ["deep learning", "multi-label classification", "model calibration", "edge deployment", "Python"],
+    "suggested_technologies": ["EfficientNet", "PyTorch", "ONNX Runtime", "FastAPI", "Grad-CAM"],
+    "expected_outcome": "A calibrated waste classifier exported for CPU inference, with a threshold policy that meets a stated reject-rate target and an analysis of misclassification costs.",
+    "technical_requirements": "Export to ONNX or quantize for CPU; report per-class metrics on a leakage-safe split; reject low-confidence or out-of-distribution frames; log decisions without storing personal imagery.",
+    "evaluation_criteria": "Per-class F1 and calibration, latency on target hardware, quality of reject policy trade-offs, robustness to lighting and occlusion, and clarity of the simulation.",
+    "deliverables": ["Trained model and ONNX export", "Inference service and tuning dashboard", "Evaluation and calibration report", "Simulation results for three threshold policies"]
+  },
+  {
+    "code": "PS-CY-01",
+    "difficulty": "Beginner",
+    "description": "Phishing pages copy trusted brands and often live for only a few hours. Build a URL and page-content checker that produces a calibrated risk score with plain-language reasons such as a newly registered domain, mismatched redirect, or credential form posting off-site. It should be usable as a browser extension or a paste-a-link page, and must avoid sending full URLs with tokens to third parties.",
+    "objectives": "Engineer interpretable phishing features from URLs and page structure, train a baseline model, and communicate risk without collecting sensitive browsing data.",
+    "expected_solution": "A link-checking interface that validates and normalizes a URL, gathers safe public signals where possible, returns a score with contributing reasons, and records only anonymized evaluation metrics.",
+    "key_features": [
+      "URL normalization and homoglyph or redirect inspection",
+      "Calibrated risk score with reason codes and safe advice",
+      "Offline evaluation against a labeled URL dataset",
+      "Privacy mode that hashes or truncates sensitive query parameters"
+    ],
+    "required_skills": ["Python", "feature engineering", "web security basics", "classification", "browser or web UI"],
+    "suggested_technologies": ["XGBoost", "BeautifulSoup", "scikit-learn", "FastAPI", "Chrome Extension MV3"],
+    "expected_outcome": "A phishing checker with a clear evaluation report, calibrated scores on held-out URLs, and examples where it correctly explains a false positive or abstains.",
+    "technical_requirements": "Do not execute page JavaScript; block private-network requests to prevent SSRF; strip query tokens before logging; rate-limit lookups; never claim a site is safe.",
+    "evaluation_criteria": "Held-out detection quality and calibration, quality of reason codes, SSRF resistance, privacy of logged data, and clarity of user guidance.",
+    "deliverables": ["Phishing detection API and extension or web page", "Labeled evaluation set and metrics", "Feature explanation guide", "Privacy and security notes"]
+  },
+  {
+    "code": "PS-CY-02",
+    "difficulty": "Intermediate",
+    "description": "Firewalls and IDS rules catch known signatures but miss novel patterns and overwhelm analysts with duplicates. Build a network intrusion detection lab that replays public packet captures, extracts flow features, and combines signature alerts with an anomaly model. The output must group related alerts into incidents and show the evidence an analyst needs to triage them quickly.",
+    "objectives": "Build a reproducible flow-feature pipeline and compare signature-only detection with a hybrid anomaly approach on public intrusion datasets.",
+    "expected_solution": "A replay and analysis service that parses captures, computes bidirectional flow features, scores flows, correlates alarms, and presents ranked incidents with packet-level evidence.",
+    "key_features": [
+      "PCAP replay with Suricata or Zeek signature ingestion",
+      "Flow-feature extraction and anomaly scoring",
+      "Alert correlation into incidents by host and time window",
+      "Triage view with evidence snippets and analyst disposition"
+    ],
+    "required_skills": ["network protocols", "Python", "feature engineering", "security operations", "anomaly detection"],
+    "suggested_technologies": ["Suricata", "Zeek", "scikit-learn", "Elasticsearch", "Python"],
+    "expected_outcome": "A lab-tested IDS pipeline that detects seeded attack flows, groups duplicate alerts, and reports false-positive rates on normal traffic captures.",
+    "technical_requirements": "Use only public or synthetic captures in an isolated lab network; never scan external hosts; hash payloads before display; bound capture size; document feature definitions.",
+    "evaluation_criteria": "Detection coverage versus signatures alone, false-positive rate, correctness of incident grouping, quality of evidence, and reproducibility of replay tests.",
+    "deliverables": ["Replay pipeline and detection service", "Public capture test harness", "Alert correlation dashboard", "Evaluation report comparing detection modes"]
+  },
+  {
+    "code": "PS-CY-03",
+    "difficulty": "Advanced",
+    "description": "Password managers promise protection, but a weak design leaks everything when one encryption detail is wrong. Build a zero-knowledge credential vault where encryption and decryption happen only in the browser, the server stores ciphertext, and account recovery never reveals the master password. Add breach checking that uses k-anonymity and a transparent security log for sensitive account actions.",
+    "objectives": "Design and implement an end-to-end encrypted vault with a credible threat model, strict key handling, and auditable authentication controls.",
+    "expected_solution": "A web vault that derives keys with Argon2id, encrypts items client-side with authenticated encryption, stores only ciphertext and salts, and supports breach checks without sending full passwords.",
+    "key_features": [
+      "Client-side key derivation and authenticated item encryption",
+      "Encrypted vault sync with conflict-safe updates",
+      "Breached-password check using a k-anonymity prefix range",
+      "Security log and session controls with no plaintext recovery"
+    ],
+    "required_skills": ["applied cryptography", "web security", "TypeScript", "session management", "threat modeling"],
+    "suggested_technologies": ["Argon2id", "WebCrypto API", "libsodium", "Next.js", "PostgreSQL"],
+    "expected_outcome": "An independently testable vault prototype whose server database never contains plaintext secrets and that resists scripted tampering and replay attempts.",
+    "technical_requirements": "Use authenticated encryption with unique nonces; never log keys or plaintext; serve strict security headers; isolate the vault from third-party scripts; document key rotation and recovery limits.",
+    "evaluation_criteria": "Cryptographic correctness, zero-knowledge properties under database inspection, resistance to scripted attacks, quality of threat model, and usability of security controls.",
+    "deliverables": ["Vault app and encrypted storage schema", "Cryptographic design and threat model", "Automated tests proving ciphertext-only storage", "Security review notes and limitations"]
+  },
+  {
+    "code": "PS-DM-01",
+    "difficulty": "Beginner",
+    "description": "Flood warnings often arrive after water is already on the road. Build a local flood-risk dashboard that combines rainfall forecasts, river-gauge readings, and threshold rules to produce a ward-level watch, warning, or severe status with a short lead time. Each alert must show the measurements and threshold that triggered it so a local official can decide whether to act.",
+    "objectives": "Assemble open weather and hydrology data into a transparent threshold-plus-model warning system and design a clear public-facing alert view.",
+    "expected_solution": "A scheduled data pipeline and map that joins rainfall and gauge series, computes risk levels by area, and shows trigger evidence, last update time, and recommended next actions.",
+    "key_features": [
+      "Ingestion of open rainfall and river-level data with timestamp checks",
+      "Ward-level risk status using transparent thresholds",
+      "Explain-this-alert panel showing contributing measurements",
+      "History timeline and simulated alert scenario mode"
+    ],
+    "required_skills": ["Python", "data ingestion", "geospatial basics", "rule design", "dashboarding"],
+    "suggested_technologies": ["Python", "pandas", "GeoPandas", "PostGIS", "Next.js"],
+    "expected_outcome": "A flood-warning prototype that reproduces a historical rainfall event, labels risk at the correct level, and makes every alert traceable to its source measurements.",
+    "technical_requirements": "Use public data or a documented synthetic replay; handle missing gauges explicitly; show data freshness; keep thresholds editable and versioned; never claim official warning authority.",
+    "evaluation_criteria": "Correctness of threshold logic, handling of stale and missing data, clarity of alert evidence, usability of the ward map, and reproducibility of historical replay.",
+    "deliverables": ["Data pipeline and risk rules", "Flood dashboard with replay mode", "Historical event evaluation", "Alert wording and escalation guide"]
+  },
+  {
+    "code": "PS-DM-02",
+    "difficulty": "Intermediate",
+    "description": "During a disaster, responders duplicate dispatch requests because information lives in separate phone calls and spreadsheets. Build a coordination board where incident commanders can log rescue requests, match nearby available teams and supplies, and track each assignment through dispatched, on-scene, and closed states. Conflicting assignments must be visible before a duplicate dispatch is confirmed.",
+    "objectives": "Build a multi-user coordination workflow with geospatial matching, assignment conflict checks, and a reliable activity trail under poor connectivity.",
+    "expected_solution": "A map-first coordination app with request intake, resource inventory, suggested nearby matches, guarded assignment actions, and an incident timeline that updates across devices.",
+    "key_features": [
+      "Geotagged rescue requests with priority and required capabilities",
+      "Resource availability board for teams, vehicles, and supplies",
+      "Conflict check when a resource is assigned to two requests",
+      "Realtime incident log that queues updates while offline"
+    ],
+    "required_skills": ["Next.js", "PostgreSQL", "geospatial queries", "realtime sync", "workflow design"],
+    "suggested_technologies": ["Next.js", "MapLibre GL", "PostgreSQL", "Supabase Realtime", "Zod"],
+    "expected_outcome": "A tested coordination board that suggests valid nearby resources, blocks or flags double assignment, and recovers queued updates after a dropped connection.",
+    "technical_requirements": "Enforce role-based actions on the server; validate coordinates; make assignments idempotent; keep an append-only audit log; store only synthetic incident data for demos.",
+    "evaluation_criteria": "Correctness of proximity matching, safety of assignment flow, realtime consistency, offline recovery, and clarity of the commander view.",
+    "deliverables": ["Coordination app and database schema", "Seeded synthetic incident scenario", "Concurrency and offline test results", "Responder role and permission guide"]
+  },
+  {
+    "code": "PS-DM-03",
+    "difficulty": "Advanced",
+    "description": "Landslide risk changes with slope, soil moisture, rainfall history, and ground movement that is hard to see in a single reading. Build a risk-monitoring platform that fuses public terrain, rainfall, and interferometric ground-motion layers into a gridded susceptibility map. It must flag areas where a recent rainfall burst overlaps elevated susceptibility and let analysts inspect the contributing layers before issuing a watch.",
+    "objectives": "Integrate heterogeneous geospatial rasters, build a validated susceptibility model, and design an analyst-reviewed alert workflow for slow-moving hazards.",
+    "expected_solution": "A geospatial pipeline that aligns terrain and motion rasters, scores slope units, overlays rainfall thresholds, and presents an analyst map with layer evidence and reviewable alert states.",
+    "key_features": [
+      "Raster alignment and slope-unit aggregation",
+      "Susceptibility scoring with terrain and ground-motion features",
+      "Rainfall-trigger overlay and watch-scenario simulator",
+      "Analyst review queue with alert history and layer evidence"
+    ],
+    "required_skills": ["geospatial analysis", "remote sensing", "Python", "machine learning", "risk communication"],
+    "suggested_technologies": ["Rasterio", "GeoPandas", "scikit-learn", "FastAPI", "QGIS"],
+    "expected_outcome": "An evaluated susceptibility map and alert prototype that ranks known landslide locations above most random terrain cells and documents uncertainty at the slope-unit level.",
+    "technical_requirements": "Use public or simulated rasters; document coordinate systems and resampling; validate spatially by region; version alert thresholds; keep analyst approval before public display.",
+    "evaluation_criteria": "Spatial validation performance, correctness of raster alignment, transparency of contributing layers, quality of analyst workflow, and honesty about uncertainty.",
+    "deliverables": ["Geospatial pipeline and model", "Analyst review map", "Spatial validation report", "Layer provenance and limitations dossier"]
+  },
+  {
+    "code": "PS-EDU-01",
+    "difficulty": "Beginner",
+    "description": "A learner who is stuck often gets the same explanation again rather than a next step that fits their gap. Build a personalized learning assistant for one short course that diagnoses a weak concept from a few practice answers, offers a concise explanation and exercise, and lets a teacher review the suggested path. Keep recommendations tied to explicit mastery rules and never grade high-stakes work automatically.",
+    "objectives": "Create a small mastery-tracking workflow that turns practice responses into transparent next-step recommendations with teacher oversight.",
+    "expected_solution": "A learner web app with a short diagnostic quiz, concept mastery view, targeted explanation and practice, and a teacher dashboard showing recommended interventions and reasoning.",
+    "key_features": [
+      "Short diagnostic mapped to explicit learning objectives",
+      "Mastery rules that update after each practice attempt",
+      "Targeted explanation with one follow-up exercise",
+      "Teacher dashboard with overrides and recommendation reasons"
+    ],
+    "required_skills": ["Next.js or Python", "rule-based personalization", "prompt design", "basic assessment design"],
+    "suggested_technologies": ["Next.js", "TypeScript", "PostgreSQL", "OpenAI API", "Zod"],
+    "expected_outcome": "A course demo that routes three synthetic learner profiles to different next-step recommendations and records when a teacher changes the path.",
+    "technical_requirements": "Use synthetic learner data; validate generated explanations; store mastery evidence and rule version; keep teacher actions authenticated; avoid using real student records.",
+    "evaluation_criteria": "Correctness of mastery updates, relevance of recommended steps, transparency of reasons, teacher control, and accessibility of the learner experience.",
+    "deliverables": ["Learner and teacher web app", "Course objective and mastery rule map", "Three scripted learner scenarios", "Evaluation and limitations note"]
+  },
+  {
+    "code": "PS-EDU-02",
+    "difficulty": "Intermediate",
+    "description": "Online exams break when a network drop wipes answers or when grading rules are hidden from students. Build an examination platform for a mixed test of short answers, MCQ, and one coding task, with autosave, server-side timing, and a rubric-based evaluation report. It must separate candidate identity from anonymous marking, preserve a submission audit trail, and handle resume-after-disconnect without granting extra time.",
+    "objectives": "Design a reliable assessment workflow with question banks, controlled attempts, autosave, secure submission, and transparent rubric feedback.",
+    "expected_solution": "An exam builder and candidate runner with server-authoritative deadlines, incremental answer saving, code execution through an isolated runner, and a grader view with annotations and moderation.",
+    "key_features": [
+      "Question bank with versioned questions and point rubrics",
+      "Candidate attempt runner with autosave and authoritative timer",
+      "Coding question sandbox and evidence capture",
+      "Anonymous grading queue with double-review and audit log"
+    ],
+    "required_skills": ["Next.js", "PostgreSQL", "authentication and authorization", "sandboxing", "assessment design"],
+    "suggested_technologies": ["Next.js", "PostgreSQL", "CodeMirror", "Judge0", "Redis"],
+    "expected_outcome": "An exam prototype whose resume, timeout, and submission flows pass scripted network-failure tests and whose grading evidence is traceable to each attempt.",
+    "technical_requirements": "Enforce deadlines and attempt state on the server; save answers incrementally; isolate untrusted code; encrypt candidate identifiers separately from grading records; make submission idempotent.",
+    "evaluation_criteria": "Integrity of timing and submission, recovery from disconnects, isolation of code execution, fairness and clarity of grading views, and accessibility of the runner.",
+    "deliverables": ["Exam builder and candidate runner", "Grading console and audit trail", "Network disruption test report", "Assessment security and accessibility notes"]
+  },
+  {
+    "code": "PS-EDU-03",
+    "difficulty": "Advanced",
+    "description": "Students collect certificates and projects but still cannot show which skills they can demonstrate. Build a skill-development platform that maps evidence from courses and projects onto a skill graph, identifies prerequisites for a chosen role, and proposes a learning roadmap with portfolio tasks. Every skill claim must link to verified evidence, and students should be able to challenge or hide recommendations.",
+    "objectives": "Build a provenance-aware skill graph with prerequisite planning and portfolio evidence that avoids inflated or opaque skill scores.",
+    "expected_solution": "A student workspace with a skill graph, evidence-backed proficiency states, role-gap analysis, and an editable roadmap of courses and proof-of-skill tasks.",
+    "key_features": [
+      "Skill graph with prerequisite and co-requisite relationships",
+      "Evidence ledger linking coursework and projects to skill claims",
+      "Role-gap analysis with explainable roadmap steps",
+      "Student controls for challenging, hiding, or exporting skill data"
+    ],
+    "required_skills": ["graph modeling", "TypeScript", "API design", "recommendation logic", "privacy and consent"],
+    "suggested_technologies": ["Next.js", "TypeScript", "Neo4j", "React Flow", "OpenAI API"],
+    "expected_outcome": "An evidence-based roadmap prototype that computes a valid learning path for three target roles and never displays a proficiency state without linked evidence.",
+    "technical_requirements": "Store evidence references rather than unverified claims; make graph recommendation explainable; enforce student ownership on every read and write; version the skill taxonomy.",
+    "evaluation_criteria": "Correctness of prerequisite paths, traceability of skill evidence, transparency of recommendations, student control over data, and clarity of the graph view.",
+    "deliverables": ["Skill workspace and graph schema", "Sample role taxonomies and learner profiles", "Roadmap evaluation scenarios", "Data ownership and export design"]
+  },
+  {
+    "code": "PS-FT-01",
+    "difficulty": "Beginner",
+    "description": "UPI fraud often reveals itself through a combination of unusual device, velocity, and payee signals rather than one transaction. Build a fraud-scoring prototype on a public synthetic payment dataset that returns a risk band and the top factors behind it. High-risk transactions should enter a reviewer queue rather than being silently blocked, and the dashboard must show false-positive cost alongside detection performance.",
+    "objectives": "Build an interpretable fraud baseline on imbalanced transaction data and connect it to a review workflow for analyst decisions.",
+    "expected_solution": "A scoring API and review console that validates transaction fields, computes risk with calibrated thresholds, explains contributing features, and records analyst dispositions.",
+    "key_features": [
+      "Transaction schema validation and amount or velocity features",
+      "Calibrated risk bands with reason codes",
+      "Analyst review queue with approve, hold, and escalate actions",
+      "Performance dashboard with precision, recall, and false-positive cost"
+    ],
+    "required_skills": ["Python", "classification on imbalanced data", "feature engineering", "API design", "dashboarding"],
+    "suggested_technologies": ["Python", "LightGBM", "scikit-learn", "FastAPI", "PostgreSQL"],
+    "expected_outcome": "A fraud-scoring demo with a held-out evaluation that detects seeded fraud patterns while quantifying the review workload created by false positives.",
+    "technical_requirements": "Use only public synthetic transaction data; split by time; do not store real payment identifiers; threshold risk scores explicitly; log model version for every decision.",
+    "evaluation_criteria": "Recall at an operationally realistic alert volume, calibration, clarity of reason codes, thoroughness of review audit, and documentation of drift limits.",
+    "deliverables": ["Scoring API and review console", "Dataset preparation notebook", "Threshold and cost analysis", "Model card and limitations"]
+  },
+  {
+    "code": "PS-FT-02",
+    "difficulty": "Intermediate",
+    "description": "People want to know where their money went without handing a chatbot their bank password. Build a personal-finance manager that imports a user-provided CSV or sandbox account feed, categorizes transactions with editable rules, and produces a monthly budget with unusual-spend callouts. The app should make category corrections easy and explain how each insight was calculated.",
+    "objectives": "Build a privacy-conscious budgeting workflow with transaction normalization, transparent categorization, and a monthly review experience.",
+    "expected_solution": "A web dashboard that imports transactions, deduplicates them, suggests categories with confidence, lets the user correct rules, and displays cash flow, budget progress, and explainable insights.",
+    "key_features": [
+      "CSV or sandbox feed import with duplicate detection",
+      "Rule-assisted categorization with one-click correction",
+      "Monthly budget and cash-flow views by category",
+      "Insight cards that show the transactions behind each claim"
+    ],
+    "required_skills": ["Next.js", "PostgreSQL", "data cleaning", "rule design", "privacy engineering"],
+    "suggested_technologies": ["Next.js", "TypeScript", "PostgreSQL", "Plaid Sandbox", "Recharts"],
+    "expected_outcome": "A budgeting app that imports a messy sample statement, reaches high categorization coverage with user rules, and explains every monthly insight from underlying transactions.",
+    "technical_requirements": "Use sandbox or user-provided data; encrypt sensitive fields; never send full account numbers to a model; store user corrections as rules; scope every query to the owner.",
+    "evaluation_criteria": "Import and deduplication accuracy, transparency of categorization, correctness of calculations, owner-level data isolation, and usability of the monthly review.",
+    "deliverables": ["Personal finance web app", "Sample statements and expected category outcomes", "Calculation and privacy documentation", "Usability walkthrough"]
+  },
+  {
+    "code": "PS-FT-03",
+    "difficulty": "Advanced",
+    "description": "Loan decisions need consistency, fair treatment, and reasons a borrower can understand. Build a loan-eligibility decision-support system on synthetic data that estimates affordability, produces reason codes for each outcome, and routes borderline or adverse cases to a credit officer. It must enforce a policy ruleset, test for disparate impact, and never make a final lending decision automatically.",
+    "objectives": "Combine policy rules with an explainable risk model, fair-lending analysis, and accountable officer review in one auditable workflow.",
+    "expected_solution": "An underwriting console that validates an application, applies hard policy checks, computes a calibrated affordability score with reason codes, and records officer decisions and overrides.",
+    "key_features": [
+      "Policy ruleset with hard eligibility checks and versioning",
+      "Affordability model with calibrated probabilities and reason codes",
+      "Fairness testing dashboard across synthetic applicant groups",
+      "Officer review queue with adverse-action rationale and audit trail"
+    ],
+    "required_skills": ["credit risk modeling", "fairness metrics", "Python", "policy engines", "audit logging"],
+    "suggested_technologies": ["Python", "XGBoost", "FastAPI", "PostgreSQL", "SHAP"],
+    "expected_outcome": "An auditable lending prototype whose decisions can be reconstructed from application data, policy version, and model version, with fairness metrics reported transparently.",
+    "technical_requirements": "Use synthetic data only; exclude protected attributes from scoring; test for proxy bias; reject incomplete applications explicitly; require authenticated officer action for final decisions.",
+    "evaluation_criteria": "Policy correctness, calibration and explanation quality, fairness reporting, strength of human-review controls, and completeness of decision audit records.",
+    "deliverables": ["Underwriting console and decision API", "Synthetic application dataset", "Model and fairness evaluation report", "Policy and adverse-action explanation guide"]
+  },
+  {
+    "code": "PS-GEN-01",
+    "difficulty": "Beginner",
+    "description": "Teams waste time formatting routine proposals and reports that draw on the same approved material. Build a document generator that turns a structured brief and a small approved source library into a draft with section headings, inline source references, and an editable outline. Users should be able to compare the draft with its sources before exporting to Markdown or PDF.",
+    "objectives": "Build a constrained generation workflow that separates planning, drafting, and export, with citations tied to an approved source set.",
+    "expected_solution": "A web editor where a user selects a template, enters facts, reviews an outline, generates section drafts with source chips, edits text, and exports a clean document.",
+    "key_features": [
+      "Template picker with required brief fields",
+      "Outline review before section generation",
+      "Inline citations linked to an approved source library",
+      "Markdown and PDF export with version history"
+    ],
+    "required_skills": ["Next.js or Python", "prompt design", "document formatting", "content validation"],
+    "suggested_technologies": ["Next.js", "Vercel AI SDK", "PostgreSQL", "Langfuse", "Pandoc"],
+    "expected_outcome": "A document generator that produces a coherent draft for three brief types, cites only approved sources, and exports a correctly formatted file without hidden placeholder text.",
+    "technical_requirements": "Constrain generation to uploaded sources; keep API keys server-side; sanitize rendered Markdown; validate citations before export; store document versions with user ownership.",
+    "evaluation_criteria": "Factual consistency with the brief, citation correctness, editability of the draft, export quality, and accessibility of the editor.",
+    "deliverables": ["Document editor and export service", "Three sample briefs with source packs", "Citation validation tests", "Usage and limitations guide"]
+  },
+  {
+    "code": "PS-GEN-02",
+    "difficulty": "Intermediate",
+    "description": "Small organizations need campaign posters that match their brand without learning design software. Build a poster generator that takes a short brief, a logo, and a palette, proposes three layout variants, and renders print-ready images with editable headlines and safe margins. The app must check text fit, show image provenance, and block prompts that request harmful or deceptive content.",
+    "objectives": "Combine constrained layout composition with an image model and a review step so that generated posters are usable, on-brand, and safe to publish.",
+    "expected_solution": "A design workspace that collects brand inputs and copy, generates background artwork and layout variants, lets the user edit and approve a final poster, and exports PNG and PDF with provenance metadata.",
+    "key_features": [
+      "Brand kit input with palette, logo, and typography choices",
+      "Three generated layout variants with editable copy",
+      "Text-overflow, contrast, and safe-margin checks",
+      "Prompt safety filter and C2PA-style provenance record"
+    ],
+    "required_skills": ["image generation APIs", "layout systems", "Next.js or Python", "content safety", "file export"],
+    "suggested_technologies": ["Next.js", "FLUX.1 via Replicate", "Sharp", "PostgreSQL", "S3"],
+    "expected_outcome": "A poster generator that produces three distinct, readable variants from a sample brief and exports print-ready files with clear provenance and safety checks.",
+    "technical_requirements": "Validate image dimensions and file types; store generated assets privately; enforce text-fit and contrast checks before export; log model and prompt version; use only owned or licensed logos.",
+    "evaluation_criteria": "Visual variety and legibility of variants, adherence to brand inputs, reliability of layout checks, safety handling, and completeness of provenance.",
+    "deliverables": ["Poster generator and template engine", "Sample brand kit and briefs", "Export samples with provenance metadata", "Content safety and asset licensing notes"]
+  },
+  {
+    "code": "PS-GEN-03",
+    "difficulty": "Advanced",
+    "description": "Producing a polished explainer video still requires a script, storyboard, voice track, visuals, and tight timing. Build a storyboard-driven video creation platform that turns a topic brief into scene cards, lets a user edit narration and visuals, generates a synthetic voice track with disclosure, and renders a timed preview. Every asset must carry a license or generation record, and render failures must be recoverable without losing edits.",
+    "objectives": "Orchestrate multi-asset creative generation through a durable job pipeline with consent, provenance, and clear human review at each stage.",
+    "expected_solution": "A studio workspace with scene-level script editing, asset generation, voiceover preview, timeline rendering, and a job monitor that can resume after partial failures.",
+    "key_features": [
+      "Scene cards with narration, on-screen text, duration, and visual prompts",
+      "Synthetic narration with visible disclosure and voice consent record",
+      "Timeline renderer with preview, captions, and asset provenance",
+      "Durable render jobs with retries and resumable state"
+    ],
+    "required_skills": ["workflow or job orchestration", "media processing", "TypeScript or Python", "content safety", "asset management"],
+    "suggested_technologies": ["Next.js", "Remotion", "ElevenLabs API", "Whisper", "PostgreSQL"],
+    "expected_outcome": "An explainer studio that takes one brief from storyboard to rendered MP4, survives a simulated render interruption, and includes captions, disclosure, and asset records in the output.",
+    "technical_requirements": "Run renders as idempotent jobs with persisted scene state; validate uploaded media; limit duration and resolution; store provenance per asset; make synthetic narration disclosure unavoidable in exports.",
+    "evaluation_criteria": "Coherence of storyboard to final video, reliability of resume and retry, caption accuracy, completeness of disclosure and provenance, and quality of editing controls.",
+    "deliverables": ["Video studio and render pipeline", "Sample brief and rendered explainer", "Job recovery test trace", "Consent, disclosure, and licensing documentation"]
+  },
+  {
+    "code": "PS-HT-01",
+    "difficulty": "Beginner",
+    "description": "Patients often receive lab reports full of numbers and ranges they cannot interpret. Build a medical-report explainer that extracts test names and values from a scanned or pasted report, compares them with the reference ranges printed on the document, and rewrites the findings in plain language. It must flag critical values for urgent professional review, avoid diagnosis, and let a clinician verify every extracted field.",
+    "objectives": "Practice document extraction and cautious explanation under a strict safety boundary: the tool informs and routes to a clinician rather than diagnosing.",
+    "expected_solution": "An upload-and-review interface that extracts a table of tests and ranges, highlights out-of-range values, generates plain-language explanations with disclaimers, and records clinician confirmation or corrections.",
+    "key_features": [
+      "OCR or pasted-text extraction into a test and value table",
+      "Reference-range comparison with abnormal and critical flags",
+      "Plain-language explanation with no diagnosis or treatment plan",
+      "Clinician verification view with edit and sign-off history"
+    ],
+    "required_skills": ["Python", "document OCR", "information extraction", "health literacy", "safe UX design"],
+    "suggested_technologies": ["Python", "FastAPI", "Tesseract OCR", "LangChain", "PostgreSQL"],
+    "expected_outcome": "A report explainer evaluated on synthetic de-identified reports that extract key values accurately, identify abnormal results, and escalate critical values with clear, non-diagnostic wording.",
+    "technical_requirements": "Use synthetic or de-identified documents only; redact identifiers before any model call; bind explanations to printed ranges; preserve units; require clinician confirmation; never recommend medication or dosages.",
+    "evaluation_criteria": "Extraction accuracy, correctness of range comparisons, safety of generated language, completeness of clinician review, and clarity of urgent-value escalation.",
+    "deliverables": ["Report explainer app and extraction service", "Synthetic test report set with expected fields", "Safety and wording test results", "Clinical review workflow documentation"]
+  },
+  {
+    "code": "PS-HT-02",
+    "difficulty": "Intermediate",
+    "description": "Outpatient departments lose time when appointments, walk-ins, and queue tokens are managed on separate sheets. Build an appointment and queue manager for a small clinic that schedules slots by practitioner and room, gives waiting patients a live token position, and predicts likely no-shows to offer released slots to a waitlist. Staff should be able to override any automated decision, and patients should receive clear status updates without seeing other patients' details.",
+    "objectives": "Build a conflict-aware scheduling and queue system with realtime status, waitlist release, and privacy-preserving notifications.",
+    "expected_solution": "A staff console and patient status page that enforce slot and room constraints, manage check-in and token progression, predict no-show risk for review, and offer freed slots to waitlisted patients.",
+    "key_features": [
+      "Practitioner, room, and slot scheduling with conflict detection",
+      "Live token queue with check-in, call-next, and no-show actions",
+      "Waitlist offer flow for released appointments",
+      "No-show risk indicators that require staff approval to act on"
+    ],
+    "required_skills": ["Next.js", "PostgreSQL", "realtime updates", "scheduling logic", "notification workflows"],
+    "suggested_technologies": ["Next.js", "PostgreSQL", "Redis", "Twilio", "iCalendar"],
+    "expected_outcome": "A clinic scheduling demo that prevents double-booking, updates queue positions in realtime, and releases a cancelled slot to the next eligible waitlisted patient with a complete audit trail.",
+    "technical_requirements": "Enforce uniqueness and scheduling rules in the database; expose only per-token patient status; use sandbox notifications; make waitlist offers expire; log all staff overrides.",
+    "evaluation_criteria": "Correctness of scheduling constraints, realtime queue accuracy, privacy of patient views, usability of staff overrides, and handling of cancellations and no-shows.",
+    "deliverables": ["Staff console and patient queue page", "Database schema and scheduling rules", "Seeded clinic day scenario", "Privacy and notification design notes"]
+  },
+  {
+    "code": "PS-HT-03",
+    "difficulty": "Advanced",
+    "description": "Medication non-adherence is often invisible until a hospital visit. Build a medicine reminder and adherence platform for patients managing multiple prescriptions, with caregiver visibility and refill warnings. The scheduler must handle changing doses, time zones, offline check-ins, and escalation when several doses are missed. Reminders are not medical advice: every schedule change should require prescriber or pharmacist confirmation.",
+    "objectives": "Design a reliable, timezone-safe medication scheduling workflow with adherence tracking, caregiver roles, and safety escalation.",
+    "expected_solution": "A patient app and caregiver dashboard that maintain versioned prescription schedules, generate idempotent reminder occurrences, record offline doses, and trigger escalation according to explicit rules.",
+    "key_features": [
+      "Versioned prescription schedules with effective dates and time zones",
+      "Idempotent reminder occurrences with offline check-in sync",
+      "Adherence calendar and refill runway calculation",
+      "Missed-dose escalation rules with caregiver acknowledgement"
+    ],
+    "required_skills": ["scheduling systems", "Next.js or React Native", "PostgreSQL", "background jobs", "privacy design"],
+    "suggested_technologies": ["Next.js", "React Native", "PostgreSQL", "BullMQ", "Twilio"],
+    "expected_outcome": "A medication platform whose reminder and escalation tests pass across daylight-saving changes, offline check-ins, and missed-dose scenarios without duplicating notifications.",
+    "technical_requirements": "Store schedules as effective-dated versions; generate occurrences idempotently; handle timezone transitions explicitly; enforce patient and caregiver access roles; never suggest dose changes.",
+    "evaluation_criteria": "Correctness of scheduling across time zones, robustness of offline sync, reliability of escalation, privacy and role enforcement, and clarity of the adherence view.",
+    "deliverables": ["Patient app and caregiver dashboard", "Scheduling and escalation test suite", "Role and consent model", "Safety boundaries and pharmacy confirmation guide"]
+  },
+  {
+    "code": "PS-IOT-01",
+    "difficulty": "Beginner",
+    "description": "A water tank can look full while its quality is unsafe. Build a low-cost water-quality monitor using simulated or hardware sensor readings for pH, turbidity, and total dissolved solids. The dashboard should show live values, calibration dates, and threshold alerts, and mark readings as unreliable when a sensor drifts or stops reporting. Include a simple field log for manual verification tests.",
+    "objectives": "Build an end-to-end sensor-to-dashboard pipeline with calibration metadata, alert thresholds, and clear indication of unreliable readings.",
+    "expected_solution": "A device simulator or ESP32 sketch publishing over MQTT to a time-series store, with a web dashboard for live readings, alerts, calibration history, and manual test entries.",
+    "key_features": [
+      "Simulated or hardware sensor ingestion over MQTT",
+      "Threshold status with unit, timestamp, and calibration metadata",
+      "Stale or drifting sensor detection",
+      "Manual field-test log with comparison to sensor readings"
+    ],
+    "required_skills": ["basic electronics or simulation", "MQTT", "Python or TypeScript", "time-series data", "dashboarding"],
+    "suggested_technologies": ["ESP32", "MQTT", "InfluxDB", "Python", "Grafana"],
+    "expected_outcome": "A working water-quality dashboard that raises alerts for simulated unsafe readings, flags a stale sensor, and compares manual test results against logged measurements.",
+    "technical_requirements": "Never claim potable safety from a single reading; show calibration and freshness; validate units and ranges; use synthetic readings unless calibrated hardware is available; secure broker credentials.",
+    "evaluation_criteria": "Correctness of ingestion and alerts, visibility of calibration and freshness, behavior on invalid readings, clarity of the dashboard, and reproducibility of the simulation.",
+    "deliverables": ["Sensor simulator or device code and dashboard", "Calibration and threshold guide", "Test scenarios with unsafe and stale readings", "Deployment and wiring notes"]
+  },
+  {
+    "code": "PS-IOT-02",
+    "difficulty": "Intermediate",
+    "description": "Irrigation decisions depend on soil moisture at root depth, upcoming rain, and crop stage. Build a monitoring and control prototype that ingests field sensor readings, displays moisture trends for several zones, and recommends or schedules irrigation only when a configurable rule confirms a real deficit. The system must fail safe when connectivity drops: valves close, readings are marked stale, and overrides remain local and visible.",
+    "objectives": "Build a multi-zone IoT telemetry and irrigation-control workflow with rule evaluation, local fail-safe behavior, and operator override.",
+    "expected_solution": "A zone dashboard and controller that receives LoRaWAN or MQTT readings, evaluates moisture and rain rules, queues valve commands with confirmation, and logs every automatic and manual action.",
+    "key_features": [
+      "Multi-zone soil-moisture and weather ingestion",
+      "Rule-based irrigation recommendation with hysteresis",
+      "Valve command queue with acknowledgement and timeout",
+      "Stale-data detection and local fail-safe shutoff"
+    ],
+    "required_skills": ["MQTT or LoRaWAN", "Python or TypeScript", "rule engines", "embedded basics", "data visualization"],
+    "suggested_technologies": ["ESP32", "LoRaWAN", "MicroPython", "InfluxDB", "Node-RED"],
+    "expected_outcome": "An irrigation prototype that avoids watering after simulated rain, opens a valve for a validated deficit, closes safely after a dropped link, and keeps a complete action log.",
+    "technical_requirements": "Use a simulator or safe low-voltage rig; enforce maximum run time; require command acknowledgement; make schedules timezone-aware; never auto-retry valve-open commands without state reconciliation.",
+    "evaluation_criteria": "Accuracy of deficit rules, safety of valve control, behavior during link loss, quality of action logs, and clarity of the zone dashboard.",
+    "deliverables": ["Controller, simulator, and zone dashboard", "Rule and failsafe specification", "Link-loss and over-watering test scenarios", "Field deployment checklist"]
+  },
+  {
+    "code": "PS-IOT-03",
+    "difficulty": "Advanced",
+    "description": "Drivers circle a parking lot because occupancy information is stale or unavailable. Build a smart parking prototype that detects bay occupancy from simulated or low-resolution sensor feeds, updates availability in near real time, and guides a driver to an open bay. The design must handle sensor faults, prevent two drivers from being offered the same bay, and avoid capturing identifiable faces or plates unless explicitly needed.",
+    "objectives": "Design a fault-tolerant occupancy pipeline with reservation consistency, privacy-preserving sensing, and an operator view for degraded sensors.",
+    "expected_solution": "An occupancy service and driver app that fuses bay sensor states, detects conflicts and faults, manages short reservations with expiry, and shows lot operators a maintenance queue.",
+    "key_features": [
+      "Bay occupancy ingestion with debounce and fault detection",
+      "Short reservations with server-side locking and expiry",
+      "Driver guidance showing available bays and confidence",
+      "Operator map with sensor health and manual override"
+    ],
+    "required_skills": ["IoT telemetry", "state machines", "concurrency", "TypeScript or Python", "geospatial UI"],
+    "suggested_technologies": ["ESP32-CAM", "OpenCV", "MQTT", "TimescaleDB", "Next.js"],
+    "expected_outcome": "A parking demo that correctly updates availability from simulated sensors, prevents double reservation under concurrent requests, and flags a failed sensor without blocking the whole lot.",
+    "technical_requirements": "Prefer presence sensors or blurred low-resolution images over plate capture; expire reservations transactionally; debounce noisy readings; log overrides; degrade gracefully when the broker disconnects.",
+    "evaluation_criteria": "Occupancy accuracy and update latency, reservation consistency under concurrency, fault handling, privacy posture, and usability of driver and operator views.",
+    "deliverables": ["Occupancy service, driver page, and operator map", "Simulated sensor scenarios including faults", "Concurrency test results", "Privacy and sensor placement guide"]
+  },
+  {
+    "code": "PS-ML-01",
+    "difficulty": "Beginner",
+    "description": "Teachers notice struggling students too late in the term. Build an early-warning prototype that uses attendance, formative assessment scores, and assignment completion to estimate which students may need support, and explains the top contributing factors. The tool must not label a student as failing; it should suggest a check-in and let a teacher dismiss or override a flag with a note.",
+    "objectives": "Build a transparent tabular model with teacher-controlled flags and careful separation between a risk signal and an academic judgment.",
+    "expected_solution": "An educator dashboard that ingests a synthetic gradebook extract, shows per-student risk bands with contributing factors, and records teacher follow-up decisions.",
+    "key_features": [
+      "CSV gradebook import with validation and summary statistics",
+      "Risk bands with plain-language contributing factors",
+      "Teacher review queue with dismiss and follow-up notes",
+      "Group-level fairness check across synthetic cohorts"
+    ],
+    "required_skills": ["Python", "tabular ML", "explainability", "data privacy", "dashboarding"],
+    "suggested_technologies": ["Python", "scikit-learn", "pandas", "Streamlit", "PostgreSQL"],
+    "expected_outcome": "An early-warning dashboard that is evaluated on a time-based split, shows useful reason factors, and never uses sensitive attributes or auto-assigns consequences.",
+    "technical_requirements": "Use synthetic data; split by term; keep identifiers out of model features; calibrate thresholds; log every teacher decision; document that outputs are advisory only.",
+    "evaluation_criteria": "Predictive quality on a future-term split, calibration, usefulness of explanations, teacher control, and privacy safeguards.",
+    "deliverables": ["Early-warning dashboard and model", "Synthetic gradebook dataset", "Metric and fairness report", "Teacher workflow and limitations guide"]
+  },
+  {
+    "code": "PS-ML-02",
+    "difficulty": "Intermediate",
+    "description": "Farmers and city planners need rainfall estimates that come with honest uncertainty. Build a rainfall-prediction service that combines public weather reanalysis with local station observations, forecasts the next several days, and reports skill against a simple climatology baseline. The interface should distinguish a confident forecast from a low-skill one and show recent model drift by district.",
+    "objectives": "Develop a leakage-safe weather forecasting pipeline with feature engineering, baseline comparison, and per-district monitoring.",
+    "expected_solution": "An ingestion and training pipeline that builds lagged weather features, serves multi-day rainfall estimates with intervals, and displays forecast skill and drift on a map or table.",
+    "key_features": [
+      "Public weather and station-data ingestion with quality checks",
+      "Daily rainfall forecasts with uncertainty ranges",
+      "Skill dashboard comparing model and baseline by district",
+      "Drift alerts when recent error exceeds a threshold"
+    ],
+    "required_skills": ["Python", "time-series ML", "feature engineering", "geospatial data", "model evaluation"],
+    "suggested_technologies": ["Python", "XGBoost", "ERA5 reanalysis", "FastAPI", "Plotly"],
+    "expected_outcome": "A rainfall forecasting service with documented backtest skill by horizon and district, plus a clear explanation of where the model is no better than baseline.",
+    "technical_requirements": "Use strictly past observations for each forecast; align station and grid timestamps; handle missing days; report metrics by lead time; never present forecasts as official warnings.",
+    "evaluation_criteria": "Forecast error versus baseline by horizon, interval coverage, data-quality handling, drift visibility, and reproducibility of backtests.",
+    "deliverables": ["Forecast API and training pipeline", "District skill dashboard", "Backtest report by lead time", "Model card covering data gaps and drift"]
+  },
+  {
+    "code": "PS-ML-03",
+    "difficulty": "Advanced",
+    "description": "Attrition models often predict who will leave but give managers no safe way to act. Build an attrition-risk workbench on synthetic HR data that identifies leakage-prone features, uses calibration and survival-style time windows, and produces retention-focused recommendations without exposing sensitive personal details. Managers should only see aggregated team insights until a reviewer opens an individual case, and every action must be logged.",
+    "objectives": "Build a leakage-safe, calibrated attrition model with time-aware evaluation, fairness checks, and privacy-gated manager workflows.",
+    "expected_solution": "An HR analytics workbench that creates point-in-time features, evaluates attrition risk over a defined horizon, explains drivers, and gates case-level access behind role-based review.",
+    "key_features": [
+      "Point-in-time feature pipeline with leakage checks",
+      "Calibrated attrition risk over configurable horizons",
+      "Fairness and stability monitoring across synthetic groups",
+      "Role-gated case review with retention action log"
+    ],
+    "required_skills": ["Python", "tabular ML", "survival or horizon modeling", "fairness", "access control"],
+    "suggested_technologies": ["Python", "LightGBM", "SHAP", "MLflow", "FastAPI"],
+    "expected_outcome": "An attrition workbench that demonstrates proper temporal validation, reports calibration and fairness metrics, and enforces access controls around individual predictions.",
+    "technical_requirements": "Use synthetic HR data; build features only from information available before the prediction date; exclude protected attributes and direct identifiers; require authorization for case-level views; make retention actions advisory.",
+    "evaluation_criteria": "Temporal validation quality, calibration, leakage resistance, privacy controls, fairness reporting, and actionability of retention guidance.",
+    "deliverables": ["Attrition workbench and feature pipeline", "Synthetic HR dataset generator", "Leakage, calibration, and fairness reports", "Access-control and action-log design"]
+  },
+  {
+    "code": "PS-NLP-01",
+    "difficulty": "Beginner",
+    "description": "Government scheme information is scattered across PDFs and written in formal language that excludes the people who need it. Build a multilingual assistant that answers questions about a small curated set of schemes, detects the user's language, and replies with cited eligibility steps and official links. If no source supports an answer, it must say so and offer a human helpline rather than inventing a benefit.",
+    "objectives": "Build a retrieval-grounded multilingual assistant over a curated scheme corpus with citation, language detection, and escalation behavior.",
+    "expected_solution": "A chat interface and backend that retrieve relevant scheme passages, answer in the detected language, show sources, and produce a personalized eligibility checklist without collecting unnecessary personal data.",
+    "key_features": [
+      "Language detection with user-controlled reply language",
+      "Retrieval over a curated multilingual scheme corpus",
+      "Answer citations with official source links",
+      "Eligibility checklist and human-escalation fallback"
+    ],
+    "required_skills": ["Python or TypeScript", "retrieval", "multilingual NLP", "prompt design", "content validation"],
+    "suggested_technologies": ["Next.js", "FastAPI", "mBERT", "Qdrant", "PostgreSQL"],
+    "expected_outcome": "A scheme assistant evaluated on a set of factual questions that answers only from curated sources, cites the supporting passage, and escalates unanswerable queries correctly.",
+    "technical_requirements": "Use official public scheme documents; refuse answers without supporting retrieval; avoid storing sensitive user details; cap session history; log source IDs for evaluation without logging personal content.",
+    "evaluation_criteria": "Answer faithfulness, citation correctness, multilingual quality, handling of out-of-scope questions, and accessibility of the chat interface.",
+    "deliverables": ["Assistant app and indexed scheme corpus", "Evaluation questions with expected sources", "Language and fallback test results", "Content update and escalation guide"]
+  },
+  {
+    "code": "PS-NLP-02",
+    "difficulty": "Intermediate",
+    "description": "Star ratings hide why customers are unhappy and mix sarcasm with genuine praise. Build an aspect-based feedback analyzer that ingests product reviews, extracts aspects such as delivery, battery, or support, and assigns sentiment with calibrated confidence. It should flag mixed and sarcastic reviews for human review and show representative snippets so a product team can verify every summary.",
+    "objectives": "Build an aspect-extraction and sentiment pipeline with uncertainty handling, sarcasm checks, and evidence-backed summaries.",
+    "expected_solution": "An analysis dashboard that accepts a CSV of reviews, groups findings by product aspect, shows sentiment distributions with confidence, and links each claim to source snippets.",
+    "key_features": [
+      "CSV ingestion with language and duplicate checks",
+      "Aspect extraction and aspect-level sentiment scoring",
+      "Confidence calibration and human-review queue for ambiguous cases",
+      "Executive summary cards linked to source quotes"
+    ],
+    "required_skills": ["Python", "NLP", "aspect-based sentiment", "model evaluation", "dashboarding"],
+    "suggested_technologies": ["Python", "RoBERTa", "Hugging Face Transformers", "FastAPI", "Streamlit"],
+    "expected_outcome": "An analyzer evaluated on an annotated feedback sample that reports per-aspect precision and recall and clearly marks uncertain or sarcastic reviews.",
+    "technical_requirements": "Use public or synthetic reviews; split by product to avoid near-duplicate leakage; store review text only for the demo session; calibrate thresholds; don't claim sentiment is objective truth.",
+    "evaluation_criteria": "Aspect extraction and sentiment quality, calibration, evidence traceability, review queue usefulness, and privacy of stored feedback.",
+    "deliverables": ["Feedback analysis app", "Annotated evaluation sample", "Model calibration and error analysis", "Data handling and limitations note"]
+  },
+  {
+    "code": "PS-NLP-03",
+    "difficulty": "Advanced",
+    "description": "Speech systems often fail on regional accents, code-switching, and noisy rural recordings. Build a regional-language speech-to-text workspace for a chosen Indian language pair that transcribes short clips, marks low-confidence segments, and lets a speaker correct the transcript to improve evaluation. The system must handle code-switched sentences, protect voice recordings, and report word error rate across accent and noise conditions.",
+    "objectives": "Fine-tune or adapt a speech model for a regional language setting, measure performance under realistic conditions, and design a consent-aware correction loop.",
+    "expected_solution": "A recording and transcription interface backed by an ASR pipeline that supports language selection, partial confidence highlighting, correction capture, and an evaluation dashboard by condition.",
+    "key_features": [
+      "Clip upload or browser recording with consent confirmation",
+      "Regional-language transcription with code-switch handling",
+      "Confidence highlighting and human correction workflow",
+      "Word error rate dashboard by accent, noise, and speaker group"
+    ],
+    "required_skills": ["speech processing", "PyTorch", "language model adaptation", "evaluation", "privacy engineering"],
+    "suggested_technologies": ["Whisper", "wav2vec 2.0", "PyTorch", "FastAPI", "WebRTC"],
+    "expected_outcome": "A transcription workspace evaluated on a consented or public regional speech set that reports WER by condition and shows measurable improvement from correction-based error analysis.",
+    "technical_requirements": "Obtain explicit consent for recorded voices; encrypt audio and delete temporary files; keep corrections attributable and revocable; evaluate on held-out speakers; document language and dialect coverage.",
+    "evaluation_criteria": "Transcription quality across conditions, handling of code-switching, usefulness of confidence highlighting, privacy and consent controls, and quality of the evaluation report.",
+    "deliverables": ["Transcription workspace and ASR pipeline", "Consented evaluation clips and protocol", "WER and error analysis by condition", "Voice data governance and retention plan"]
+  },
+  {
+    "code": "PS-ROB-01",
+    "difficulty": "Beginner",
+    "description": "A mobile robot must reach a goal without damaging itself or nearby people, even when a new obstacle appears. Build an obstacle-avoidance robot in simulation with a small indoor arena, a goal-seeking controller, and a clear safety stop. The robot should map the arena, replan around blocked paths, and stop safely when sensor input becomes stale or the arena boundary is reached.",
+    "objectives": "Learn the sense-plan-act loop using ROS 2 navigation, basic mapping, and safety monitoring in a reproducible simulator.",
+    "expected_solution": "A Gazebo arena and ROS 2 package that launches the robot, builds a map, navigates to waypoints, replans around inserted obstacles, and triggers an emergency stop on stale lidar data.",
+    "key_features": [
+      "Simulated indoor arena with static and movable obstacles",
+      "SLAM mapping and waypoint navigation",
+      "Dynamic replanning when the path is blocked",
+      "Stale-sensor and boundary safety stop with status display"
+    ],
+    "required_skills": ["ROS 2 basics", "Python", "robot simulation", "navigation concepts", "safety testing"],
+    "suggested_technologies": ["ROS 2", "Nav2", "SLAM Toolbox", "Gazebo", "Python"],
+    "expected_outcome": "A simulated robot that reaches at least three waypoints, avoids a newly placed obstacle, and comes to a controlled stop when lidar input is interrupted.",
+    "technical_requirements": "Cap simulated speed; publish a safety status topic; make stop behavior independent of the planner; log trajectories and stop reasons; provide a one-command launch file.",
+    "evaluation_criteria": "Navigation success rate, obstacle avoidance, safety-stop reliability, clarity of visualization, and reproducibility of launch and scenarios.",
+    "deliverables": ["ROS 2 package and Gazebo world", "Launch instructions", "Recorded navigation and safety test runs", "Known limitations note"]
+  },
+  {
+    "code": "PS-ROB-02",
+    "difficulty": "Intermediate",
+    "description": "Warehouse sorting cells need robots that can pick an item, place it in the right bin, and recover when a grasp slips. Build a simulation-based sorting robot that uses a simple vision pipeline to classify parcels by shape or label, plans grasp and place motions, and reports throughput and failure reasons. Motion limits must prevent collisions, and a fault must pause the cycle in a safe state for operator reset.",
+    "objectives": "Build a pick-and-place pipeline that links perception, motion planning, and fault handling in a controlled simulated cell.",
+    "expected_solution": "A ROS 2 simulation where a robot arm or mobile manipulator detects parcels on a conveyor, selects a bin from classification, executes collision-checked motions, and logs cycle outcomes.",
+    "key_features": [
+      "Simulated conveyor and parcels with label or shape classes",
+      "Vision-based parcel detection and bin assignment",
+      "Collision-aware pick-and-place motion planning",
+      "Cycle dashboard with success rate and failure reasons"
+    ],
+    "required_skills": ["ROS 2", "MoveIt 2", "OpenCV", "Python", "motion planning"],
+    "suggested_technologies": ["ROS 2", "MoveIt 2", "OpenCV", "Gazebo", "Python"],
+    "expected_outcome": "A sorting cell that classifies and places at least two parcel types with a measured success rate, pauses safely after the injected fault, and reports the cause of each failed cycle.",
+    "technical_requirements": "Enforce workspace and joint limits; simulate grasp physics realistically; require operator reset after fault; log cycle timing and cause; avoid hardware-dependent steps so the demo runs in simulation.",
+    "evaluation_criteria": "Sorting accuracy, grasp and place success, collision safety, fault recovery, throughput measurement, and clarity of the cycle dashboard.",
+    "deliverables": ["ROS 2 sorting package and simulation world", "Perception and motion configuration", "Throughput and fault test report", "Runbook for launching and resetting the cell"]
+  },
+  {
+    "code": "PS-ROB-03",
+    "difficulty": "Advanced",
+    "description": "Waste collection robots need to work in cluttered public spaces where bins overflow and paths shift. Build an autonomous collection simulation that plans a route across several bin stations, detects whether a bin is full from simulated camera or fill-level data, and adapts the route while preserving battery and time budgets. Safety must come first: the robot stays within a geofenced area, yields to people, and returns to dock when uncertain.",
+    "objectives": "Design a multi-objective navigation and collection planner with perception-driven task selection, fault tolerance, and geofenced safety.",
+    "expected_solution": "A ROS 2/Gazebo system that combines localization, route planning, bin-fill detection, and task replanning, with a dashboard for mission state, battery, alerts, and recovered faults.",
+    "key_features": [
+      "Multi-station route planning with time and battery budgets",
+      "Bin-full detection from vision or simulated fill sensors",
+      "Dynamic route adaptation when a station is inaccessible",
+      "Geofence, pedestrian-yield, and uncertainty-return safety rules"
+    ],
+    "required_skills": ["ROS 2", "Nav2", "path planning", "computer vision", "safety engineering"],
+    "suggested_technologies": ["ROS 2", "Nav2", "YOLOv8", "MoveIt 2", "Gazebo"],
+    "expected_outcome": "A collection robot that clears correctly identified full bins, skips empty ones, reroutes around a blocked station, and safely aborts a mission when localization confidence drops.",
+    "technical_requirements": "Publish geofence and safety state; cap speed near people; make abort-to-dock behavior independent of the mission planner; record mission traces; simulate all sensors and hazards for reproducibility.",
+    "evaluation_criteria": "Collection efficiency, route adaptation, perception decision quality, adherence to geofence and abort rules, and quality of mission telemetry.",
+    "deliverables": ["ROS 2 collection package and Gazebo city block", "Mission dashboard and trace export", "Safety and fault-injection test results", "Architecture and operator guide"]
+  },
+  {
+    "code": "PS-SC-01",
+    "difficulty": "Beginner",
+    "description": "Fixed traffic-signal timing wastes fuel and causes queues at empty intersections. Build a signal-control prototype that uses a simple camera or simulated detector feed to count vehicles on each approach and chooses a green phase based on demand. The simulation must compare adaptive timing with a fixed plan and always grant a safe pedestrian phase and emergency-vehicle override.",
+    "objectives": "Build a count-to-signal-control loop in simulation, verify safety rules, and quantify the queue benefit over a fixed-time plan.",
+    "expected_solution": "A SUMO-based intersection simulation connected to a controller that receives vehicle counts, selects green phases with minimum and maximum durations, and displays queues and wait times.",
+    "key_features": [
+      "Simulated approach detectors or sample video count input",
+      "Adaptive phase selection with min or max green constraints",
+      "Pedestrian phase and emergency override rules",
+      "Comparison dashboard for queue length and wait time"
+    ],
+    "required_skills": ["Python", "traffic simulation", "control logic", "OpenCV basics", "data visualization"],
+    "suggested_technologies": ["Python", "SUMO", "OpenCV", "FastAPI", "Grafana"],
+    "expected_outcome": "A simulation that shows lower average intersection delay than a fixed plan on at least one demand pattern while never skipping a required pedestrian phase or override.",
+    "technical_requirements": "Use simulation or public footage with no identifiable faces or plates; enforce phase safety constraints; keep controller state observable; document scenarios and random seeds.",
+    "evaluation_criteria": "Delay and queue improvement versus fixed timing, correctness of safety constraints, response to demand changes, and clarity of the comparison dashboard.",
+    "deliverables": ["Simulation and signal controller", "Scenario definitions and seeds", "Performance comparison report", "Safety rule and deployment limitations note"]
+  },
+  {
+    "code": "PS-SC-02",
+    "difficulty": "Intermediate",
+    "description": "Citizens report potholes, garbage, and broken lights through many channels, and the same issue gets logged multiple times. Build a public grievance platform where residents can submit a geotagged complaint with a photo, officials can group duplicates into one case, and everyone can follow its status against a service deadline. Internal notes and reporter details must stay private while public status updates remain transparent.",
+    "objectives": "Build a multi-role civic case-management workflow with duplicate handling, geospatial views, SLA tracking, and privacy-aware transparency.",
+    "expected_solution": "A resident submission page and staff console that validate category and location, cluster nearby similar reports, track assignment and due dates, and publish sanitized status updates.",
+    "key_features": [
+      "Geotagged complaint intake with category and photo validation",
+      "Nearby duplicate suggestions with staff merge and split",
+      "Assignment, SLA clock, and escalation workflow",
+      "Public tracking timeline separate from private case notes"
+    ],
+    "required_skills": ["Next.js", "PostgreSQL", "geospatial queries", "workflow design", "role-based access"],
+    "suggested_technologies": ["Next.js", "PostgreSQL", "MapLibre GL", "FastAPI", "Twilio"],
+    "expected_outcome": "A grievance demo that merges duplicate reports without losing evidence, computes SLA status correctly, and exposes only public updates to unauthenticated residents.",
+    "technical_requirements": "Enforce role and ownership checks server-side; strip photo metadata; rate-limit submissions; version case merges; store public and internal timelines separately.",
+    "evaluation_criteria": "Accuracy of duplicate grouping, correctness of SLA tracking, privacy enforcement, usability of resident tracking, and completeness of staff audit trail.",
+    "deliverables": ["Resident page and staff case console", "Seeded synthetic grievance dataset", "Duplicate, SLA, and privacy test results", "Workflow and role documentation"]
+  },
+  {
+    "code": "PS-SC-03",
+    "difficulty": "Advanced",
+    "description": "Streetlights burn all night at full power and faults are reported only when a resident complains. Build a streetlight energy-management platform that combines simulated ambient light, motion, and electrical telemetry to dim lamps when safe, detect outages or abnormal consumption, and create work orders for faulty poles. Any dimming policy must preserve minimum safety illumination and fall back to full output when communication fails or sensor data is unreliable.",
+    "objectives": "Design a fault-tolerant smart-lighting control system with profiling, anomaly detection, safe fallback, and maintenance workflows.",
+    "expected_solution": "An IoT gateway simulator and control dashboard that groups poles by zone, applies dimming schedules with motion boosts, flags faults, and dispatches prioritized work orders with pole history.",
+    "key_features": [
+      "Zone-based dimming schedule with minimum-lux safety floors",
+      "Motion-triggered boost with timeout and local fallback",
+      "Fault detection for outages, lamp drift, and communication loss",
+      "Work-order queue with pole history and technician notes"
+    ],
+    "required_skills": ["IoT control systems", "Python or TypeScript", "time-series anomaly detection", "state machines", "GIS"],
+    "suggested_technologies": ["ESP32", "LoRaWAN", "MQTT", "InfluxDB", "Next.js"],
+    "expected_outcome": "A lighting demo that reduces simulated energy use against a full-output baseline, preserves minimum illumination, detects injected faults, and fails over to full brightness when a controller loses connectivity.",
+    "technical_requirements": "Enforce safety floor in controller and firmware logic; reconcile desired versus reported state; rate-limit commands; make work-order creation idempotent; log all overrides.",
+    "evaluation_criteria": "Energy savings versus baseline, safety-floor compliance, fault detection quality, fallback behavior under link loss, and usefulness of maintenance workflow.",
+    "deliverables": ["Lighting controller, simulator, and dashboard", "Zone profile and safety-floor configuration", "Fault and link-loss test scenarios", "Energy and maintenance evaluation report"]
+  }
+]

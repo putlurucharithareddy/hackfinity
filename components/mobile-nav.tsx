@@ -3,6 +3,7 @@
 import {
   Brain,
   CalendarDays,
+  Code2,
   House,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ const menuLinks = [
   { href: '/events', label: 'Events', icon: CalendarDays },
   { href: '/hackathons', label: 'Hackathons', icon: Trophy },
   { href: '/aptitude-test', label: 'Aptitude Test', icon: Brain },
+  { href: '/coding-challenges', label: 'Code Practice', icon: Code2 },
   { href: '/dashboard/profile', label: 'Profile', icon: UserRound, authenticated: true },
 ]
 
@@ -121,7 +123,9 @@ export function MobileNav({
         aria-controls={menuId}
         aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         onClick={() => setOpen((value) => !value)}
-        className="grid size-10 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={`size-10 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+          signedIn ? 'grid' : 'grid lg:hidden'
+        }`}
       >
         {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
       </button>

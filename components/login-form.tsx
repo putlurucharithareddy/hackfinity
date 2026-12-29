@@ -52,6 +52,12 @@ export function LoginForm({ notice }: { notice?: string }) {
         </Link>
       </p>
       <p className="text-center text-sm text-muted-foreground">
+        Can&apos;t sign in?{' '}
+        <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">
+          Get account help
+        </Link>
+      </p>
+      <p className="text-center text-sm text-muted-foreground">
         Admin or organizer reviewer?{' '}
         <Link href="/super-admin/login" className="font-medium text-foreground underline underline-offset-4">
           Super admin sign in
