@@ -68,6 +68,16 @@ export type CodingChallenge = {
   tests: CodingTestCase[]
 }
 
+export type CodingChallengeSummary = {
+  id: string
+  number: number
+  title: string
+  topic: string
+  topicGroup: CodingTopicGroup
+  difficulty: CodingDifficulty
+  summary: string
+}
+
 export type CodeRunTestStatus = 'passed' | 'failed' | 'timeout' | 'runtime_error' | 'compile_error' | 'error'
 
 export type CodeRunTestResult = {

@@ -1,4 +1,9 @@
-import { CODING_LANGUAGES, HIDDEN_TESTS_PER_CHALLENGE, type CodingChallenge } from '@/lib/coding-challenge-types'
+import {
+  CODING_LANGUAGES,
+  HIDDEN_TESTS_PER_CHALLENGE,
+  type CodingChallenge,
+  type CodingChallengeSummary,
+} from '@/lib/coding-challenge-types'
 import { ADVANCED_CHALLENGES_1 } from '@/lib/coding-challenge-catalog/advanced-1'
 import { ADVANCED_CHALLENGES_2 } from '@/lib/coding-challenge-catalog/advanced-2'
 import { ADVANCED_CHALLENGES_3 } from '@/lib/coding-challenge-catalog/advanced-3'
@@ -29,6 +34,18 @@ export function getCodingChallenge(id: string) {
 
 export function getCodingLanguage(judge0Id: number) {
   return CODING_LANGUAGES.find((language) => language.judge0Id === judge0Id)
+}
+
+export function getCodingChallengeSummaries(): CodingChallengeSummary[] {
+  return CODING_CHALLENGES.map((challenge, index) => ({
+    id: challenge.id,
+    number: index + 1,
+    title: challenge.title,
+    topic: challenge.topic,
+    topicGroup: challenge.topicGroup,
+    difficulty: challenge.difficulty,
+    summary: challenge.summary,
+  }))
 }
 
 export function getChallengeTestCount(challenge: CodingChallenge) {
