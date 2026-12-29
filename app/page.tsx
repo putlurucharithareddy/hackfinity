@@ -6,7 +6,7 @@ import { EventCard } from '@/components/event-card'
 import { inputClass, primarySubmitClass } from '@/components/form-controls'
 import { ProblemCard } from '@/components/problem-card'
 import { SectorCard } from '@/components/sector-card'
-import { EVENT_FILTER_TYPES } from '@/lib/constants'
+import { HOME_QUICK_FILTERS } from '@/lib/constants'
 import { getProblemStatements, getPublishedEvents, getSectorsWithEventCounts } from '@/lib/data'
 
 export const metadata: Metadata = {
@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   },
 }
 
+const FEATURED_STATEMENT_CODES = ['PS-AI-01', 'PS-CY-02', 'PS-FT-03']
+
 export default async function HomePage() {
   const [sectors, events, statements] = await Promise.all([
     getSectorsWithEventCounts(),
@@ -27,7 +29,10 @@ export default async function HomePage() {
 
   const upcomingEvents = events.slice(0, 3)
   const sectorNames = new Map(sectors.map((sector) => [sector.slug, sector.name]))
-  const featuredStatements = statements.slice(0, 3)
+  const featuredStatements = FEATURED_STATEMENT_CODES.flatMap((code) => {
+    const statement = statements.find((item) => item.code === code)
+    return statement ? [statement] : []
+  })
 
   const organizationSchema = {
     '@context': 'https://schema.org',
@@ -76,13 +81,13 @@ export default async function HomePage() {
               </button>
             </form>
             <ul className="flex flex-wrap gap-2" aria-label="Browse by event type">
-              {EVENT_FILTER_TYPES.map((type) => (
-                <li key={type}>
+              {HOME_QUICK_FILTERS.map((filter) => (
+                <li key={filter.label}>
                   <Link
-                    href={`/events?type=${encodeURIComponent(type)}`}
+                    href={filter.href}
                     className="inline-flex rounded-full border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                   >
-                    {type}
+                    {filter.label}
                   </Link>
                 </li>
               ))}

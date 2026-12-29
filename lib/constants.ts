@@ -8,7 +8,12 @@ export const EVENT_TYPES = [
   'Technical Event',
 ] as const
 
-export const EVENT_FILTER_TYPES = ['Hackathon'] as const
+export const HOME_QUICK_FILTERS = [
+  { label: 'Hackathon', href: '/events?type=Hackathon' },
+  { label: 'Competition', href: '/events?type=Competition' },
+  { label: 'Workshop', href: '/events?type=Workshop' },
+  { label: 'Online', href: '/events?mode=Online' },
+] as const
 
 export const EVENT_MODES = ['Online', 'Offline', 'Hybrid'] as const
 
