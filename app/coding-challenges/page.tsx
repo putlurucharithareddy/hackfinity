@@ -6,7 +6,7 @@ import { CODING_CHALLENGES, CODING_LANGUAGES, getChallengeTestCount } from '@/li
 import { getCodeRunnerInfo } from '@/lib/code-runner'
 
 const description =
-  'Practice 30 interview-style coding problems across beginner, intermediate, and advanced levels with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a server-side code sandbox.'
+  'Practice 60 interview-style coding problems across beginner, intermediate, and advanced levels, filter by topic, and test your solution in JavaScript, Python, C++, or Java against visible and hidden cases in a server-side code sandbox.'
 
 export const metadata: Metadata = {
   title: 'Coding challenges',

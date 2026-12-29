@@ -5,6 +5,7 @@ export const INTERMEDIATE_CHALLENGES_1: CodingChallenge[] = [
     id: 'binary-search',
     title: 'Binary Search',
     topic: 'Searching',
+    topicGroup: 'Binary Search',
     difficulty: 'Intermediate',
     summary: 'Find the index of a target value in a sorted array.',
     description:
@@ -105,6 +106,7 @@ public class Main {
     id: 'anagram-check',
     title: 'Anagram Check',
     topic: 'Strings and hashing',
+    topicGroup: 'Strings',
     difficulty: 'Intermediate',
     summary: 'Decide whether two strings are anagrams of each other.',
     description:
@@ -198,6 +200,7 @@ public class Main {
     id: 'move-zeroes-to-end',
     title: 'Move Zeroes to End',
     topic: 'Two pointers',
+    topicGroup: 'Two Pointers',
     difficulty: 'Intermediate',
     summary: 'Move every zero to the end while keeping other values in order.',
     description:
@@ -288,6 +291,7 @@ public class Main {
     id: 'merge-two-sorted-arrays',
     title: 'Merge Two Sorted Arrays',
     topic: 'Two pointers',
+    topicGroup: 'Two Pointers',
     difficulty: 'Intermediate',
     summary: 'Merge two sorted arrays into one sorted array.',
     description:
@@ -400,6 +404,7 @@ public class Main {
     id: 'best-time-to-buy-and-sell-stock',
     title: 'Best Time to Buy and Sell Stock',
     topic: 'Greedy',
+    topicGroup: 'Arrays',
     difficulty: 'Intermediate',
     summary: 'Find the largest profit from one buy and one later sell.',
     description:

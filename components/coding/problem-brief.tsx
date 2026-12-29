@@ -1,10 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { CircleCheck, Search } from 'lucide-react'
-import { CODING_DIFFICULTIES, type CodingChallenge, type CodingDifficulty } from '@/lib/coding-challenges'
+import { ChevronDown, CircleCheck, Search } from 'lucide-react'
+import {
+  CODING_DIFFICULTIES,
+  CODING_TOPIC_GROUPS,
+  type CodingChallenge,
+  type CodingDifficulty,
+  type CodingTopicGroup,
+} from '@/lib/coding-challenges'
 
 type DifficultyFilter = 'All' | CodingDifficulty
+type TopicFilter = 'All' | CodingTopicGroup
 
 const FILTER_OPTIONS: DifficultyFilter[] = ['All', ...CODING_DIFFICULTIES]
 
@@ -37,29 +44,40 @@ export function ProblemBrief({
   solvedIds: ReadonlySet<string>
 }) {
   const [difficulty, setDifficulty] = useState<DifficultyFilter>('All')
+  const [topic, setTopic] = useState<TopicFilter>('All')
   const [query, setQuery] = useState('')
 
+  const availableTopics = CODING_TOPIC_GROUPS.filter((group) =>
+    challenges.some((challenge) => challenge.topicGroup === group),
+  )
+
+  const normalizedQuery = query.trim().toLowerCase()
+  const searchedChallenges = challenges.filter((challenge) => {
+    const matchesTopic = topic === 'All' || challenge.topicGroup === topic
+    const matchesQuery =
+      normalizedQuery.length === 0 ||
+      `${challenge.title} ${challenge.topic} ${challenge.topicGroup}`.toLowerCase().includes(normalizedQuery)
+    return matchesTopic && matchesQuery
+  })
+
   const counts: Record<DifficultyFilter, number> = {
-    All: challenges.length,
+    All: searchedChallenges.length,
     Beginner: 0,
     Intermediate: 0,
     Advanced: 0,
   }
-  for (const challenge of challenges) counts[challenge.difficulty] += 1
+  for (const challenge of searchedChallenges) counts[challenge.difficulty] += 1
 
-  const normalizedQuery = query.trim().toLowerCase()
-  const filteredChallenges = challenges.filter((challenge) => {
-    const matchesDifficulty = difficulty === 'All' || challenge.difficulty === difficulty
-    const matchesQuery =
-      normalizedQuery.length === 0 || `${challenge.title} ${challenge.topic}`.toLowerCase().includes(normalizedQuery)
-    return matchesDifficulty && matchesQuery
-  })
+  const filteredChallenges = searchedChallenges.filter(
+    (challenge) => difficulty === 'All' || challenge.difficulty === difficulty,
+  )
 
-  const filtersActive = difficulty !== 'All' || normalizedQuery.length > 0
+  const filtersActive = difficulty !== 'All' || topic !== 'All' || normalizedQuery.length > 0
   const activeSolved = solvedIds.has(activeChallenge.id)
 
   function clearFilters() {
     setDifficulty('All')
+    setTopic('All')
     setQuery('')
   }
 
@@ -78,24 +96,49 @@ export function ProblemBrief({
           </p>
         </div>
 
-        <div className="relative">
-          <label htmlFor="problem-search" className="sr-only">
-            Search problems
-          </label>
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <input
-            id="problem-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by title or topic"
-            autoComplete="off"
-            aria-controls="problem-list"
-            className="h-10 w-full rounded-xl border border-input bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-          />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <label htmlFor="problem-search" className="sr-only">
+              Search problems
+            </label>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              id="problem-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search by title or topic"
+              autoComplete="off"
+              aria-controls="problem-list"
+              className="h-10 w-full rounded-xl border border-input bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            />
+          </div>
+          <div className="relative sm:w-44">
+            <label htmlFor="topic-filter" className="sr-only">
+              Filter by topic
+            </label>
+            <select
+              id="topic-filter"
+              value={topic}
+              onChange={(event) => setTopic(event.target.value as TopicFilter)}
+              aria-controls="problem-list"
+              className="h-10 w-full appearance-none rounded-xl border border-input bg-background pr-9 pl-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              <option value="All">All Topics</option>
+              {availableTopics.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
         </div>
 
         <div role="group" aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
@@ -129,7 +172,7 @@ export function ProblemBrief({
           {filteredChallenges.length === 0 ? (
             <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-7 text-center">
               <p className="text-sm leading-relaxed text-muted-foreground">
-                No problems match your search and difficulty filters.
+                No problems match your search, topic, and difficulty filters.
               </p>
               <button
                 type="button"

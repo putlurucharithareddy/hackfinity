@@ -5,6 +5,7 @@ export const ADVANCED_CHALLENGES_1: CodingChallenge[] = [
     id: 'maximum-subarray-sum',
     title: 'Maximum Subarray Sum',
     topic: 'Dynamic programming',
+    topicGroup: 'Dynamic Programming',
     difficulty: 'Advanced',
     summary: 'Find the largest sum of any non-empty contiguous subarray.',
     description:
@@ -104,6 +105,7 @@ public class Main {
     id: 'product-of-array-except-self',
     title: 'Product of Array Except Self',
     topic: 'Prefix and suffix products',
+    topicGroup: 'Arrays',
     difficulty: 'Advanced',
     summary: 'Return the product of every other element for each position.',
     description:
@@ -202,6 +204,7 @@ public class Main {
     id: 'group-anagrams',
     title: 'Group Anagrams',
     topic: 'Hash maps and strings',
+    topicGroup: 'Strings',
     difficulty: 'Advanced',
     summary: 'Group words that are anagrams of each other.',
     description:
@@ -304,6 +307,7 @@ public class Main {
     id: 'coin-change',
     title: 'Coin Change',
     topic: 'Dynamic programming',
+    topicGroup: 'Dynamic Programming',
     difficulty: 'Advanced',
     summary: 'Find the fewest coins needed to make an amount.',
     description:
@@ -402,6 +406,7 @@ public class Main {
     id: 'climbing-stairs-ways',
     title: 'Climbing Stairs Ways',
     topic: 'Dynamic programming',
+    topicGroup: 'Dynamic Programming',
     difficulty: 'Advanced',
     summary: 'Count the number of ways to climb n stairs one or two steps at a time.',
     description:

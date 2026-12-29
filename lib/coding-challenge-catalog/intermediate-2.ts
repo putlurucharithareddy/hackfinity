@@ -5,6 +5,7 @@ export const INTERMEDIATE_CHALLENGES_2: CodingChallenge[] = [
     id: 'first-non-repeating-character',
     title: 'First Non-Repeating Character',
     topic: 'Hash maps and strings',
+    topicGroup: 'Strings',
     difficulty: 'Intermediate',
     summary: 'Find the first character in a string that appears only once.',
     description:
@@ -89,6 +90,7 @@ public class Main {
     id: 'majority-element',
     title: 'Majority Element',
     topic: 'Arrays and hashing',
+    topicGroup: 'Arrays',
     difficulty: 'Intermediate',
     summary: 'Find the value that appears more than half the time.',
     description:
@@ -183,6 +185,7 @@ public class Main {
     id: 'rotate-array-by-k-steps',
     title: 'Rotate Array by K Steps',
     topic: 'Arrays',
+    topicGroup: 'Arrays',
     difficulty: 'Intermediate',
     summary: 'Rotate an array to the right by k positions.',
     description:
@@ -281,6 +284,7 @@ public class Main {
     id: 'longest-common-prefix',
     title: 'Longest Common Prefix',
     topic: 'Strings',
+    topicGroup: 'Strings',
     difficulty: 'Intermediate',
     summary: 'Find the longest prefix shared by every string in a list.',
     description:
@@ -373,6 +377,7 @@ public class Main {
     id: 'valid-parentheses',
     title: 'Valid Parentheses',
     topic: 'Stacks and strings',
+    topicGroup: 'Stacks',
     difficulty: 'Intermediate',
     summary: 'Decide whether every bracket closes in the correct order.',
     description:

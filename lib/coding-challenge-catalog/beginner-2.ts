@@ -5,6 +5,7 @@ export const BEGINNER_CHALLENGES_2: CodingChallenge[] = [
     id: 'count-vowels',
     title: 'Count Vowels',
     topic: 'Strings',
+    topicGroup: 'Strings',
     difficulty: 'Beginner',
     summary: 'Count how many vowels appear in a line of text.',
     description:
@@ -99,6 +100,7 @@ public class Main {
     id: 'factorial-of-n',
     title: 'Factorial of N',
     topic: 'Math and recursion',
+    topicGroup: 'Math',
     difficulty: 'Beginner',
     summary: 'Compute n factorial for values up to 20.',
     description:
@@ -187,6 +189,7 @@ public class Main {
     id: 'fibonacci-number',
     title: 'Fibonacci Number',
     topic: 'Dynamic programming',
+    topicGroup: 'Dynamic Programming',
     difficulty: 'Beginner',
     summary: 'Return the n-th number in the Fibonacci sequence.',
     description:
@@ -275,6 +278,7 @@ public class Main {
     id: 'sum-of-digits',
     title: 'Sum of Digits',
     topic: 'Math and loops',
+    topicGroup: 'Math',
     difficulty: 'Beginner',
     summary: 'Add up every decimal digit of a non-negative integer.',
     description:
@@ -359,6 +363,7 @@ public class Main {
     id: 'remove-duplicates-from-sorted-array',
     title: 'Remove Duplicates from Sorted Array',
     topic: 'Two pointers',
+    topicGroup: 'Arrays',
     difficulty: 'Beginner',
     summary: 'Print the unique values from a sorted array without changing their order.',
     description:
