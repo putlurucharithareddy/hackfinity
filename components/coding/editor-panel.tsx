@@ -10,16 +10,26 @@ import {
   LoaderCircle,
   Play,
   RotateCcw,
+  Send,
   Terminal,
   TriangleAlert,
 } from 'lucide-react'
 import {
   CODING_LANGUAGES,
+  type CodeRunProvider,
   type CodeRunResponse,
   type CodeRunTestResult,
   type CodingChallenge,
   type CodingLanguageKey,
 } from '@/lib/coding-challenges'
+
+export type CodeRunAction = 'run' | 'submit'
+
+const providerLabels: Record<CodeRunProvider, string> = {
+  judge0: 'Judge0',
+  piston: 'Piston',
+  wandbox: 'Wandbox',
+}
 
 const statusMeta: Record<CodeRunTestResult['status'], { label: string; icon: ReactNode; tone: string }> = {
   passed: {
@@ -120,14 +130,18 @@ function TestResultRow({ test }: { test: CodeRunTestResult }) {
   )
 }
 
-function RunResults({ result }: { result: CodeRunResponse }) {
+function RunResults({ result, submitted }: { result: CodeRunResponse; submitted: boolean }) {
   const accepted = result.verdict === 'accepted'
   const passed = result.summary?.passed ?? 0
   const total = result.summary?.total ?? result.tests.length
   const headline = accepted
-    ? 'All tests passed'
+    ? submitted
+      ? 'Submission accepted'
+      : 'All tests passed'
     : result.verdict === 'failed'
-      ? 'Some tests need another look'
+      ? submitted
+        ? 'Submission not accepted'
+        : 'Some tests need another look'
       : 'The run did not finish cleanly'
 
   return (
@@ -141,9 +155,11 @@ function RunResults({ result }: { result: CodeRunResponse }) {
           )}
           <h3 className="font-display text-base font-semibold text-foreground">{headline}</h3>
         </div>
-        {result.summary && (
+        {(result.summary || result.provider) && (
           <p className="font-mono text-xs text-muted-foreground">
-            {passed} of {total} tests passed
+            {result.summary && `${passed} of ${total} tests passed`}
+            {result.summary && result.provider && ' · '}
+            {result.provider && `${providerLabels[result.provider]} runner`}
           </p>
         )}
       </div>
@@ -188,9 +204,13 @@ export function EditorPanel({
   onCodeChange,
   onReset,
   onRun,
+  onSubmit,
   onEditorKeyDown,
   running,
+  pendingAction,
+  lastAction,
   runnerConfigured,
+  runnerLabel,
   result,
   requestError,
 }: {
@@ -201,14 +221,24 @@ export function EditorPanel({
   onCodeChange: (value: string) => void
   onReset: () => void
   onRun: () => void
+  onSubmit: () => void
   onEditorKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void
   running: boolean
+  pendingAction: CodeRunAction | null
+  lastAction: CodeRunAction
   runnerConfigured: boolean
+  runnerLabel: string | null
   result: CodeRunResponse | null
   requestError: string | null
 }) {
   const hiddenCount = challenge.tests.filter((test) => test.hidden).length
   const visibleCount = challenge.tests.length - hiddenCount
+  const actionsDisabled = !runnerConfigured || running || code.trim().length === 0
+  const runnerStatus = !runnerConfigured
+    ? 'No code runner is configured on this server. Run tests is disabled, but you can still edit code and check the examples.'
+    : runnerLabel === 'Judge0'
+      ? `Judge0 runner connected. Run tests or Submit to check ${challenge.tests.length} cases in an isolated sandbox.`
+      : `Free ${runnerLabel ?? 'Piston'} runner ready. Run tests or Submit to check ${challenge.tests.length} cases in Python, JavaScript, C++, and Java.`
 
   return (
     <section
@@ -289,26 +319,37 @@ export function EditorPanel({
           ) : (
             <CloudOff aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           )}
-          <span>
-            {runnerConfigured
-              ? `Judge0 runner connected. Run tests to check ${challenge.tests.length} cases in an isolated sandbox.`
-              : 'Judge0 runner not configured on this server. Run tests is disabled, but you can still edit code and check the examples.'}
-          </span>
+          <span>{runnerStatus}</span>
         </p>
 
-        <button
-          type="button"
-          onClick={onRun}
-          disabled={!runnerConfigured || running || code.trim().length === 0}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {running ? (
-            <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
-          ) : (
-            <Play aria-hidden="true" className="size-4" />
-          )}
-          {running ? 'Running tests' : 'Run tests'}
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onRun}
+            disabled={actionsDisabled}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {pendingAction === 'run' ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Play aria-hidden="true" className="size-4" />
+            )}
+            {pendingAction === 'run' ? 'Running tests' : 'Run tests'}
+          </button>
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={actionsDisabled}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {pendingAction === 'submit' ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Send aria-hidden="true" className="size-4" />
+            )}
+            {pendingAction === 'submit' ? 'Submitting' : 'Submit'}
+          </button>
+        </div>
       </div>
 
       <div aria-live="polite">
@@ -317,7 +358,7 @@ export function EditorPanel({
             {requestError}
           </p>
         )}
-        {result && <RunResults result={result} />}
+        {result && <RunResults result={result} submitted={lastAction === 'submit'} />}
       </div>
     </section>
   )

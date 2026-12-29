@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getCodingChallenge, getCodingLanguage, type CodeRunResponse } from '@/lib/coding-challenges'
-import { isJudge0Configured, runChallengeTests } from '@/lib/judge0'
+import { isCodeRunnerConfigured, runChallengeTests } from '@/lib/code-runner'
 
 export const runtime = 'nodejs'
 export const maxDuration = 45
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     return errorResponse('The submission is too large. Keep your solution under 60,000 characters.', 413)
   }
 
-  if (!isJudge0Configured()) {
+  if (!isCodeRunnerConfigured()) {
     return errorResponse('The code runner is not configured on this server.', 503)
   }
 

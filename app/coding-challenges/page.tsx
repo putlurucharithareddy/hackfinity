@@ -3,10 +3,10 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { CodingWorkspace } from '@/components/coding/coding-workspace'
 import { CODING_CHALLENGES, CODING_LANGUAGES } from '@/lib/coding-challenges'
-import { isJudge0Configured } from '@/lib/judge0'
+import { getCodeRunnerInfo } from '@/lib/code-runner'
 
 const description =
-  'Practice interview-style coding problems with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a Judge0 sandbox.'
+  'Practice interview-style coding problems with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a server-side code sandbox.'
 
 export const metadata: Metadata = {
   title: 'Coding challenges',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 }
 
 export default function CodingChallengesPage() {
-  const runnerConfigured = isJudge0Configured()
+  const runner = getCodeRunnerInfo()
   const testCount = CODING_CHALLENGES[0].tests.length
 
   return (
@@ -47,11 +47,12 @@ export default function CodingChallengesPage() {
         </Link>
       </header>
 
-      <CodingWorkspace runnerConfigured={runnerConfigured} />
+      <CodingWorkspace runnerConfigured={runner.configured} runnerLabel={runner.label} />
 
       <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
-        Practice submissions are sent to the configured Judge0 runner for evaluation and are not saved to your
-        HACKFINITY account. Your code draft stays in this browser tab and resets when you reload or close it.
+        Practice runs and submissions are evaluated by the server-side code runner, which uses Judge0 when API keys are
+        configured and otherwise falls back to the free Piston sandbox with an automatic Wandbox backup. Runs are not
+        saved to your HACKFINITY account, and your code draft stays in this browser tab until you reload or close it.
       </p>
     </div>
   )

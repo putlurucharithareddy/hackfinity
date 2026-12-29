@@ -4,10 +4,20 @@ import type {
   CodingChallenge,
   CodingLanguage,
 } from '@/lib/coding-challenges'
+import {
+  RunnerUnavailableError,
+  isTimeoutError,
+  normalizeOutput,
+  runSuite,
+  runtimeMsFromSeconds,
+  testResultBase,
+  truncate,
+} from '@/lib/runner-utils'
 
 const REQUEST_TIMEOUT_MS = 20_000
 const POLL_ATTEMPTS = 10
 const POLL_INTERVAL_MS = 600
+const RAPIDAPI_HOST = 'judge0-ce.p.rapidapi.com'
 
 type Judge0Status = { id: number; description?: string }
 
@@ -26,8 +36,6 @@ type Judge0Config = {
   apiKey: string
   host: string
 }
-
-class Judge0RequestError extends Error {}
 
 function getConfig(): Judge0Config | null {
   const baseUrl = process.env.JUDGE0_API_URL?.trim().replace(/\/+$/, '')
@@ -49,7 +57,7 @@ export function isJudge0Configured() {
 
 function authHeaders(config: Judge0Config) {
   if (config.host.endsWith('rapidapi.com')) {
-    return { 'X-RapidAPI-Key': config.apiKey, 'X-RapidAPI-Host': config.host }
+    return { 'X-RapidAPI-Key': config.apiKey, 'X-RapidAPI-Host': RAPIDAPI_HOST }
   }
   return { 'X-Auth-Token': config.apiKey }
 }
@@ -81,41 +89,20 @@ async function requestJson<T>(config: Judge0Config, path: string, init?: Request
       }
 
       if (!response.ok) {
-        throw new Judge0RequestError(`Judge0 returned HTTP ${response.status}.`)
+        throw new RunnerUnavailableError(`Judge0 returned HTTP ${response.status}.`)
       }
 
       return (await response.json()) as T
     } catch (error) {
       lastError = error
-      const isTimeout = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
-      if (isTimeout) throw new Judge0RequestError('The code runner took too long to respond.')
-      if (error instanceof Judge0RequestError || attempt === 1) break
+      if (isTimeoutError(error)) throw new RunnerUnavailableError('The Judge0 runner took too long to respond.')
+      if (error instanceof RunnerUnavailableError || attempt === 1) break
       await sleep(500)
     }
   }
 
-  if (lastError instanceof Judge0RequestError) throw lastError
-  throw new Judge0RequestError('Could not reach the code runner.')
-}
-
-function normalizeOutput(value: string | null | undefined) {
-  return (value ?? '')
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map((line) => line.replace(/[ \t]+$/, ''))
-    .join('\n')
-    .trim()
-}
-
-function truncate(value: string | null | undefined, max = 1200) {
-  const text = (value ?? '').trim()
-  if (!text) return null
-  return text.length > max ? `${text.slice(0, max)}…` : text
-}
-
-function runtimeMs(value: string | null | undefined) {
-  const seconds = Number.parseFloat(value ?? '')
-  return Number.isFinite(seconds) ? Math.round(seconds * 1000) : null
+  if (lastError instanceof RunnerUnavailableError) throw lastError
+  throw new RunnerUnavailableError('Could not reach the Judge0 runner.')
 }
 
 async function runSubmission(config: Judge0Config, payload: Record<string, unknown>, language: CodingLanguage) {
@@ -137,7 +124,7 @@ async function runSubmission(config: Judge0Config, payload: Record<string, unkno
   }
 
   console.log('[v0] Judge0 submission did not finish in time', { language: language.key, token: created.token })
-  throw new Judge0RequestError('The code runner is busy and did not finish in time. Please try again.')
+  throw new RunnerUnavailableError('The Judge0 runner is busy and did not finish in time.')
 }
 
 async function evaluateTest(
@@ -161,18 +148,8 @@ async function evaluateTest(
   )
 
   const statusId = submission.status?.id
-  const duration = runtimeMs(submission.time)
   const hidden = test.hidden
-  const base = {
-    id: test.id,
-    label,
-    hidden,
-    runtimeMs: duration,
-    input: hidden ? null : test.input,
-    expectedOutput: hidden ? null : test.expectedOutput,
-    actualOutput: null as string | null,
-    message: null as string | null,
-  }
+  const base = { ...testResultBase(test, label), runtimeMs: runtimeMsFromSeconds(submission.time) }
 
   if (statusId === 6) {
     return {
@@ -217,78 +194,15 @@ async function evaluateTest(
   }
 }
 
-async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T, index: number) => Promise<R>) {
-  const results = new Array<R>(items.length)
-  let nextIndex = 0
-
-  async function run() {
-    while (nextIndex < items.length) {
-      const index = nextIndex
-      nextIndex += 1
-      results[index] = await worker(items[index], index)
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => run()))
-  return results
-}
-
-export async function runChallengeTests(
+export async function runJudge0Tests(
   challenge: CodingChallenge,
   language: CodingLanguage,
   sourceCode: string,
 ): Promise<CodeRunResponse> {
   const config = getConfig()
   if (!config) {
-    return {
-      verdict: 'error',
-      summary: null,
-      tests: [],
-      compileOutput: null,
-      error: 'The code runner is not configured on this server.',
-    }
+    throw new RunnerUnavailableError('Judge0 is not configured on this server.')
   }
 
-  let sampleNumber = 0
-  let hiddenNumber = 0
-  const labels = challenge.tests.map((test) => {
-    if (test.hidden) {
-      hiddenNumber += 1
-      return `Hidden test ${hiddenNumber}`
-    }
-    sampleNumber += 1
-    return `Sample test ${sampleNumber}`
-  })
-
-  try {
-    const tests = await mapWithConcurrency(challenge.tests, 2, (test, index) =>
-      evaluateTest(config, language, sourceCode, test, labels[index]),
-    )
-    const compileError = tests.find((test) => test.status === 'compile_error')
-    const passed = tests.filter((test) => test.status === 'passed').length
-    const infrastructureFailure = tests.every((test) => test.status === 'error')
-
-    return {
-      verdict: compileError || infrastructureFailure ? 'error' : passed === tests.length ? 'accepted' : 'failed',
-      summary: { passed, total: tests.length },
-      tests,
-      compileOutput: compileError?.message ?? null,
-      error: infrastructureFailure ? 'The runner could not evaluate the submission. Please try again.' : null,
-    }
-  } catch (error) {
-    const message =
-      error instanceof Judge0RequestError ? error.message : 'The code runner failed unexpectedly. Please try again.'
-    console.log('[v0] Judge0 run failed', {
-      challenge: challenge.id,
-      language: language.key,
-      message: error instanceof Error ? error.message : String(error),
-    })
-    return {
-      verdict: 'error',
-      summary: null,
-      tests: [],
-      compileOutput: null,
-      error: message,
-    }
-  }
+  return runSuite(challenge, (test, label) => evaluateTest(config, language, sourceCode, test, label))
 }

@@ -137,7 +137,7 @@ public class Main {
       { id: 'sample-2', input: '3\n3 2 4\n6\n', expectedOutput: '1 2', hidden: false },
       { id: 'hidden-1', input: '2\n3 3\n6\n', expectedOutput: '0 1', hidden: true },
       { id: 'hidden-2', input: '5\n-1 -2 -3 -4 -5\n-8\n', expectedOutput: '2 4', hidden: true },
-      { id: 'hidden-3', input: '6\n0 4 3 0\n0\n', expectedOutput: '0 3', hidden: true },
+      { id: 'hidden-3', input: '4\n0 4 3 0\n0\n', expectedOutput: '0 3', hidden: true },
       { id: 'hidden-4', input: '4\n1 5 9 12\n14\n', expectedOutput: '1 2', hidden: true },
     ],
   },
@@ -343,10 +343,13 @@ export type CodeRunTestResult = {
   message: string | null
 }
 
+export type CodeRunProvider = 'judge0' | 'piston' | 'wandbox'
+
 export type CodeRunResponse = {
   verdict: 'accepted' | 'failed' | 'error'
   summary: { passed: number; total: number } | null
   tests: CodeRunTestResult[]
   compileOutput: string | null
   error: string | null
+  provider?: CodeRunProvider
 }
