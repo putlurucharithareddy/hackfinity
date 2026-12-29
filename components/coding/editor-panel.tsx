@@ -24,6 +24,7 @@ import {
   type CodingChallenge,
   type CodingLanguageKey,
 } from '@/lib/coding-challenges'
+import { cn } from '@/lib/utils'
 
 export type CodeRunAction = 'run' | 'submit'
 
@@ -33,92 +34,102 @@ const providerLabels: Record<CodeRunProvider, string> = {
   wandbox: 'Wandbox',
 }
 
-const statusMeta: Record<CodeRunTestResult['status'], { label: string; icon: ReactNode; tone: string }> = {
+const statusMeta: Record<
+  CodeRunTestResult['status'],
+  { label: string; icon: ReactNode; badge: string }
+> = {
   passed: {
     label: 'Passed',
-    icon: <CircleCheck aria-hidden="true" className="size-4 text-accent" />,
-    tone: 'text-foreground',
+    icon: <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />,
+    badge: 'border-success/35 bg-success/10 text-success',
   },
   failed: {
     label: 'Wrong answer',
-    icon: <CircleX aria-hidden="true" className="size-4 text-destructive" />,
-    tone: 'text-foreground',
+    icon: <CircleX aria-hidden="true" className="size-4 shrink-0 text-destructive" />,
+    badge: 'border-destructive/40 bg-destructive/10 text-destructive',
   },
   timeout: {
     label: 'Time limit exceeded',
-    icon: <Clock3 aria-hidden="true" className="size-4 text-destructive" />,
-    tone: 'text-foreground',
+    icon: <Clock3 aria-hidden="true" className="size-4 shrink-0 text-destructive" />,
+    badge: 'border-destructive/40 bg-destructive/10 text-destructive',
   },
   runtime_error: {
     label: 'Runtime error',
-    icon: <TriangleAlert aria-hidden="true" className="size-4 text-destructive" />,
-    tone: 'text-foreground',
+    icon: <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-destructive" />,
+    badge: 'border-destructive/40 bg-destructive/10 text-destructive',
   },
   compile_error: {
     label: 'Compilation error',
-    icon: <TriangleAlert aria-hidden="true" className="size-4 text-destructive" />,
-    tone: 'text-foreground',
+    icon: <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-destructive" />,
+    badge: 'border-destructive/40 bg-destructive/10 text-destructive',
   },
   error: {
     label: 'Runner error',
-    icon: <TriangleAlert aria-hidden="true" className="size-4 text-destructive" />,
-    tone: 'text-foreground',
+    icon: <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-warning" />,
+    badge: 'border-warning/35 bg-warning/10 text-warning',
   },
 }
 
-function OutputBlock({ label, value, fallback = '(no output)' }: { label: string; value: string | null; fallback?: string }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="font-medium text-muted-foreground">{label}</span>
-      <pre className="overflow-x-auto rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
-        {value && value.length > 0 ? value : fallback}
-      </pre>
-    </div>
-  )
-}
+const maskHiddenOutput = (test: CodeRunTestResult) => test.hidden && !test.actualOutput && !test.message
 
 function TestResultRow({ test }: { test: CodeRunTestResult }) {
   const meta = statusMeta[test.status]
-  const showDetails = test.input !== null || test.message !== null || test.actualOutput !== null
-  const rowContent = (
-    <>
-      <span className="flex min-w-0 items-center gap-2">
-        {meta.icon}
-        <span className="truncate font-medium text-foreground">{test.label}</span>
-        <span className={`shrink-0 text-xs ${meta.tone}`}>{meta.label}</span>
-      </span>
-      <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-        {test.runtimeMs !== null && <span className="font-mono">{test.runtimeMs} ms</span>}
-        {showDetails && <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />}
-      </span>
-    </>
-  )
-  const rowClass = 'flex items-center justify-between gap-3 px-3 py-2.5 text-sm'
-
-  if (!showDetails) {
-    return (
-      <li className="rounded-xl border border-border bg-secondary/40">
-        <div className={rowClass}>{rowContent}</div>
-      </li>
-    )
-  }
+  const passed = test.status === 'passed'
 
   return (
-    <li className="group rounded-xl border border-border bg-secondary/40">
-      <details open={test.status !== 'passed' && test.input !== null}>
-        <summary className={`${rowClass} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>{rowContent}</summary>
-        <div className="flex flex-col gap-3 border-t border-border px-3 py-3 text-xs">
-          {test.hidden && (
-            <p className="leading-relaxed text-muted-foreground">
-              This test is hidden. Its input and expected output stay on the server.
-            </p>
+    <li className="overflow-hidden rounded-xl border border-border bg-card">
+      <details className="group" open={!passed}>
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2.5 transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 items-center gap-2">
+            {meta.icon}
+            <span className="truncate text-sm font-medium text-foreground">{test.label}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.badge}`}
+            >
+              {meta.label}
+            </span>
+            {test.runtimeMs !== null && (
+              <span className="font-mono text-xs text-muted-foreground">{test.runtimeMs} ms</span>
+            )}
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+            />
+          </span>
+        </summary>
+
+        <div className="flex flex-col gap-3 border-t border-border/70 px-3 py-3">
+          {test.input !== null && (
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">Input</span>
+              <pre className="overflow-x-auto rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
+                {test.input}
+              </pre>
+            </div>
           )}
-          {test.input !== null && <OutputBlock label="Input" value={test.input} />}
-          {test.expectedOutput !== null && <OutputBlock label="Expected output" value={test.expectedOutput} />}
-          {test.actualOutput !== null && <OutputBlock label="Your output" value={test.actualOutput} />}
+          {test.expectedOutput !== null && (
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                Expected output
+              </span>
+              <pre className="overflow-x-auto rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
+                {test.expectedOutput}
+              </pre>
+            </div>
+          )}
+          <div className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+              {test.hidden ? 'Submission output' : 'Your output'}
+            </span>
+            <pre className="overflow-x-auto rounded-lg border border-border/70 bg-background px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
+              {test.actualOutput ?? (maskHiddenOutput(test) ? 'Hidden test output is not shown.' : 'No output returned.')}
+            </pre>
+          </div>
           {test.message && (
             <div className="flex flex-col gap-1">
-              <span className="font-medium text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 {test.status === 'compile_error' ? 'Compiler output' : 'Details'}
               </span>
               <pre className="overflow-x-auto rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground">
@@ -147,18 +158,18 @@ function RunResults({ result, submitted }: { result: CodeRunResponse; submitted:
       : 'The run did not finish cleanly'
 
   return (
-    <section aria-label="Test results" className="border-t border-border bg-background/60 px-4 py-4 sm:px-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <section aria-label="Test results" className="bg-background/50 px-4 py-3.5 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {accepted ? (
-            <CircleCheck aria-hidden="true" className="size-5 text-accent" />
+            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
           ) : (
-            <CircleX aria-hidden="true" className="size-5 text-destructive" />
+            <CircleX aria-hidden="true" className="size-4 shrink-0 text-destructive" />
           )}
-          <h3 className="font-display text-base font-semibold text-foreground">{headline}</h3>
+          <h3 className="font-display text-sm font-semibold text-foreground">{headline}</h3>
         </div>
         {(result.summary || result.provider) && (
-          <p className="font-mono text-xs text-muted-foreground">
+          <p className="font-mono text-[11px] text-muted-foreground">
             {result.summary && `${passed} of ${total} tests passed`}
             {result.summary && result.provider && ' · '}
             {result.provider && `${providerLabels[result.provider]} runner`}
@@ -167,7 +178,10 @@ function RunResults({ result, submitted }: { result: CodeRunResponse; submitted:
       </div>
 
       {result.error && (
-        <p role="alert" className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm leading-relaxed text-foreground">
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm leading-relaxed text-foreground"
+        >
           {result.error}
         </p>
       )}
@@ -198,6 +212,31 @@ function RunResults({ result, submitted }: { result: CodeRunResponse; submitted:
   )
 }
 
+function VerdictBadge({ result, submitted }: { result: CodeRunResponse; submitted: boolean }) {
+  if (result.verdict === 'accepted') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-success/35 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+        <CircleCheck aria-hidden="true" className="size-3.5" />
+        {submitted ? 'Accepted' : 'Passed'}
+      </span>
+    )
+  }
+  if (result.verdict === 'failed') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+        <CircleX aria-hidden="true" className="size-3.5" />
+        {submitted ? 'Not accepted' : 'Failed'}
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning">
+      <TriangleAlert aria-hidden="true" className="size-3.5" />
+      Runner error
+    </span>
+  )
+}
+
 export function EditorPanel({
   challenge,
   languageKey,
@@ -214,6 +253,7 @@ export function EditorPanel({
   runnerLabel,
   result,
   requestError,
+  className,
 }: {
   challenge: CodingChallenge
   languageKey: CodingLanguageKey
@@ -230,61 +270,61 @@ export function EditorPanel({
   runnerLabel: string | null
   result: CodeRunResponse | null
   requestError: string | null
+  className?: string
 }) {
-  const visibleCount = challenge.tests.length
-  const hiddenCount = HIDDEN_TESTS_PER_CHALLENGE
-  const totalCount = visibleCount + hiddenCount
-  const actionsDisabled = !runnerConfigured || running || code.trim().length === 0
-  const languageLabel = CODING_LANGUAGES.find((language) => language.key === languageKey)?.label ?? ''
-  const editorLabel = `Your ${languageLabel} solution for ${challenge.title}`
-  const runnerStatus = !runnerConfigured
-    ? 'No code runner is configured on this server. Run tests is disabled, but you can still edit code and check the examples.'
-    : runnerLabel === 'Judge0'
-      ? `Judge0 runner connected. Run tests or Submit to check ${totalCount} cases in an isolated sandbox.`
-      : `Free ${runnerLabel ?? 'Piston'} runner ready. Run tests or Submit to check ${totalCount} cases in Python, JavaScript, C++, and Java.`
+  const canRun = runnerConfigured && !running && code.trim().length > 0
+  const runnerStatus = runnerConfigured
+    ? `${runnerLabel ?? 'The code runner'} is ready and executes every plan's 2 visible and ${HIDDEN_TESTS_PER_CHALLENGE} hidden tests server-side.`
+    : 'No server code runner is configured. Add Judge0 API credentials or enable the free Piston sandbox to run code.'
+  const visibleTestCount = challenge.tests.filter((test) => !test.hidden).length
+  const hiddenTestCount = HIDDEN_TESTS_PER_CHALLENGE
 
   return (
     <section
-      aria-labelledby="workbench-heading"
-      className="overflow-hidden rounded-3xl border border-border bg-card shadow-2xl shadow-background/60"
+      aria-label="Code workbench"
+      className={cn(
+        'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-background/50',
+        className,
+      )}
     >
-      <header className="flex flex-col gap-4 border-b border-border bg-secondary/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-secondary/50 px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-background text-accent">
-            <Terminal aria-hidden="true" className="size-4" />
+          <span className="hidden text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase sm:inline">
+            Language
           </span>
-          <div className="flex min-w-0 flex-col">
-            <h2 id="workbench-heading" className="font-display text-base font-semibold text-foreground">
-              Workbench
-            </h2>
-            <p className="truncate text-xs text-muted-foreground">
-              {visibleCount} sample tests · {hiddenCount} hidden tests
-            </p>
+          <div className="relative">
+            <label htmlFor="coding-language" className="sr-only">
+              Programming language
+            </label>
+            <select
+              id="coding-language"
+              value={languageKey}
+              disabled={running}
+              onChange={(event) => onLanguageChange(event.target.value as CodingLanguageKey)}
+              className="h-9 cursor-pointer appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {CODING_LANGUAGES.map((language) => (
+                <option key={language.key} value={language.key}>
+                  {language.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="coding-language" className="sr-only">
-            Programming language
-          </label>
-          <select
-            id="coding-language"
-            value={languageKey}
-            disabled={running}
-            onChange={(event) => onLanguageChange(event.target.value as CodingLanguageKey)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-60 sm:flex-none"
-          >
-            {CODING_LANGUAGES.map((language) => (
-              <option key={language.key} value={language.key}>
-                {language.label}
-              </option>
-            ))}
-          </select>
+        <div className="flex items-center gap-3">
+          <span className="hidden font-mono text-[11px] text-muted-foreground lg:inline">
+            Ctrl/⌘ + Enter to run
+          </span>
           <button
             type="button"
             onClick={onReset}
             disabled={running}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
             Reset
@@ -292,72 +332,97 @@ export function EditorPanel({
         </div>
       </header>
 
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground sm:px-5">
-        <span>{languageLabel} syntax highlighting · Tab indents · draft stays in this tab only.</span>
-        <span className="hidden shrink-0 font-mono sm:inline">Ctrl/⌘ + Enter to run</span>
-      </div>
-
-      <div className="bg-background">
+      <div className="relative h-[45dvh] min-h-[320px] shrink-0 overflow-hidden bg-[var(--code-background)] lg:h-auto lg:min-h-0 lg:flex-1">
         <CodeEditor
-          key={`${challenge.id}:${languageKey}`}
           code={code}
           languageKey={languageKey}
           readOnly={running}
-          label={editorLabel}
+          label={`Code editor for ${challenge.title}`}
           describedBy="runner-status"
           onChange={onCodeChange}
           onRunShortcut={onRun}
         />
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <p id="runner-status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-          {runnerConfigured ? (
-            <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
-          ) : (
-            <CloudOff aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          )}
-          <span>{runnerStatus}</span>
+      <footer className="flex shrink-0 flex-col border-t border-border bg-card">
+        <p id="runner-status" className="sr-only">
+          {runnerStatus}
         </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <Terminal aria-hidden="true" className="size-4 shrink-0 text-primary" />
+            <h3 className="font-display text-sm font-semibold text-foreground">Test Console</h3>
+            {result && <VerdictBadge result={result} submitted={lastAction === 'submit'} />}
+            {!result && running && (
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {pendingAction === 'submit' ? 'Submitting...' : 'Running...'}
+              </span>
+            )}
+          </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onRun}
-            disabled={actionsDisabled}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {pendingAction === 'run' ? (
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
-            ) : (
-              <Play aria-hidden="true" className="size-4" />
-            )}
-            {pendingAction === 'run' ? 'Running tests' : 'Run tests'}
-          </button>
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={actionsDisabled}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {pendingAction === 'submit' ? (
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
-            ) : (
-              <Send aria-hidden="true" className="size-4" />
-            )}
-            {pendingAction === 'submit' ? 'Submitting' : 'Submit'}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onRun}
+              disabled={!canRun}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:px-3.5 sm:text-sm"
+            >
+              {running && pendingAction === 'run' ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <Play aria-hidden="true" className="size-4" />
+              )}
+              Run tests
+            </button>
+            <button
+              type="button"
+              onClick={onSubmit}
+              disabled={!canRun}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
+            >
+              {running && pendingAction === 'submit' ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <Send aria-hidden="true" className="size-4" />
+              )}
+              Submit
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div aria-live="polite">
-        {requestError && (
-          <p role="alert" className="border-t border-border bg-destructive/10 px-4 py-3 text-sm leading-relaxed text-foreground sm:px-5">
-            {requestError}
-          </p>
-        )}
-        {result && <RunResults result={result} submitted={lastAction === 'submit'} />}
-      </div>
+        <div aria-live="polite" className="min-h-0">
+          {requestError && (
+            <p
+              role="alert"
+              className="bg-destructive/10 px-4 py-3 text-sm leading-relaxed text-foreground sm:px-5"
+            >
+              {requestError}
+            </p>
+          )}
+
+          {result && (
+            <div className="max-h-56 overflow-y-auto overscroll-contain coding-scroll">
+              <RunResults result={result} submitted={lastAction === 'submit'} />
+            </div>
+          )}
+
+          {!result && !requestError && (
+            <div className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-5">
+              <span className="flex min-w-0 items-start gap-2">
+                {runnerConfigured ? (
+                  <CircleCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-success" />
+                ) : (
+                  <CloudOff aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                )}
+                <span>{runnerStatus}</span>
+              </span>
+              <span className="shrink-0 font-mono text-[11px]">
+                {visibleTestCount} sample · {hiddenTestCount} hidden
+              </span>
+            </div>
+          )}
+        </div>
+      </footer>
     </section>
   )
 }

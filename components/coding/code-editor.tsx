@@ -238,8 +238,7 @@ export function CodeEditor({
       indentWithTab
       onChange={handleChange}
       basicSetup={editorBasicSetup}
-      minHeight="20rem"
-      maxHeight="34rem"
+      height="100%"
       className="coding-editor"
     />
   )
