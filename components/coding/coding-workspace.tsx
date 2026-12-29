@@ -25,6 +25,7 @@ export function CodingWorkspace({
   const [lastAction, setLastAction] = useState<CodeRunAction>('run')
   const [result, setResult] = useState<CodeRunResponse | null>(null)
   const [requestError, setRequestError] = useState<string | null>(null)
+  const [solvedIds, setSolvedIds] = useState<ReadonlySet<string>>(() => new Set())
 
   const running = pendingAction !== null
   const activeChallenge = getCodingChallenge(activeId) ?? CODING_CHALLENGES[0]
@@ -65,6 +66,7 @@ export function CodingWorkspace({
   async function runTests(action: CodeRunAction) {
     if (!runnerConfigured || running || code.trim().length === 0) return
 
+    const challengeId = activeChallenge.id
     setPendingAction(action)
     setResult(null)
     setRequestError(null)
@@ -74,7 +76,7 @@ export function CodingWorkspace({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          challengeId: activeChallenge.id,
+          challengeId,
           languageId: language.judge0Id,
           sourceCode: code,
         }),
@@ -99,6 +101,15 @@ export function CodingWorkspace({
 
       setLastAction(action)
       setResult(payload as CodeRunResponse)
+
+      if (action === 'submit' && payload.verdict === 'accepted') {
+        setSolvedIds((previous) => {
+          if (previous.has(challengeId)) return previous
+          const next = new Set(previous)
+          next.add(challengeId)
+          return next
+        })
+      }
     } catch {
       setRequestError('Could not reach the code runner. Check your connection and try again.')
     } finally {
@@ -120,6 +131,7 @@ export function CodingWorkspace({
         activeChallenge={activeChallenge}
         onSelect={selectChallenge}
         disabled={running}
+        solvedIds={solvedIds}
       />
       <div className="min-w-0 lg:sticky lg:top-24">
         <EditorPanel

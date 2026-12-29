@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { CodingWorkspace } from '@/components/coding/coding-workspace'
-import { CODING_CHALLENGES, CODING_LANGUAGES } from '@/lib/coding-challenges'
+import { CODING_CHALLENGES, CODING_LANGUAGES, getChallengeTestCount } from '@/lib/coding-challenges'
 import { getCodeRunnerInfo } from '@/lib/code-runner'
 
 const description =
-  'Practice interview-style coding problems with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a server-side code sandbox.'
+  'Practice 30 interview-style coding problems across beginner, intermediate, and advanced levels with visible and hidden tests. Write JavaScript, Python, C++, or Java and run your solution against a server-side code sandbox.'
 
 export const metadata: Metadata = {
   title: 'Coding challenges',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function CodingChallengesPage() {
   const runner = getCodeRunnerInfo()
-  const testCount = CODING_CHALLENGES[0].tests.length
+  const testCount = getChallengeTestCount(CODING_CHALLENGES[0])
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 sm:py-16">
@@ -34,8 +34,9 @@ export default function CodingChallengesPage() {
             Sharpen the algorithm before the interview.
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Read the brief, write a solution in {CODING_LANGUAGES.length} languages, and test it against sample and
-            hidden cases. Each run checks {testCount} cases, and hidden inputs never leave the server.
+            {CODING_CHALLENGES.length} interview-style problems across three difficulty levels. Read the brief, write
+            a solution in {CODING_LANGUAGES.length} languages, and test it against sample and hidden cases. Each run
+            checks {testCount} cases, and hidden inputs never leave the server.
           </p>
         </div>
         <Link
@@ -52,7 +53,8 @@ export default function CodingChallengesPage() {
       <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
         Practice runs and submissions are evaluated by the server-side code runner, which uses Judge0 when API keys are
         configured and otherwise falls back to the free Piston sandbox with an automatic Wandbox backup. Runs are not
-        saved to your HACKFINITY account, and your code draft stays in this browser tab until you reload or close it.
+        saved to your HACKFINITY account, your code draft stays in this browser tab until you reload or close it, and
+        solved checkmarks reset when the page reloads.
       </p>
     </div>
   )

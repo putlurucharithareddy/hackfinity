@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { getCodingChallenge, getCodingLanguage, type CodeRunResponse } from '@/lib/coding-challenges'
+import { getCodingLanguage, type CodeRunResponse } from '@/lib/coding-challenges'
+import { getRunnableCodingChallenge } from '@/lib/coding-challenge-server'
 import { isCodeRunnerConfigured, runChallengeTests } from '@/lib/code-runner'
 
 export const runtime = 'nodejs'
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   if (typeof challengeId !== 'string') {
     return errorResponse('Choose a valid challenge.', 400)
   }
-  const challenge = getCodingChallenge(challengeId)
+  const challenge = getRunnableCodingChallenge(challengeId)
   if (!challenge) {
     return errorResponse('Choose a valid challenge.', 400)
   }
