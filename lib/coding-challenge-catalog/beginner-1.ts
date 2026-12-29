@@ -5,6 +5,7 @@ export const BEGINNER_CHALLENGES_1: CodingChallenge[] = [
     id: 'two-sum',
     title: 'Two Sum',
     topic: 'Arrays and hashing',
+    topicGroup: 'Arrays',
     difficulty: 'Beginner',
     summary: 'Return the indices of two numbers that add up to a target.',
     description:
@@ -104,6 +105,7 @@ public class Main {
     id: 'reverse-string',
     title: 'Reverse a String',
     topic: 'Strings',
+    topicGroup: 'Strings',
     difficulty: 'Beginner',
     summary: 'Return a string with its characters in reverse order.',
     description:
@@ -192,6 +194,7 @@ public class Main {
     id: 'palindrome-number',
     title: 'Palindrome Number',
     topic: 'Math',
+    topicGroup: 'Math',
     difficulty: 'Beginner',
     summary: 'Decide whether an integer reads the same forward and backward.',
     description:
@@ -284,6 +287,7 @@ public class Main {
     id: 'fizzbuzz-sequence',
     title: 'FizzBuzz Sequence',
     topic: 'Loops and conditionals',
+    topicGroup: 'Math',
     difficulty: 'Beginner',
     summary: 'Print the classic FizzBuzz sequence from 1 through n.',
     description:
@@ -375,6 +379,7 @@ public class Main {
     id: 'find-maximum-element',
     title: 'Find Maximum Element',
     topic: 'Arrays',
+    topicGroup: 'Arrays',
     difficulty: 'Beginner',
     summary: 'Return the largest integer in an array.',
     description:

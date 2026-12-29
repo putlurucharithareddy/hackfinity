@@ -1,20 +1,26 @@
 import { CODING_LANGUAGES, HIDDEN_TESTS_PER_CHALLENGE, type CodingChallenge } from '@/lib/coding-challenge-types'
 import { ADVANCED_CHALLENGES_1 } from '@/lib/coding-challenge-catalog/advanced-1'
 import { ADVANCED_CHALLENGES_2 } from '@/lib/coding-challenge-catalog/advanced-2'
+import { ADVANCED_CHALLENGES_3 } from '@/lib/coding-challenge-catalog/advanced-3'
 import { BEGINNER_CHALLENGES_1 } from '@/lib/coding-challenge-catalog/beginner-1'
 import { BEGINNER_CHALLENGES_2 } from '@/lib/coding-challenge-catalog/beginner-2'
+import { BEGINNER_CHALLENGES_3 } from '@/lib/coding-challenge-catalog/beginner-3'
 import { INTERMEDIATE_CHALLENGES_1 } from '@/lib/coding-challenge-catalog/intermediate-1'
 import { INTERMEDIATE_CHALLENGES_2 } from '@/lib/coding-challenge-catalog/intermediate-2'
+import { INTERMEDIATE_CHALLENGES_3 } from '@/lib/coding-challenge-catalog/intermediate-3'
 
 export * from '@/lib/coding-challenge-types'
 
 export const CODING_CHALLENGES: CodingChallenge[] = [
   ...BEGINNER_CHALLENGES_1,
   ...BEGINNER_CHALLENGES_2,
+  ...BEGINNER_CHALLENGES_3,
   ...INTERMEDIATE_CHALLENGES_1,
   ...INTERMEDIATE_CHALLENGES_2,
+  ...INTERMEDIATE_CHALLENGES_3,
   ...ADVANCED_CHALLENGES_1,
   ...ADVANCED_CHALLENGES_2,
+  ...ADVANCED_CHALLENGES_3,
 ]
 
 export function getCodingChallenge(id: string) {

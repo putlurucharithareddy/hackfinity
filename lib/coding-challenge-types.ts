@@ -17,6 +17,25 @@ export type CodingDifficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 
 export const CODING_DIFFICULTIES: CodingDifficulty[] = ['Beginner', 'Intermediate', 'Advanced']
 
+export const CODING_TOPIC_GROUPS = [
+  'Arrays',
+  'Strings',
+  'Math',
+  'Matrix',
+  'Two Pointers',
+  'Stacks',
+  'Binary Search',
+  'Sliding Window',
+  'Heaps',
+  'Sorting',
+  'Bit Manipulation',
+  'Dynamic Programming',
+  'Graphs',
+  'Backtracking',
+] as const
+
+export type CodingTopicGroup = (typeof CODING_TOPIC_GROUPS)[number]
+
 export const VISIBLE_TESTS_PER_CHALLENGE = 2
 export const HIDDEN_TESTS_PER_CHALLENGE = 4
 
@@ -37,6 +56,7 @@ export type CodingChallenge = {
   id: string
   title: string
   topic: string
+  topicGroup: CodingTopicGroup
   difficulty: CodingDifficulty
   summary: string
   description: string

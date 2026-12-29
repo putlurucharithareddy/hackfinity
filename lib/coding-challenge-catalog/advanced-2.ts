@@ -5,6 +5,7 @@ export const ADVANCED_CHALLENGES_2: CodingChallenge[] = [
     id: 'kth-largest-element',
     title: 'Kth Largest Element',
     topic: 'Heaps and sorting',
+    topicGroup: 'Heaps',
     difficulty: 'Advanced',
     summary: 'Return the k-th largest value in an unsorted array.',
     description:
@@ -102,6 +103,7 @@ public class Main {
     id: 'trapping-rain-water',
     title: 'Trapping Rain Water',
     topic: 'Two pointers',
+    topicGroup: 'Two Pointers',
     difficulty: 'Advanced',
     summary: 'Calculate how much rainwater can be trapped between bars.',
     description:
@@ -202,6 +204,7 @@ public class Main {
     id: 'merge-overlapping-intervals',
     title: 'Merge Overlapping Intervals',
     topic: 'Sorting and intervals',
+    topicGroup: 'Sorting',
     difficulty: 'Advanced',
     summary: 'Combine intervals that overlap or touch.',
     description:
@@ -307,6 +310,7 @@ public class Main {
     id: 'word-break',
     title: 'Word Break',
     topic: 'Dynamic programming',
+    topicGroup: 'Dynamic Programming',
     difficulty: 'Advanced',
     summary: 'Check whether a string can be split into dictionary words.',
     description:
@@ -420,6 +424,7 @@ public class Main {
     id: 'longest-substring',
     title: 'Longest Unique Substring',
     topic: 'Sliding windows',
+    topicGroup: 'Sliding Window',
     difficulty: 'Advanced',
     summary: 'Find the longest substring with no repeated character.',
     description:
