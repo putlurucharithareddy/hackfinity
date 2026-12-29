@@ -31,32 +31,36 @@ export const INTERMEDIATE_CHALLENGES_1: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 const target = Number(lines[2])
 
-function search(values, goal) {
+function search(values, target) {
   // TODO: return the index of goal, or -1 when it is missing
-  return -1
+  return 0
 }
 
-console.log(search(numbers, target))
+const result = search(numbers, target)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def search(values, goal):
+def search(values, target):
     # TODO: return the index of goal, or -1 when it is missing
-    return -1
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
+    nums = list(map(int, lines[1].split()))
     target = int(lines[2])
-    print(search(values, target))
+    result = search(nums, target)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -65,18 +69,24 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long search(const vector<long long>& values, long long target) {
+    // TODO: return the index of goal, or -1 when it is missing
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
     long long target;
     cin >> target;
 
-    // TODO: print the index of target, or -1 when it is missing
+    long long result = search(numbers, target);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -84,15 +94,21 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long search(long[] values, long target) {
+        // TODO: return the index of goal, or -1 when it is missing
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
         long target = Long.parseLong(reader.readLine().trim());
 
-        // TODO: print the index of target, or -1 when it is missing
+        long result = search(numbers, target);
+        System.out.println(result);
     }
 }
 `,
@@ -127,30 +143,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
-const first = lines[0]
-const second = lines[1]
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
+const first = lines[0].trim()
+const second = lines[1].trim()
 
-function isAnagram(a, b) {
-  // TODO: return true when a and b are anagrams
+function isAnagram(first, second) {
+  // TODO: return true when first and second are anagrams
   return false
 }
 
-console.log(isAnagram(first, second) ? 'true' : 'false')
+const result = isAnagram(first, second)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
-def is_anagram(a, b):
-    # TODO: return True when a and b are anagrams
+def is_anagram(first, second):
+    # TODO: return True when first and second are anagrams
     return False
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
-    first = lines[0]
-    second = lines[1]
-    print("true" if is_anagram(first, second) else "false")
+    first = lines[0].strip()
+    second = lines[1].strip()
+    result = is_anagram(first, second)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -159,8 +179,8 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool isAnagram(const string &a, const string &b) {
-    // TODO: return true when a and b are anagrams
+bool isAnagram(const string& first, const string& second) {
+    // TODO: return true when first and second are anagrams
     return false;
 }
 
@@ -170,23 +190,32 @@ int main() {
 
     string first, second;
     cin >> first >> second;
-    cout << (isAnagram(first, second) ? "true" : "false") << '\n';
+
+    bool result = isAnagram(first, second);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static boolean isAnagram(String a, String b) {
-        // TODO: return true when a and b are anagrams
+    static boolean isAnagram(String first, String second) {
+        // TODO: return true when first and second are anagrams
         return false;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String first = reader.readLine().trim();
-        String second = reader.readLine().trim();
-        System.out.println(isAnagram(first, second) ? "true" : "false");
+        String first = reader.readLine();
+        if (first == null) first = "";
+        String second = reader.readLine();
+        if (second == null) second = "";
+        first = first.trim();
+        second = second.trim();
+
+        boolean result = isAnagram(first, second);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -221,7 +250,9 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
@@ -230,7 +261,8 @@ function moveZeroes(values) {
   return values
 }
 
-console.log(moveZeroes(numbers).join(' '))
+const result = moveZeroes(numbers)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
@@ -243,8 +275,9 @@ def move_zeroes(values):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    print(*move_zeroes(values))
+    nums = list(map(int, lines[1].split()))
+    result = move_zeroes(nums)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -253,16 +286,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> moveZeroes(const vector<long long>& values) {
+    // TODO: return the array with all zeroes moved to the end
+    return values;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: move all zeroes to the end, then print the array
+    vector<long long> result = moveZeroes(numbers);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -270,14 +313,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] moveZeroes(long[] values) {
+        // TODO: return the array with all zeroes moved to the end
+        return values;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: move all zeroes to the end, then print the array
+        long[] result = moveZeroes(numbers);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -317,30 +371,38 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
+const m = Number(lines[0])
 const first = lines[1].split(/\s+/).map(Number)
+const n = Number(lines[2])
 const second = lines[3].split(/\s+/).map(Number)
 
-function mergeSorted(a, b) {
-  // TODO: return one sorted array containing all values from a and b
-  return a.concat(b)
+function mergeSorted(left, right) {
+  // TODO: return one sorted array containing all values from left and right
+  return []
 }
 
-console.log(mergeSorted(first, second).join(' '))
+const result = mergeSorted(first, second)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def merge_sorted(a, b):
-    # TODO: return one sorted array containing all values from a and b
-    return a + b
+def merge_sorted(left, right):
+    # TODO: return one sorted array containing all values from left and right
+    return []
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
+    m = int(lines[0])
     first = list(map(int, lines[1].split()))
+    n = int(lines[2])
     second = list(map(int, lines[3].split()))
-    print(*merge_sorted(first, second))
+    result = merge_sorted(first, second)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -349,21 +411,30 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> mergeSorted(const vector<long long>& left, const vector<long long>& right) {
+    // TODO: return one sorted array containing all values from left and right
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
-    cin >> n;
-    vector<long long> first(n);
-    for (long long &value : first) cin >> value;
-
     int m;
     cin >> m;
-    vector<long long> second(m);
+    vector<long long> first(m);
+    for (long long &value : first) cin >> value;
+    int n;
+    cin >> n;
+    vector<long long> second(n);
     for (long long &value : second) cin >> value;
 
-    // TODO: print all values from both arrays in sorted order
+    vector<long long> result = mergeSorted(first, second);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -371,21 +442,29 @@ int main() {
 import java.util.*;
 
 public class Main {
-    static long[] readArray(BufferedReader reader, int length) throws IOException {
-        StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[length];
-        for (int i = 0; i < length; i++) values[i] = Long.parseLong(tokens.nextToken());
-        return values;
+    static long[] mergeSorted(long[] left, long[] right) {
+        // TODO: return one sorted array containing all values from left and right
+        return new long[0];
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        long[] first = readArray(reader, n);
         int m = Integer.parseInt(reader.readLine().trim());
-        long[] second = readArray(reader, m);
+        long[] first = new long[m];
+        StringTokenizer firstTokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < m; i += 1) first[i] = Long.parseLong(firstTokens.nextToken());
+        int n = Integer.parseInt(reader.readLine().trim());
+        long[] second = new long[n];
+        StringTokenizer secondTokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < n; i += 1) second[i] = Long.parseLong(secondTokens.nextToken());
 
-        // TODO: print all values from both arrays in sorted order
+        long[] result = mergeSorted(first, second);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -430,16 +509,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
-const prices = lines[1].split(/\s+/).map(Number)
+const numbers = lines[1].split(/\s+/).map(Number)
 
 function maxProfit(values) {
   // TODO: return the maximum profit from one buy and a later sell
   return 0
 }
 
-console.log(maxProfit(prices))
+const result = maxProfit(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -452,8 +534,9 @@ def max_profit(values):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    prices = list(map(int, lines[1].split()))
-    print(max_profit(prices))
+    nums = list(map(int, lines[1].split()))
+    result = max_profit(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -462,16 +545,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long maxProfit(const vector<long long>& values) {
+    // TODO: return the maximum profit from one buy and a later sell
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> prices(n);
-    for (long long &price : prices) cin >> price;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the maximum profit from one buy and a later sell
+    long long result = maxProfit(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -479,14 +568,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long maxProfit(long[] values) {
+        // TODO: return the maximum profit from one buy and a later sell
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] prices = new long[n];
-        for (int i = 0; i < n; i++) prices[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the maximum profit from one buy and a later sell
+        long result = maxProfit(numbers);
+        System.out.println(result);
     }
 }
 `,

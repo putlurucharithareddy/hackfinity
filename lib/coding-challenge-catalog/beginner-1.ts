@@ -30,22 +30,25 @@ export const BEGINNER_CHALLENGES_1: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 const target = Number(lines[2])
 
-function twoSum(nums, goal) {
+function twoSum(values, target) {
   // TODO: return two 0-based indices in ascending order
   return []
 }
 
-console.log(twoSum(numbers, target).join(' '))
+const result = twoSum(numbers, target)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def two_sum(nums, target):
+def two_sum(values, target):
     # TODO: return two 0-based indices in ascending order
     return []
 
@@ -55,7 +58,8 @@ def main():
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
     target = int(lines[2])
-    print(*two_sum(nums, target))
+    result = two_sum(nums, target)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -64,18 +68,28 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> twoSum(const vector<long long>& values, long long target) {
+    // TODO: return two 0-based indices in ascending order
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
     long long target;
     cin >> target;
 
-    // TODO: print the two 0-based indices in ascending order
+    vector<long long> result = twoSum(numbers, target);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -83,15 +97,26 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] twoSum(long[] values, long target) {
+        // TODO: return two 0-based indices in ascending order
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
         long target = Long.parseLong(reader.readLine().trim());
 
-        // TODO: print the two 0-based indices in ascending order
+        long[] result = twoSum(numbers, target);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -126,14 +151,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const input = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const value = input
 
 function reverse(value) {
   // TODO: return the reversed string
   return value
 }
 
-console.log(reverse(input))
+const result = reverse(value)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -145,7 +173,8 @@ def reverse(value):
 
 def main():
     value = sys.stdin.read().strip()
-    print(reverse(value))
+    result = reverse(value)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -154,7 +183,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-string reverseString(string value) {
+string reverse(const string& value) {
     // TODO: return the reversed string
     return value;
 }
@@ -165,11 +194,14 @@ int main() {
 
     string value;
     cin >> value;
-    cout << reverseString(value) << '\n';
+
+    string result = reverse(value);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static String reverse(String value) {
@@ -179,8 +211,12 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String value = reader.readLine().trim();
-        System.out.println(reverse(value));
+        String value = reader.readLine();
+        if (value == null) value = "";
+        value = value.trim();
+
+        String result = reverse(value);
+        System.out.println(result);
     }
 }
 `,
@@ -219,26 +255,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-function isPalindrome(number) {
+function isPalindrome(n) {
   // TODO: return true when the number is a palindrome
   return false
 }
 
-console.log(isPalindrome(Number(value)) ? 'true' : 'false')
+const result = isPalindrome(n)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
-def is_palindrome(number):
+def is_palindrome(n):
     # TODO: return True when the number is a palindrome
     return False
 
 
 def main():
-    number = int(sys.stdin.read().strip())
-    print("true" if is_palindrome(number) else "false")
+    n = int(sys.stdin.read().strip())
+    result = is_palindrome(n)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -247,7 +287,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool isPalindrome(long long number) {
+bool isPalindrome(long long n) {
     // TODO: return true when the number is a palindrome
     return false;
 }
@@ -256,24 +296,29 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    long long number;
-    cin >> number;
-    cout << (isPalindrome(number) ? "true" : "false") << '\n';
+    long long n;
+    cin >> n;
+
+    bool result = isPalindrome(n);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static boolean isPalindrome(long number) {
+    static boolean isPalindrome(long n) {
         // TODO: return true when the number is a palindrome
         return false;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        long number = Long.parseLong(reader.readLine().trim());
-        System.out.println(isPalindrome(number) ? "true" : "false");
+        long n = Long.parseLong(reader.readLine().trim());
+
+        boolean result = isPalindrome(n);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -308,26 +353,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const n = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-const lines = []
-for (let value = 1; value <= n; value += 1) {
-  // TODO: push "FizzBuzz", "Fizz", "Buzz", or the number as a string
-  lines.push(String(value))
+function fizzbuzz(n) {
+  // TODO: return "FizzBuzz", "Fizz", "Buzz", or the number as a string for each value from 1 to n
+  return []
 }
 
-console.log(lines.join('\n'))
+const result = fizzbuzz(n)
+console.log(result.join('\n'))
 `,
       python: String.raw`import sys
 
 
+def fizzbuzz(n):
+    # TODO: return "FizzBuzz", "Fizz", "Buzz", or the number as a string for each value from 1 to n
+    return []
+
+
 def main():
     n = int(sys.stdin.read().strip())
-    lines = []
-    for value in range(1, n + 1):
-        # TODO: append "FizzBuzz", "Fizz", "Buzz", or the number as a string
-        lines.append(str(value))
-    print("\n".join(lines))
+    result = fizzbuzz(n)
+    print("\n".join(result))
 
 
 if __name__ == "__main__":
@@ -336,31 +385,42 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<string> fizzbuzz(long long n) {
+    // TODO: return "FizzBuzz", "Fizz", "Buzz", or the number as a string for each value from 1 to n
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    long long n;
     cin >> n;
-    for (int value = 1; value <= n; value += 1) {
-        // TODO: print FizzBuzz, Fizz, Buzz, or the number
-        cout << value << '\n';
+
+    vector<string> result = fizzbuzz(n);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << '\n';
+        cout << result[i];
     }
+    cout << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
+    static List<String> fizzbuzz(long n) {
+        // TODO: return "FizzBuzz", "Fizz", "Buzz", or the number as a string for each value from 1 to n
+        return new ArrayList<>();
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        StringBuilder output = new StringBuilder();
-        for (int value = 1; value <= n; value += 1) {
-            // TODO: append FizzBuzz, Fizz, Buzz, or the number
-            output.append(value).append('\n');
-        }
-        System.out.print(output);
+        long n = Long.parseLong(reader.readLine().trim());
+
+        List<String> result = fizzbuzz(n);
+        System.out.println(String.join("\n", result));
     }
 }
 `,
@@ -400,30 +460,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
 function largest(values) {
   // TODO: return the largest value
-  return values[0]
+  return 0
 }
 
-console.log(largest(numbers))
+const result = largest(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
 def largest(values):
     # TODO: return the largest value
-    return values[0]
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    print(largest(values))
+    nums = list(map(int, lines[1].split()))
+    result = largest(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -432,16 +496,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long largest(const vector<long long>& values) {
+    // TODO: return the largest value
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the largest value
+    long long result = largest(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -449,14 +519,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long largest(long[] values) {
+        // TODO: return the largest value
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the largest value
+        long result = largest(numbers);
+        System.out.println(result);
     }
 }
 `,

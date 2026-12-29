@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type KeyboardEvent } from 'react'
+import { useState } from 'react'
 import { EditorPanel, type CodeRunAction } from '@/components/coding/editor-panel'
 import { ProblemBrief } from '@/components/coding/problem-brief'
 import {
@@ -117,13 +117,6 @@ export function CodingWorkspace({
     }
   }
 
-  function handleEditorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (!(event.metaKey || event.ctrlKey) || event.key !== 'Enter') return
-    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
-    event.preventDefault()
-    void runTests('run')
-  }
-
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-6">
       <ProblemBrief
@@ -143,7 +136,6 @@ export function CodingWorkspace({
           onReset={resetCode}
           onRun={() => void runTests('run')}
           onSubmit={() => void runTests('submit')}
-          onEditorKeyDown={handleEditorKeyDown}
           running={running}
           pendingAction={pendingAction}
           lastAction={lastAction}

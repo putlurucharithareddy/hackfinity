@@ -1,6 +1,6 @@
 'use client'
 
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   ChevronDown,
   CircleCheck,
@@ -14,6 +14,7 @@ import {
   Terminal,
   TriangleAlert,
 } from 'lucide-react'
+import { CodeEditor } from '@/components/coding/code-editor'
 import {
   CODING_LANGUAGES,
   HIDDEN_TESTS_PER_CHALLENGE,
@@ -206,7 +207,6 @@ export function EditorPanel({
   onReset,
   onRun,
   onSubmit,
-  onEditorKeyDown,
   running,
   pendingAction,
   lastAction,
@@ -223,7 +223,6 @@ export function EditorPanel({
   onReset: () => void
   onRun: () => void
   onSubmit: () => void
-  onEditorKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void
   running: boolean
   pendingAction: CodeRunAction | null
   lastAction: CodeRunAction
@@ -236,6 +235,8 @@ export function EditorPanel({
   const hiddenCount = HIDDEN_TESTS_PER_CHALLENGE
   const totalCount = visibleCount + hiddenCount
   const actionsDisabled = !runnerConfigured || running || code.trim().length === 0
+  const languageLabel = CODING_LANGUAGES.find((language) => language.key === languageKey)?.label ?? ''
+  const editorLabel = `Your ${languageLabel} solution for ${challenge.title}`
   const runnerStatus = !runnerConfigured
     ? 'No code runner is configured on this server. Run tests is disabled, but you can still edit code and check the examples.'
     : runnerLabel === 'Judge0'
@@ -292,27 +293,22 @@ export function EditorPanel({
       </header>
 
       <div className="flex items-center justify-between gap-3 border-b border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground sm:px-5">
-        <span>Starter code is editable. Your draft stays in this tab only.</span>
-        <span className="hidden shrink-0 font-mono sm:inline">Ctrl/⌘ + Enter</span>
+        <span>{languageLabel} syntax highlighting · Tab indents · draft stays in this tab only.</span>
+        <span className="hidden shrink-0 font-mono sm:inline">Ctrl/⌘ + Enter to run</span>
       </div>
 
-      <label htmlFor="solution-code" className="sr-only">
-        Your {CODING_LANGUAGES.find((language) => language.key === languageKey)?.label ?? ''} solution for {challenge.title}
-      </label>
-      <textarea
-        id="solution-code"
-        value={code}
-        readOnly={running}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        wrap="off"
-        rows={18}
-        onChange={(event) => onCodeChange(event.target.value)}
-        onKeyDown={onEditorKeyDown}
-        aria-describedby="runner-status"
-        className="block min-h-80 w-full resize-y bg-background px-4 py-4 font-mono text-[13px] leading-6 text-foreground caret-accent outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50 read-only:opacity-80 sm:px-5"
-      />
+      <div className="bg-background">
+        <CodeEditor
+          key={`${challenge.id}:${languageKey}`}
+          code={code}
+          languageKey={languageKey}
+          readOnly={running}
+          label={editorLabel}
+          describedBy="runner-status"
+          onChange={onCodeChange}
+          onRunShortcut={onRun}
+        />
+      </div>
 
       <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p id="runner-status" className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">

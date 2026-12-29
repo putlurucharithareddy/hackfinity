@@ -55,6 +55,26 @@
   --input: rgb(255 255 255 / 0.14);
   --ring: #8b5cf6;
   --radius: 0.875rem;
+
+  /* Code editor surfaces and syntax palette, derived from the HACKFINITY purple-and-black theme. */
+  --code-background: #0b0917;
+  --code-foreground: #ece9ff;
+  --code-gutter-background: #0d0b1a;
+  --code-gutter-foreground: #6f6993;
+  --code-active-line: rgb(139 92 246 / 0.1);
+  --code-selection: rgb(139 92 246 / 0.34);
+  --code-bracket-match: rgb(34 211 238 / 0.18);
+  --code-caret: #22d3ee;
+  --code-keyword: #c4a1ff;
+  --code-string: #67e8f9;
+  --code-comment: #7d789f;
+  --code-number: #f9a8d4;
+  --code-function: #a5b4fc;
+  --code-type: #7dd3fc;
+  --code-operator: #d8c9ff;
+  --code-property: #d8d4f2;
+  --code-punctuation: #8b86ad;
+  --code-meta: #f0abfc;
 }
 
 @layer base {

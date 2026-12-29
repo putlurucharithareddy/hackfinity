@@ -26,14 +26,17 @@ export const BEGINNER_CHALLENGES_3: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
 function isEven(n) {
   // TODO: return true when n is even
   return false
 }
 
-console.log(isEven(value) ? 'Even' : 'Odd')
+const result = isEven(n)
+console.log(result ? 'Even' : 'Odd')
 `,
       python: String.raw`import sys
 
@@ -45,7 +48,8 @@ def is_even(n):
 
 def main():
     n = int(sys.stdin.read().strip())
-    print("Even" if is_even(n) else "Odd")
+    result = is_even(n)
+    print("Even" if result else "Odd")
 
 
 if __name__ == "__main__":
@@ -54,6 +58,11 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+bool isEven(long long n) {
+    // TODO: return true when n is even
+    return false;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -61,11 +70,13 @@ int main() {
     long long n;
     cin >> n;
 
-    // TODO: print Even when n is even, otherwise print Odd
+    bool result = isEven(n);
+    cout << (result ? "Even" : "Odd") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static boolean isEven(long n) {
@@ -76,7 +87,9 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         long n = Long.parseLong(reader.readLine().trim());
-        System.out.println(isEven(n) ? "Even" : "Odd");
+
+        boolean result = isEven(n);
+        System.out.println(result ? "Even" : "Odd");
     }
 }
 `,
@@ -111,11 +124,13 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function secondLargest(nums) {
+function secondLargest(values) {
   // TODO: return the second largest distinct value, or null when there is none
   return null
 }
@@ -126,7 +141,7 @@ console.log(result === null ? 'NONE' : result)
       python: String.raw`import sys
 
 
-def second_largest(nums):
+def second_largest(values):
     # TODO: return the second largest distinct value, or None when there is none
     return None
 
@@ -145,16 +160,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long secondLargest(const vector<long long>& values) {
+    // TODO: return the second largest distinct value, or LLONG_MIN when there is none
+    return LLONG_MIN;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the second largest distinct value, or NONE when there is none
+    long long result = secondLargest(numbers);
+    if (result == LLONG_MIN) {
+        cout << "NONE\n";
+    } else {
+        cout << result << '\n';
+    }
     return 0;
 }
 `,
@@ -162,14 +187,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static Long secondLargest(long[] values) {
+        // TODO: return the second largest distinct value, or null when there is none
+        return null;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the second largest distinct value, or NONE when there is none
+        Long result = secondLargest(numbers);
+        System.out.println(result == null ? "NONE" : result);
     }
 }
 `,
@@ -204,31 +235,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function countEvenOdd(nums) {
-  // TODO: return [evenCount, oddCount]
-  return [0, 0]
+function countEvenOdd(values) {
+  // TODO: return an array with [evenCount, oddCount]
+  return []
 }
 
-console.log(countEvenOdd(numbers).join(' '))
+const result = countEvenOdd(numbers)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def count_even_odd(nums):
-    # TODO: return a tuple (even_count, odd_count)
-    return 0, 0
+def count_even_odd(values):
+    # TODO: return an array with [evenCount, oddCount]
+    return []
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    even, odd = count_even_odd(nums)
-    print(even, odd)
+    result = count_even_odd(nums)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -237,16 +271,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> countEvenOdd(const vector<long long>& values) {
+    // TODO: return an array with [evenCount, oddCount]
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: count the even and odd values, then print "evenCount oddCount"
+    vector<long long> result = countEvenOdd(numbers);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -254,14 +298,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] countEvenOdd(long[] values) {
+        // TODO: return an array with [evenCount, oddCount]
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: count the even and odd values, then print "evenCount oddCount"
+        long[] result = countEvenOdd(numbers);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -296,14 +351,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
 function isArmstrong(n) {
   // TODO: return true when n is an Armstrong number
   return false
 }
 
-console.log(isArmstrong(value) ? 'true' : 'false')
+const result = isArmstrong(n)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
@@ -315,7 +373,8 @@ def is_armstrong(n):
 
 def main():
     n = int(sys.stdin.read().strip())
-    print("true" if is_armstrong(n) else "false")
+    result = is_armstrong(n)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -336,11 +395,13 @@ int main() {
     long long n;
     cin >> n;
 
-    cout << (isArmstrong(n) ? "true" : "false") << '\n';
+    bool result = isArmstrong(n);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static boolean isArmstrong(long n) {
@@ -351,7 +412,9 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         long n = Long.parseLong(reader.readLine().trim());
-        System.out.println(isArmstrong(n) ? "true" : "false");
+
+        boolean result = isArmstrong(n);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -386,26 +449,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const [a, b] = require('node:fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const [a, b] = input.split(/\s+/).map(Number)
 
-function gcd(x, y) {
-  // TODO: return the greatest common divisor of x and y
+function gcd(a, b) {
+  // TODO: return the greatest common divisor of a and b
   return 0
 }
 
-console.log(gcd(a, b))
+const result = gcd(a, b)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def gcd(x, y):
-    # TODO: return the greatest common divisor of x and y
+def gcd(a, b):
+    # TODO: return the greatest common divisor of a and b
     return 0
 
 
 def main():
     a, b = map(int, sys.stdin.read().split())
-    print(gcd(a, b))
+    result = gcd(a, b)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -414,8 +481,8 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long gcd(long long x, long long y) {
-    // TODO: return the greatest common divisor of x and y
+long long gcd(long long a, long long b) {
+    // TODO: return the greatest common divisor of a and b
     return 0;
 }
 
@@ -426,24 +493,28 @@ int main() {
     long long a, b;
     cin >> a >> b;
 
-    cout << gcd(a, b) << '\n';
+    long long result = gcd(a, b);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static long gcd(long x, long y) {
-        // TODO: return the greatest common divisor of x and y
+    static long gcd(long a, long b) {
+        // TODO: return the greatest common divisor of a and b
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String[] parts = reader.readLine().trim().split("\\s+");
-        long a = Long.parseLong(parts[0]);
-        long b = Long.parseLong(parts[1]);
-        System.out.println(gcd(a, b));
+        StringTokenizer tokens = new StringTokenizer(reader.readLine());
+        long a = Long.parseLong(tokens.nextToken());
+        long b = Long.parseLong(tokens.nextToken());
+
+        long result = gcd(a, b);
+        System.out.println(result);
     }
 }
 `,
@@ -478,26 +549,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const [a, b] = require('node:fs').readFileSync(0, 'utf8').trim().split(/\s+/).map(Number)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const [a, b] = input.split(/\s+/).map(Number)
 
-function lcm(x, y) {
-  // TODO: return the least common multiple of x and y
+function lcm(a, b) {
+  // TODO: return the least common multiple of a and b
   return 0
 }
 
-console.log(lcm(a, b))
+const result = lcm(a, b)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def lcm(x, y):
-    # TODO: return the least common multiple of x and y
+def lcm(a, b):
+    # TODO: return the least common multiple of a and b
     return 0
 
 
 def main():
     a, b = map(int, sys.stdin.read().split())
-    print(lcm(a, b))
+    result = lcm(a, b)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -506,8 +581,8 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long lcm(long long x, long long y) {
-    // TODO: return the least common multiple of x and y
+long long lcm(long long a, long long b) {
+    // TODO: return the least common multiple of a and b
     return 0;
 }
 
@@ -518,24 +593,28 @@ int main() {
     long long a, b;
     cin >> a >> b;
 
-    cout << lcm(a, b) << '\n';
+    long long result = lcm(a, b);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static long lcm(long x, long y) {
-        // TODO: return the least common multiple of x and y
+    static long lcm(long a, long b) {
+        // TODO: return the least common multiple of a and b
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String[] parts = reader.readLine().trim().split("\\s+");
-        long a = Long.parseLong(parts[0]);
-        long b = Long.parseLong(parts[1]);
-        System.out.println(lcm(a, b));
+        StringTokenizer tokens = new StringTokenizer(reader.readLine());
+        long a = Long.parseLong(tokens.nextToken());
+        long b = Long.parseLong(tokens.nextToken());
+
+        long result = lcm(a, b);
+        System.out.println(result);
     }
 }
 `,
@@ -570,14 +649,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
 function isPrime(n) {
   // TODO: return true when n is prime
   return false
 }
 
-console.log(isPrime(value) ? 'true' : 'false')
+const result = isPrime(n)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
@@ -589,7 +671,8 @@ def is_prime(n):
 
 def main():
     n = int(sys.stdin.read().strip())
-    print("true" if is_prime(n) else "false")
+    result = is_prime(n)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -610,11 +693,13 @@ int main() {
     long long n;
     cin >> n;
 
-    cout << (isPrime(n) ? "true" : "false") << '\n';
+    bool result = isPrime(n);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static boolean isPrime(long n) {
@@ -625,7 +710,9 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         long n = Long.parseLong(reader.readLine().trim());
-        System.out.println(isPrime(n) ? "true" : "false");
+
+        boolean result = isPrime(n);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -660,14 +747,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const line = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const text = input
 
 function countWords(text) {
   // TODO: return the number of words in text
   return 0
 }
 
-console.log(countWords(line))
+const result = countWords(text)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -679,7 +769,8 @@ def count_words(text):
 
 def main():
     text = sys.stdin.read().strip()
-    print(count_words(text))
+    result = count_words(text)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -688,31 +779,40 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long countWords(const string& text) {
+    // TODO: return the number of words in text
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    string line;
-    getline(cin, line);
-    if (!line.empty() && line.back() == '\r') line.pop_back();
+    string text;
+    getline(cin, text);
 
-    // TODO: print the number of words in line
+    long long result = countWords(text);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int countWords(String text) {
+    static long countWords(String text) {
         // TODO: return the number of words in text
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String line = reader.readLine();
-        if (line == null) line = "";
-        System.out.println(countWords(line));
+        String text = reader.readLine();
+        if (text == null) text = "";
+        text = text.trim();
+
+        long result = countWords(text);
+        System.out.println(result);
     }
 }
 `,
@@ -747,21 +847,24 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function isSorted(nums) {
+function isSorted(values) {
   // TODO: return true when nums is sorted in non-decreasing order
   return false
 }
 
-console.log(isSorted(numbers) ? 'true' : 'false')
+const result = isSorted(numbers)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
-def is_sorted(nums):
+def is_sorted(values):
     # TODO: return True when nums is sorted in non-decreasing order
     return False
 
@@ -770,7 +873,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print("true" if is_sorted(nums) else "false")
+    result = is_sorted(nums)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -779,7 +883,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool isSorted(const vector<long long> &nums) {
+bool isSorted(const vector<long long>& values) {
     // TODO: return true when nums is sorted in non-decreasing order
     return false;
 }
@@ -790,10 +894,11 @@ int main() {
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    cout << (isSorted(nums) ? "true" : "false") << '\n';
+    bool result = isSorted(numbers);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
@@ -801,7 +906,7 @@ int main() {
 import java.util.*;
 
 public class Main {
-    static boolean isSorted(long[] nums) {
+    static boolean isSorted(long[] values) {
         // TODO: return true when nums is sorted in non-decreasing order
         return false;
     }
@@ -809,11 +914,12 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        System.out.println(isSorted(nums) ? "true" : "false");
+        boolean result = isSorted(numbers);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -848,16 +954,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
-const matrix = lines.slice(1, n + 1).map((row) => row.split(/\s+/).map(Number))
+const grid = lines.slice(1, n + 1).map((row) => row.split(/\s+/).map(Number))
 
 function diagonalSum(grid) {
   // TODO: return the sum of both diagonals without double-counting the center
   return 0
 }
 
-console.log(diagonalSum(matrix))
+const result = diagonalSum(grid)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -870,8 +979,9 @@ def diagonal_sum(grid):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    grid = [list(map(int, lines[i + 1].split())) for i in range(n)]
-    print(diagonal_sum(grid))
+    grid = [list(map(int, lines[1 + i].split())) for i in range(n)]
+    result = diagonal_sum(grid)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -880,7 +990,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long diagonalSum(const vector<vector<long long>> &grid) {
+long long diagonalSum(const vector<vector<long long>>& grid) {
     // TODO: return the sum of both diagonals without double-counting the center
     return 0;
 }
@@ -892,11 +1002,12 @@ int main() {
     int n;
     cin >> n;
     vector<vector<long long>> grid(n, vector<long long>(n));
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) cin >> grid[i][j];
+    for (int i = 0; i < n; i += 1) {
+        for (int j = 0; j < n; j += 1) cin >> grid[i][j];
     }
 
-    cout << diagonalSum(grid) << '\n';
+    long long result = diagonalSum(grid);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -913,12 +1024,13 @@ public class Main {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
         long[][] grid = new long[n][n];
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
-            for (int j = 0; j < n; j++) grid[i][j] = Long.parseLong(tokens.nextToken());
+            for (int j = 0; j < n; j += 1) grid[i][j] = Long.parseLong(tokens.nextToken());
         }
 
-        System.out.println(diagonalSum(grid));
+        long result = diagonalSum(grid);
+        System.out.println(result);
     }
 }
 `,
