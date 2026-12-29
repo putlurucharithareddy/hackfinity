@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
 }
 
-const tests = [
+const sectionTests = [
   {
     id: 'quantitative',
     title: 'Quantitative Aptitude',
@@ -55,16 +55,55 @@ const tests = [
     detail: '25 Questions',
     duration: '25 Minutes',
   },
-  {
-    id: 'full',
-    title: 'Full 4-Section Aptitude Test',
-    description: 'Take all four sections in one complete assessment, with a section-by-section score breakdown.',
-    icon: ClipboardList,
-    detail: '100 Questions · All 4 sections',
-    duration: '90 Minutes',
-    featured: true,
-  },
 ] as const
+
+const fullTest = {
+  id: 'full',
+  title: 'Full 4-Section Aptitude Test',
+  description: 'Take all four sections in one complete assessment, with a section-by-section score breakdown.',
+  icon: ClipboardList,
+  detail: '100 Questions',
+  duration: '90 Minutes',
+} as const
+
+function TestCard({
+  test,
+  featured = false,
+}: {
+  test: (typeof sectionTests)[number] | typeof fullTest
+  featured?: boolean
+}) {
+  const Icon = test.icon
+  return (
+    <article
+      className={`flex h-full flex-col gap-4 rounded-2xl border p-5 transition-colors sm:p-6 ${
+        featured ? 'border-primary/30 bg-primary/5 hover:border-primary/60' : 'border-border bg-card hover:border-primary/50'
+      }`}
+    >
+      <div className="flex items-start gap-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/5 text-primary">
+          <Icon className="size-5" aria-hidden="true" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <h3 className="font-display text-lg font-semibold sm:text-xl">{test.title}</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">{test.description}</p>
+        </div>
+      </div>
+      <div className="mt-auto flex flex-col gap-4 border-t border-border pt-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-muted-foreground">
+          <span>{test.detail}</span>
+          <span>{test.duration}</span>
+        </div>
+        <Link
+          href={`/aptitude-test/${test.id}`}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Start Test <ArrowUpRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
+  )
+}
 
 export default function AptitudeTestPage() {
   return (
@@ -91,34 +130,15 @@ export default function AptitudeTestPage() {
           <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">5 independent test options</span>
         </div>
 
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {tests.map((test) => {
-            const Icon = test.icon
-            return (
-              <li key={test.id}>
-                <article className={`flex h-full flex-col gap-4 rounded-2xl border p-5 transition-colors sm:p-6 ${'featured' in test && test.featured ? 'border-primary/30 bg-primary/5 hover:border-primary/60' : 'border-border bg-card hover:border-primary/50'}`}>
-                  <div className="flex items-start gap-4">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/5 text-primary">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      <h3 className="font-display text-lg font-semibold sm:text-xl">{test.title}</h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">{test.description}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-4 border-t border-border pt-4 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-muted-foreground">
-                      <span>{test.detail}</span>
-                      <span>{test.duration}</span>
-                    </div>
-                    <Link href={`/aptitude-test/${test.id}`} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                      Start Test <ArrowUpRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              </li>
-            )
-          })}
+        <ul className="grid gap-4 md:grid-cols-2">
+          {sectionTests.map((test) => (
+            <li key={test.id}>
+              <TestCard test={test} />
+            </li>
+          ))}
+          <li className="md:col-span-2">
+            <TestCard test={fullTest} featured />
+          </li>
         </ul>
       </section>
     </main>

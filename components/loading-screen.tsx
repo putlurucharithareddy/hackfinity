@@ -15,6 +15,7 @@ import {
 } from 'react'
 
 const LOADING_SEQUENCE_MS = 5000
+const LOADING_FADE_MS = 500
 const TEAM_NAME = 'INFINITY CODERS'
 const LOADING_MESSAGES = [
   'Initializing AI Agent...',
@@ -174,6 +175,46 @@ type LoadingOverlayProps = {
 }
 
 function LoadingOverlay({ isVisible, messageIndex, runId }: LoadingOverlayProps) {
+  const restoreScrollTimer = useRef<number | null>(null)
+  const previousOverflow = useRef<{ html: string; body: string } | null>(null)
+
+  useEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+
+    if (restoreScrollTimer.current !== null) {
+      window.clearTimeout(restoreScrollTimer.current)
+      restoreScrollTimer.current = null
+    }
+
+    if (isVisible) {
+      if (previousOverflow.current === null) {
+        previousOverflow.current = { html: html.style.overflow, body: body.style.overflow }
+      }
+      html.style.overflow = 'hidden'
+      body.style.overflow = 'hidden'
+      return
+    }
+
+    restoreScrollTimer.current = window.setTimeout(() => {
+      const previous = previousOverflow.current
+      html.style.overflow = previous?.html ?? ''
+      body.style.overflow = previous?.body ?? ''
+      previousOverflow.current = null
+      restoreScrollTimer.current = null
+    }, LOADING_FADE_MS)
+  }, [isVisible])
+
+  useEffect(
+    () => () => {
+      if (restoreScrollTimer.current !== null) window.clearTimeout(restoreScrollTimer.current)
+      const previous = previousOverflow.current
+      document.documentElement.style.overflow = previous?.html ?? ''
+      document.body.style.overflow = previous?.body ?? ''
+    },
+    [],
+  )
+
   return (
     <div
       role="status"

@@ -248,6 +248,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               />
             ))}
           </div>
+        ) : !hasFilters ? (
+          <EmptyState
+            title="No published events yet"
+            description="Check back after an organizer submits an event and it is approved."
+          />
         ) : (
           <EmptyState
             title="No events match these filters"

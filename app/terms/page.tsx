@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: 'Acceptance of terms',
-    body: 'By accessing or using HACKFINITY, you agree to these Terms & Conditions and applicable event-specific rules. If you do not agree, do not use the platform. We may update these terms; the date below indicates the latest revision.',
+    body: 'By accessing or using HACKFINITY, you agree to these Terms & Conditions and applicable event-specific rules. If you do not agree, do not use the platform. We may update these terms; the date above indicates the latest revision.',
   },
   {
     title: 'User accounts & roles',
