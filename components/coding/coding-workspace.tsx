@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type KeyboardEvent } from 'react'
-import { EditorPanel } from '@/components/coding/editor-panel'
+import { EditorPanel, type CodeRunAction } from '@/components/coding/editor-panel'
 import { ProblemBrief } from '@/components/coding/problem-brief'
 import {
   CODING_CHALLENGES,
@@ -11,14 +11,22 @@ import {
   type CodingLanguageKey,
 } from '@/lib/coding-challenges'
 
-export function CodingWorkspace({ runnerConfigured }: { runnerConfigured: boolean }) {
+export function CodingWorkspace({
+  runnerConfigured,
+  runnerLabel,
+}: {
+  runnerConfigured: boolean
+  runnerLabel: string | null
+}) {
   const [activeId, setActiveId] = useState(CODING_CHALLENGES[0].id)
   const [languageKey, setLanguageKey] = useState<CodingLanguageKey>('javascript')
   const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const [running, setRunning] = useState(false)
+  const [pendingAction, setPendingAction] = useState<CodeRunAction | null>(null)
+  const [lastAction, setLastAction] = useState<CodeRunAction>('run')
   const [result, setResult] = useState<CodeRunResponse | null>(null)
   const [requestError, setRequestError] = useState<string | null>(null)
 
+  const running = pendingAction !== null
   const activeChallenge = getCodingChallenge(activeId) ?? CODING_CHALLENGES[0]
   const language = CODING_LANGUAGES.find((item) => item.key === languageKey) ?? CODING_LANGUAGES[0]
   const draftKey = `${activeChallenge.id}:${language.key}`
@@ -54,10 +62,10 @@ export function CodingWorkspace({ runnerConfigured }: { runnerConfigured: boolea
     setRequestError(null)
   }
 
-  async function runTests() {
+  async function runTests(action: CodeRunAction) {
     if (!runnerConfigured || running || code.trim().length === 0) return
 
-    setRunning(true)
+    setPendingAction(action)
     setResult(null)
     setRequestError(null)
 
@@ -89,11 +97,12 @@ export function CodingWorkspace({ runnerConfigured }: { runnerConfigured: boolea
         return
       }
 
+      setLastAction(action)
       setResult(payload as CodeRunResponse)
     } catch {
       setRequestError('Could not reach the code runner. Check your connection and try again.')
     } finally {
-      setRunning(false)
+      setPendingAction(null)
     }
   }
 
@@ -101,7 +110,7 @@ export function CodingWorkspace({ runnerConfigured }: { runnerConfigured: boolea
     if (!(event.metaKey || event.ctrlKey) || event.key !== 'Enter') return
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
     event.preventDefault()
-    void runTests()
+    void runTests('run')
   }
 
   return (
@@ -120,10 +129,14 @@ export function CodingWorkspace({ runnerConfigured }: { runnerConfigured: boolea
           onLanguageChange={selectLanguage}
           onCodeChange={updateCode}
           onReset={resetCode}
-          onRun={() => void runTests()}
+          onRun={() => void runTests('run')}
+          onSubmit={() => void runTests('submit')}
           onEditorKeyDown={handleEditorKeyDown}
           running={running}
+          pendingAction={pendingAction}
+          lastAction={lastAction}
           runnerConfigured={runnerConfigured}
+          runnerLabel={runnerLabel}
           result={result}
           requestError={requestError}
         />
