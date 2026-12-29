@@ -31,30 +31,34 @@ export const ADVANCED_CHALLENGES_2: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const [n, k] = lines[0].split(/\s+/).map(Number)
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function kthLargest(values, rank) {
+function kthLargest(values, k) {
   // TODO: return the rank-th largest value (rank is 1-based)
-  return values[0]
+  return 0
 }
 
-console.log(kthLargest(numbers, k))
+const result = kthLargest(numbers, k)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def kth_largest(values, rank):
+def kth_largest(values, k):
     # TODO: return the rank-th largest value (rank is 1-based)
-    return values[0]
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n, k = map(int, lines[0].split())
-    values = list(map(int, lines[1].split()))
-    print(kth_largest(values, k))
+    nums = list(map(int, lines[1].split()))
+    result = kth_largest(nums, k)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -63,16 +67,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long kthLargest(const vector<long long>& values, long long k) {
+    // TODO: return the rank-th largest value (rank is 1-based)
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n, k;
     cin >> n >> k;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the k-th largest value (k is 1-based)
+    long long result = kthLargest(numbers, k);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -80,16 +90,22 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long kthLargest(long[] values, long k) {
+        // TODO: return the rank-th largest value (rank is 1-based)
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
         int n = Integer.parseInt(header.nextToken());
         int k = Integer.parseInt(header.nextToken());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the k-th largest value (k is 1-based)
+        long result = kthLargest(numbers, k);
+        System.out.println(result);
     }
 }
 `,
@@ -129,16 +145,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
-const heights = lines[1].split(/\s+/).map(Number)
+const numbers = lines[1].split(/\s+/).map(Number)
 
 function trapWater(values) {
   // TODO: return the total units of trapped rainwater
   return 0
 }
 
-console.log(trapWater(heights))
+const result = trapWater(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -151,8 +170,9 @@ def trap_water(values):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    heights = list(map(int, lines[1].split()))
-    print(trap_water(heights))
+    nums = list(map(int, lines[1].split()))
+    result = trap_water(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -161,16 +181,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long trapWater(const vector<long long>& values) {
+    // TODO: return the total units of trapped rainwater
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> heights(n);
-    for (long long &height : heights) cin >> height;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the total units of trapped rainwater
+    long long result = trapWater(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -178,14 +204,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long trapWater(long[] values) {
+        // TODO: return the total units of trapped rainwater
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] heights = new long[n];
-        for (int i = 0; i < n; i++) heights[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the total units of trapped rainwater
+        long result = trapWater(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -231,16 +263,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const intervals = lines.slice(1, n + 1).map((line) => line.split(/\s+/).map(Number))
 
-function mergeIntervals(items) {
+function mergeIntervals(intervals) {
   // TODO: return the merged intervals sorted by start
-  return items
+  return intervals
 }
 
-console.log(mergeIntervals(intervals).map(([start, end]) => start + ' ' + end).join('\n'))
+const result = mergeIntervals(intervals)
+console.log(result.map(([start, end]) => start + ' ' + end).join('\n'))
 `,
       python: String.raw`import sys
 
@@ -254,8 +289,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     intervals = [list(map(int, line.split())) for line in lines[1 : n + 1]]
-    merged = merge_intervals(intervals)
-    print("\n".join(str(start) + " " + str(end) for start, end in merged))
+    result = merge_intervals(intervals)
+    print("\n".join(f"{start} {end}" for start, end in result))
 
 
 if __name__ == "__main__":
@@ -263,6 +298,11 @@ if __name__ == "__main__":
 `,
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
+
+vector<pair<long long, long long>> mergeIntervals(const vector<pair<long long, long long>>& intervals) {
+    // TODO: return the merged intervals sorted by start
+    return intervals;
+}
 
 int main() {
     ios::sync_with_stdio(false);
@@ -273,7 +313,10 @@ int main() {
     vector<pair<long long, long long>> intervals(n);
     for (auto &[start, end] : intervals) cin >> start >> end;
 
-    // TODO: merge overlapping intervals, sort them, and print one per line
+    vector<pair<long long, long long>> result = mergeIntervals(intervals);
+    for (const auto &[start, end] : result) {
+        cout << start << ' ' << end << '\n';
+    }
     return 0;
 }
 `,
@@ -281,17 +324,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[][] mergeIntervals(long[][] intervals) {
+        // TODO: return the merged intervals sorted by start
+        return intervals;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
         long[][] intervals = new long[n][2];
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
             intervals[i][0] = Long.parseLong(tokens.nextToken());
             intervals[i][1] = Long.parseLong(tokens.nextToken());
         }
 
-        // TODO: merge overlapping intervals, sort them, and print one per line
+        long[][] result = mergeIntervals(intervals);
+        for (long[] interval : result) {
+            System.out.println(interval[0] + " " + interval[1]);
+        }
     }
 }
 `,
@@ -337,21 +388,25 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const word = lines[0]
+const k = Number(lines[1])
 const words = lines[2].split(/\s+/)
 
-function canSegment(value, dictionary) {
+function canSegment(word, dictionary) {
   // TODO: return true when value can be split into dictionary words
   return false
 }
 
-console.log(canSegment(word, words) ? 'true' : 'false')
+const result = canSegment(word, words)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
-def can_segment(value, dictionary):
+def can_segment(word, dictionary):
     # TODO: return True when value can be split into dictionary words
     return False
 
@@ -361,7 +416,8 @@ def main():
     word = lines[0]
     k = int(lines[1])
     words = lines[2].split()
-    print("true" if can_segment(word, words) else "false")
+    result = can_segment(word, words)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -370,7 +426,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool canSegment(const string &value, const vector<string> &dictionary) {
+bool canSegment(const string& word, const vector<string>& dictionary) {
     // TODO: return true when value can be split into dictionary words
     return false;
 }
@@ -385,7 +441,9 @@ int main() {
     cin >> k;
     vector<string> words(k);
     for (string &item : words) cin >> item;
-    cout << (canSegment(word, words) ? "true" : "false") << '\n';
+
+    bool result = canSegment(word, words);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
@@ -393,7 +451,7 @@ int main() {
 import java.util.*;
 
 public class Main {
-    static boolean canSegment(String value, String[] dictionary) {
+    static boolean canSegment(String word, String[] dictionary) {
         // TODO: return true when value can be split into dictionary words
         return false;
     }
@@ -402,10 +460,12 @@ public class Main {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String word = reader.readLine().trim();
         int k = Integer.parseInt(reader.readLine().trim());
-        StringTokenizer tokens = new StringTokenizer(reader.readLine());
         String[] words = new String[k];
-        for (int i = 0; i < k; i++) words[i] = tokens.nextToken();
-        System.out.println(canSegment(word, words) ? "true" : "false");
+        StringTokenizer tokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < k; i += 1) words[i] = tokens.nextToken();
+
+        boolean result = canSegment(word, words);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -445,14 +505,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const input = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const value = input
 
 function longestUnique(value) {
   // TODO: return the length of the longest substring without repeating characters
   return 0
 }
 
-console.log(longestUnique(input))
+const result = longestUnique(value)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -464,7 +527,8 @@ def longest_unique(value):
 
 def main():
     value = sys.stdin.read().strip()
-    print(longest_unique(value))
+    result = longest_unique(value)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -473,6 +537,11 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long longestUnique(const string& value) {
+    // TODO: return the length of the longest substring without repeating characters
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -480,22 +549,28 @@ int main() {
     string value;
     cin >> value;
 
-    // TODO: compute and print the longest unique substring length
+    long long result = longestUnique(value);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int longestUnique(String value) {
+    static long longestUnique(String value) {
         // TODO: return the length of the longest substring without repeating characters
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String value = reader.readLine().trim();
-        System.out.println(longestUnique(value));
+        String value = reader.readLine();
+        if (value == null) value = "";
+        value = value.trim();
+
+        long result = longestUnique(value);
+        System.out.println(result);
     }
 }
 `,

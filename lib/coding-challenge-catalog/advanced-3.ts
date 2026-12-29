@@ -26,21 +26,24 @@ export const ADVANCED_CHALLENGES_3: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function lisLength(nums) {
+function lisLength(values) {
   // TODO: return the length of the longest strictly increasing subsequence
   return 0
 }
 
-console.log(lisLength(numbers))
+const result = lisLength(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def lis_length(nums):
+def lis_length(values):
     # TODO: return the length of the longest strictly increasing subsequence
     return 0
 
@@ -49,7 +52,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print(lis_length(nums))
+    result = lis_length(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -58,16 +62,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long lisLength(const vector<long long>& values) {
+    // TODO: return the length of the longest strictly increasing subsequence
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the length of the longest strictly increasing subsequence
+    long long result = lisLength(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -75,14 +85,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long lisLength(long[] values) {
+        // TODO: return the length of the longest strictly increasing subsequence
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the length of the longest strictly increasing subsequence
+        long result = lisLength(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -117,30 +133,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const first = lines[0].trim()
 const second = lines[1].trim()
 
-function editDistance(from, to) {
+function editDistance(first, second) {
   // TODO: return the minimum number of insert, delete, or replace operations
   return 0
 }
 
-console.log(editDistance(first, second))
+const result = editDistance(first, second)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def edit_distance(source, target):
+def edit_distance(first, second):
     # TODO: return the minimum number of insert, delete, or replace operations
     return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
-    source = lines[0].strip()
-    target = lines[1].strip()
-    print(edit_distance(source, target))
+    first = lines[0].strip()
+    second = lines[1].strip()
+    result = edit_distance(first, second)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -149,7 +169,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int editDistance(const string &source, const string &target) {
+long long editDistance(const string& first, const string& second) {
     // TODO: return the minimum number of insert, delete, or replace operations
     return 0;
 }
@@ -161,23 +181,31 @@ int main() {
     string first, second;
     cin >> first >> second;
 
-    cout << editDistance(first, second) << '\n';
+    long long result = editDistance(first, second);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int editDistance(String source, String target) {
+    static long editDistance(String first, String second) {
         // TODO: return the minimum number of insert, delete, or replace operations
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String first = reader.readLine().trim();
-        String second = reader.readLine().trim();
-        System.out.println(editDistance(first, second));
+        String first = reader.readLine();
+        if (first == null) first = "";
+        String second = reader.readLine();
+        if (second == null) second = "";
+        first = first.trim();
+        second = second.trim();
+
+        long result = editDistance(first, second);
+        System.out.println(result);
     }
 }
 `,
@@ -217,16 +245,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const [n, capacity] = lines[0].split(/\s+/).map(Number)
 const items = lines.slice(1, n + 1).map((line) => line.split(/\s+/).map(Number))
 
-function knapsack(entries, cap) {
-  // TODO: return the maximum total value that fits within cap
+function knapsack(items, capacity) {
+  // TODO: return the maximum total value that fits within capacity
   return 0
 }
 
-console.log(knapsack(items, capacity))
+const result = knapsack(items, capacity)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -239,8 +270,9 @@ def knapsack(items, capacity):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n, capacity = map(int, lines[0].split())
-    items = [tuple(map(int, lines[i + 1].split())) for i in range(n)]
-    print(knapsack(items, capacity))
+    items = [list(map(int, lines[1 + i].split())) for i in range(n)]
+    result = knapsack(items, capacity)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -249,17 +281,23 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long knapsack(const vector<pair<long long, long long>>& items, long long capacity) {
+    // TODO: return the maximum total value that fits within capacity
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, capacity;
+    int n;
+    long long capacity;
     cin >> n >> capacity;
-    vector<int> weights(n);
-    vector<long long> values(n);
-    for (int i = 0; i < n; i++) cin >> weights[i] >> values[i];
+    vector<pair<long long, long long>> items(n);
+    for (auto &[weight, value] : items) cin >> weight >> value;
 
-    // TODO: print the maximum total value that fits within capacity
+    long long result = knapsack(items, capacity);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -267,20 +305,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long knapsack(long[][] items, long capacity) {
+        // TODO: return the maximum total value that fits within capacity
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
         int n = Integer.parseInt(header.nextToken());
-        int capacity = Integer.parseInt(header.nextToken());
-        int[] weights = new int[n];
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) {
+        long capacity = Long.parseLong(header.nextToken());
+        long[][] items = new long[n][2];
+        for (int i = 0; i < n; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
-            weights[i] = Integer.parseInt(tokens.nextToken());
-            values[i] = Long.parseLong(tokens.nextToken());
+            items[i][0] = Long.parseLong(tokens.nextToken());
+            items[i][1] = Long.parseLong(tokens.nextToken());
         }
 
-        // TODO: print the maximum total value that fits within capacity
+        long result = knapsack(items, capacity);
+        System.out.println(result);
     }
 }
 `,
@@ -315,21 +358,24 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
-const money = lines[1].split(/\s+/).map(Number)
+const numbers = lines[1].split(/\s+/).map(Number)
 
-function maxMoney(houses) {
+function maxMoney(values) {
   // TODO: return the maximum money you can collect without robbing adjacent houses
   return 0
 }
 
-console.log(maxMoney(money))
+const result = maxMoney(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def max_money(houses):
+def max_money(values):
     # TODO: return the maximum money you can collect without robbing adjacent houses
     return 0
 
@@ -337,8 +383,9 @@ def max_money(houses):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    houses = list(map(int, lines[1].split()))
-    print(max_money(houses))
+    nums = list(map(int, lines[1].split()))
+    result = max_money(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -347,16 +394,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long maxMoney(const vector<long long>& values) {
+    // TODO: return the maximum money you can collect without robbing adjacent houses
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> money(n);
-    for (long long &value : money) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the maximum money you can collect without robbing adjacent houses
+    long long result = maxMoney(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -364,14 +417,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long maxMoney(long[] values) {
+        // TODO: return the maximum money you can collect without robbing adjacent houses
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] money = new long[n];
-        for (int i = 0; i < n; i++) money[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the maximum money you can collect without robbing adjacent houses
+        long result = maxMoney(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -406,30 +465,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
-const [rows, cols] = lines[0].split(/\s+/).map(Number)
-const grid = lines.slice(1, rows + 1).map((row) => row.trim().split(''))
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
+const [rowCount, colCount] = lines[0].split(/\s+/).map(Number)
+const grid = lines.slice(1, rowCount + 1)
 
-function countIslands(board) {
+function countIslands(grid) {
   // TODO: return the number of 4-directionally connected groups of 1s
   return 0
 }
 
-console.log(countIslands(grid))
+const result = countIslands(grid)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
 def count_islands(grid):
-    # TODO: return the number of 4-directionally connected groups of "1"s
+    # TODO: return the number of 4-directionally connected groups of 1s
     return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
-    rows, cols = map(int, lines[0].split())
-    grid = [list(lines[i + 1].strip()) for i in range(rows)]
-    print(count_islands(grid))
+    row_count, col_count = map(int, lines[0].split())
+    grid = [lines[1 + i].strip() for i in range(row_count)]
+    result = count_islands(grid)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -438,16 +501,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long countIslands(const vector<string>& grid) {
+    // TODO: return the number of 4-directionally connected groups of 1s
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int rows, cols;
-    cin >> rows >> cols;
-    vector<string> grid(rows);
+    int rowCount, colCount;
+    cin >> rowCount >> colCount;
+    vector<string> grid(rowCount);
     for (string &row : grid) cin >> row;
 
-    // TODO: print the number of 4-directionally connected groups of land cells
+    long long result = countIslands(grid);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -455,15 +524,21 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long countIslands(String[] grid) {
+        // TODO: return the number of 4-directionally connected groups of 1s
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
-        int rows = Integer.parseInt(header.nextToken());
-        int cols = Integer.parseInt(header.nextToken());
-        char[][] grid = new char[rows][cols];
-        for (int i = 0; i < rows; i++) grid[i] = reader.readLine().trim().toCharArray();
+        int rowCount = Integer.parseInt(header.nextToken());
+        int colCount = Integer.parseInt(header.nextToken());
+        String[] grid = new String[rowCount];
+        for (int i = 0; i < rowCount; i += 1) grid[i] = reader.readLine().trim();
 
-        // TODO: print the number of 4-directionally connected groups of land cells
+        long result = countIslands(grid);
+        System.out.println(result);
     }
 }
 `,
@@ -513,22 +588,25 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const numCourses = Number(lines[0])
 const m = Number(lines[1])
 const prerequisites = lines.slice(2, 2 + m).map((line) => line.split(/\s+/).map(Number))
 
-function canFinish(count, pairs) {
+function canFinish(numCourses, prerequisites) {
   // TODO: return true when every course can be completed
   return false
 }
 
-console.log(canFinish(numCourses, prerequisites) ? 'true' : 'false')
+const result = canFinish(numCourses, prerequisites)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
-def can_finish(num_courses, prerequisites):
+def can_finish(numCourses, prerequisites):
     # TODO: return True when every course can be completed
     return False
 
@@ -537,8 +615,9 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     num_courses = int(lines[0])
     m = int(lines[1])
-    prerequisites = [tuple(map(int, lines[2 + i].split())) for i in range(m)]
-    print("true" if can_finish(num_courses, prerequisites) else "false")
+    prerequisites = [list(map(int, lines[2 + i].split())) for i in range(m)]
+    result = can_finish(num_courses, prerequisites)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -547,16 +626,23 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+bool canFinish(long long numCourses, const vector<pair<long long, long long>>& prerequisites) {
+    // TODO: return true when every course can be completed
+    return false;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int numCourses, m;
+    long long numCourses;
+    int m;
     cin >> numCourses >> m;
-    vector<vector<int>> prerequisites(m, vector<int>(2));
-    for (int i = 0; i < m; i++) cin >> prerequisites[i][0] >> prerequisites[i][1];
+    vector<pair<long long, long long>> prerequisites(m);
+    for (auto &[course, required] : prerequisites) cin >> course >> required;
 
-    // TODO: print true when every course can be completed, otherwise print false
+    bool result = canFinish(numCourses, prerequisites);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
@@ -564,22 +650,24 @@ int main() {
 import java.util.*;
 
 public class Main {
-    static boolean canFinish(int numCourses, int[][] prerequisites) {
+    static boolean canFinish(long numCourses, long[][] prerequisites) {
         // TODO: return true when every course can be completed
         return false;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int numCourses = Integer.parseInt(reader.readLine().trim());
+        long numCourses = Long.parseLong(reader.readLine().trim());
         int m = Integer.parseInt(reader.readLine().trim());
-        int[][] prerequisites = new int[m][2];
-        for (int i = 0; i < m; i++) {
+        long[][] prerequisites = new long[m][2];
+        for (int i = 0; i < m; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
-            prerequisites[i][0] = Integer.parseInt(tokens.nextToken());
-            prerequisites[i][1] = Integer.parseInt(tokens.nextToken());
+            prerequisites[i][0] = Long.parseLong(tokens.nextToken());
+            prerequisites[i][1] = Long.parseLong(tokens.nextToken());
         }
-        System.out.println(canFinish(numCourses, prerequisites) ? "true" : "false");
+
+        boolean result = canFinish(numCourses, prerequisites);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -619,32 +707,36 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
-const [n, m] = lines[0].split(/\s+/).map(Number)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
+const [vertexCount, m] = lines[0].split(/\s+/).map(Number)
 const edges = lines.slice(1, 1 + m).map((line) => line.split(/\s+/).map(Number))
 const [source, target] = lines[1 + m].split(/\s+/).map(Number)
 
-function shortestPath(vertexCount, edgeList, start, end) {
-  // TODO: return the fewest edges from start to end, or -1 when unreachable
-  return -1
+function shortestPath(vertexCount, edges, source, target) {
+  // TODO: return the fewest edges from source to target, or -1 when unreachable
+  return 0
 }
 
-console.log(shortestPath(n, edges, source, target))
+const result = shortestPath(vertexCount, edges, source, target)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def shortest_path(vertex_count, edges, source, target):
+def shortest_path(vertexCount, edges, source, target):
     # TODO: return the fewest edges from source to target, or -1 when unreachable
-    return -1
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
-    n, m = map(int, lines[0].split())
-    edges = [tuple(map(int, lines[1 + i].split())) for i in range(m)]
+    vertex_count, m = map(int, lines[0].split())
+    edges = [list(map(int, lines[1 + i].split())) for i in range(m)]
     source, target = map(int, lines[1 + m].split())
-    print(shortest_path(n, edges, source, target))
+    result = shortest_path(vertex_count, edges, source, target)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -653,18 +745,25 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long shortestPath(long long vertexCount, const vector<pair<long long, long long>>& edges, long long source, long long target) {
+    // TODO: return the fewest edges from source to target, or -1 when unreachable
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n, m;
-    cin >> n >> m;
-    vector<pair<int, int>> edges(m);
-    for (int i = 0; i < m; i++) cin >> edges[i].first >> edges[i].second;
-    int source, target;
+    long long vertexCount;
+    int m;
+    cin >> vertexCount >> m;
+    vector<pair<long long, long long>> edges(m);
+    for (auto &[u, v] : edges) cin >> u >> v;
+    long long source, target;
     cin >> source >> target;
 
-    // TODO: print the fewest edges from source to target, or -1 when unreachable
+    long long result = shortestPath(vertexCount, edges, source, target);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -672,22 +771,28 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long shortestPath(long vertexCount, long[][] edges, long source, long target) {
+        // TODO: return the fewest edges from source to target, or -1 when unreachable
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
-        int n = Integer.parseInt(header.nextToken());
+        long vertexCount = Long.parseLong(header.nextToken());
         int m = Integer.parseInt(header.nextToken());
-        int[][] edges = new int[m][2];
-        for (int i = 0; i < m; i++) {
+        long[][] edges = new long[m][2];
+        for (int i = 0; i < m; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
-            edges[i][0] = Integer.parseInt(tokens.nextToken());
-            edges[i][1] = Integer.parseInt(tokens.nextToken());
+            edges[i][0] = Long.parseLong(tokens.nextToken());
+            edges[i][1] = Long.parseLong(tokens.nextToken());
         }
-        StringTokenizer ends = new StringTokenizer(reader.readLine());
-        int source = Integer.parseInt(ends.nextToken());
-        int target = Integer.parseInt(ends.nextToken());
+        StringTokenizer endpoints = new StringTokenizer(reader.readLine());
+        long source = Long.parseLong(endpoints.nextToken());
+        long target = Long.parseLong(endpoints.nextToken());
 
-        // TODO: print the fewest edges from source to target, or -1 when unreachable
+        long result = shortestPath(vertexCount, edges, source, target);
+        System.out.println(result);
     }
 }
 `,
@@ -732,17 +837,20 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
-const numbers = lines[1].split(/\s+/).map(Number)
+const numbers = lines[1].split(/\s+/).map(Number).sort((a, b) => a - b)
 
 function subsets(nums) {
   // TODO: return every subset ordered by size, then lexicographically
   return []
 }
 
+const result = subsets(numbers)
 console.log(2 ** n)
-for (const subset of subsets(numbers)) {
+for (const subset of result) {
   console.log(subset.length === 0 ? '-' : subset.join(' '))
 }
 `,
@@ -758,8 +866,9 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = sorted(map(int, lines[1].split()))
+    result = subsets(nums)
     print(2 ** n)
-    for subset in subsets(nums):
+    for subset in result:
         print(" ".join(map(str, subset)) if subset else "-")
 
 
@@ -769,17 +878,34 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<vector<long long>> subsets(const vector<long long>& nums) {
+    // TODO: return every subset ordered by size, then lexicographically
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
+    sort(numbers.begin(), numbers.end());
 
-    cout << (1 << n) << '\n';
-    // TODO: print every subset ordered by size, then lexicographically
+    vector<vector<long long>> result = subsets(numbers);
+    cout << (1LL << n) << '\n';
+    for (const auto &subset : result) {
+        if (subset.empty()) {
+            cout << "-\n";
+            continue;
+        }
+        for (size_t i = 0; i < subset.size(); i += 1) {
+            if (i > 0) cout << ' ';
+            cout << subset[i];
+        }
+        cout << '\n';
+    }
     return 0;
 }
 `,
@@ -787,15 +913,33 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[][] subsets(long[] nums) {
+        // TODO: return every subset ordered by size, then lexicographically
+        return new long[0][];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
+        Arrays.sort(numbers);
 
-        System.out.println(1 << n);
-        // TODO: print every subset ordered by size, then lexicographically
+        long[][] result = subsets(numbers);
+        System.out.println(1L << n);
+        for (long[] subset : result) {
+            if (subset.length == 0) {
+                System.out.println("-");
+                continue;
+            }
+            StringBuilder line = new StringBuilder();
+            for (int i = 0; i < subset.length; i += 1) {
+                if (i > 0) line.append(' ');
+                line.append(subset[i]);
+            }
+            System.out.println(line);
+        }
     }
 }
 `,
@@ -840,14 +984,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
 function totalNQueens(n) {
   // TODO: return the number of distinct valid placements of n queens
   return 0
 }
 
-console.log(totalNQueens(value))
+const result = totalNQueens(n)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -859,7 +1006,8 @@ def total_n_queens(n):
 
 def main():
     n = int(sys.stdin.read().strip())
-    print(total_n_queens(n))
+    result = total_n_queens(n)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -868,7 +1016,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-int totalNQueens(int n) {
+long long totalNQueens(long long n) {
     // TODO: return the number of distinct valid placements of n queens
     return 0;
 }
@@ -877,25 +1025,29 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    long long n;
     cin >> n;
 
-    cout << totalNQueens(n) << '\n';
+    long long result = totalNQueens(n);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int totalNQueens(int n) {
+    static long totalNQueens(long n) {
         // TODO: return the number of distinct valid placements of n queens
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        System.out.println(totalNQueens(n));
+        long n = Long.parseLong(reader.readLine().trim());
+
+        long result = totalNQueens(n);
+        System.out.println(result);
     }
 }
 `,
@@ -934,7 +1086,9 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const m = Number(lines[0])
 const first = lines[1].split(/\s+/).map(Number)
 const n = Number(lines[2])
@@ -942,17 +1096,18 @@ const second = lines[3].split(/\s+/).map(Number)
 
 function medianOfTwo(left, right) {
   // TODO: return the median of both arrays combined
-  return 0
+  return 0.0
 }
 
-console.log(medianOfTwo(first, second).toFixed(1))
+const result = medianOfTwo(first, second)
+console.log(result.toFixed(1))
 `,
       python: String.raw`import sys
 
 
 def median_of_two(left, right):
     # TODO: return the median of both arrays combined
-    return 0
+    return 0.0
 
 
 def main():
@@ -961,7 +1116,8 @@ def main():
     first = list(map(int, lines[1].split()))
     n = int(lines[2])
     second = list(map(int, lines[3].split()))
-    print(f"{median_of_two(first, second):.1f}")
+    result = median_of_two(first, second)
+    print(f"{result:.1f}")
 
 
 if __name__ == "__main__":
@@ -970,7 +1126,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-double medianOfTwo(const vector<long long> &left, const vector<long long> &right) {
+double medianOfTwo(const vector<long long>& left, const vector<long long>& right) {
     // TODO: return the median of both arrays combined
     return 0.0;
 }
@@ -988,7 +1144,8 @@ int main() {
     vector<long long> second(n);
     for (long long &value : second) cin >> value;
 
-    cout << fixed << setprecision(1) << medianOfTwo(first, second) << '\n';
+    double result = medianOfTwo(first, second);
+    cout << fixed << setprecision(1) << result << '\n';
     return 0;
 }
 `,
@@ -1004,15 +1161,16 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int m = Integer.parseInt(reader.readLine().trim());
-        StringTokenizer leftTokens = new StringTokenizer(reader.readLine());
-        long[] left = new long[m];
-        for (int i = 0; i < m; i++) left[i] = Long.parseLong(leftTokens.nextToken());
+        long[] first = new long[m];
+        StringTokenizer firstTokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < m; i += 1) first[i] = Long.parseLong(firstTokens.nextToken());
         int n = Integer.parseInt(reader.readLine().trim());
-        StringTokenizer rightTokens = new StringTokenizer(reader.readLine());
-        long[] right = new long[n];
-        for (int i = 0; i < n; i++) right[i] = Long.parseLong(rightTokens.nextToken());
+        long[] second = new long[n];
+        StringTokenizer secondTokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < n; i += 1) second[i] = Long.parseLong(secondTokens.nextToken());
 
-        System.out.println(String.format(Locale.US, "%.1f", medianOfTwo(left, right)));
+        double result = medianOfTwo(first, second);
+        System.out.println(String.format(Locale.US, "%.1f", result));
     }
 }
 `,

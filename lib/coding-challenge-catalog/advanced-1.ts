@@ -30,7 +30,9 @@ export const ADVANCED_CHALLENGES_1: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
@@ -39,7 +41,8 @@ function maxSubarray(values) {
   return 0
 }
 
-console.log(maxSubarray(numbers))
+const result = maxSubarray(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -52,8 +55,9 @@ def max_subarray(values):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    print(max_subarray(values))
+    nums = list(map(int, lines[1].split()))
+    result = max_subarray(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -62,16 +66,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long maxSubarray(const vector<long long>& values) {
+    // TODO: return the largest sum of a non-empty contiguous subarray
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the largest sum of a non-empty contiguous subarray
+    long long result = maxSubarray(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -79,14 +89,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long maxSubarray(long[] values) {
+        // TODO: return the largest sum of a non-empty contiguous subarray
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the largest sum of a non-empty contiguous subarray
+        long result = maxSubarray(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -134,30 +150,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
 function productExceptSelf(values) {
   // TODO: return an array where result[i] is the product of all other values
-  return values
+  return []
 }
 
-console.log(productExceptSelf(numbers).join(' '))
+const result = productExceptSelf(numbers)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
 def product_except_self(values):
     # TODO: return an array where result[i] is the product of all other values
-    return values
+    return []
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    print(*product_except_self(values))
+    nums = list(map(int, lines[1].split()))
+    result = product_except_self(nums)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -166,16 +186,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> productExceptSelf(const vector<long long>& values) {
+    // TODO: return an array where result[i] is the product of all other values
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print result[i], the product of every value except values[i]
+    vector<long long> result = productExceptSelf(numbers);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -183,14 +213,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] productExceptSelf(long[] values) {
+        // TODO: return an array where result[i] is the product of all other values
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print result[i], the product of every value except values[i]
+        long[] result = productExceptSelf(numbers);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -231,31 +272,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const words = lines[1].split(/\s+/)
 
-function groupAnagrams(values) {
+function groupAnagrams(words) {
   // TODO: return groups (each an array of words) sorted as described
-  return [values]
+  return []
 }
 
-console.log(groupAnagrams(words).map((group) => group.join(' ')).join('\n'))
+const result = groupAnagrams(words)
+console.log(result.map((group) => group.join(' ')).join('\n'))
 `,
       python: String.raw`import sys
 
 
-def group_anagrams(values):
-    # TODO: return groups (each a list of words) sorted as described
-    return [values]
+def group_anagrams(words):
+    # TODO: return groups (each an array of words) sorted as described
+    return []
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     words = lines[1].split()
-    formatted = [" ".join(group) for group in group_anagrams(words)]
-    print("\n".join(formatted))
+    result = group_anagrams(words)
+    print("\n".join(" ".join(group) for group in result))
 
 
 if __name__ == "__main__":
@@ -263,6 +307,11 @@ if __name__ == "__main__":
 `,
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
+
+vector<vector<string>> groupAnagrams(const vector<string>& words) {
+    // TODO: return groups (each an array of words) sorted as described
+    return {};
+}
 
 int main() {
     ios::sync_with_stdio(false);
@@ -273,7 +322,14 @@ int main() {
     vector<string> words(n);
     for (string &word : words) cin >> word;
 
-    // TODO: group the anagrams, sort each group, sort the groups, and print them
+    vector<vector<string>> result = groupAnagrams(words);
+    for (const auto &group : result) {
+        for (size_t i = 0; i < group.size(); i += 1) {
+            if (i > 0) cout << ' ';
+            cout << group[i];
+        }
+        cout << '\n';
+    }
     return 0;
 }
 `,
@@ -281,14 +337,22 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static List<List<String>> groupAnagrams(String[] words) {
+        // TODO: return groups (each an array of words) sorted as described
+        return new ArrayList<>();
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
-        StringTokenizer tokens = new StringTokenizer(reader.readLine());
         String[] words = new String[n];
-        for (int i = 0; i < n; i++) words[i] = tokens.nextToken();
+        StringTokenizer tokens = new StringTokenizer(reader.readLine());
+        for (int i = 0; i < n; i += 1) words[i] = tokens.nextToken();
 
-        // TODO: group the anagrams, sort each group, sort the groups, and print them
+        List<List<String>> result = groupAnagrams(words);
+        for (List<String> group : result) {
+            System.out.println(String.join(" ", group));
+        }
     }
 }
 `,
@@ -334,23 +398,27 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const amount = Number(lines[0])
+const k = Number(lines[1])
 const coins = lines[2].split(/\s+/).map(Number)
 
-function minCoins(target, values) {
+function minCoins(amount, coins) {
   // TODO: return the minimum number of coins, or -1 if it is impossible
-  return -1
+  return 0
 }
 
-console.log(minCoins(amount, coins))
+const result = minCoins(amount, coins)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def min_coins(target, values):
+def min_coins(amount, coins):
     # TODO: return the minimum number of coins, or -1 if it is impossible
-    return -1
+    return 0
 
 
 def main():
@@ -358,7 +426,8 @@ def main():
     amount = int(lines[0])
     k = int(lines[1])
     coins = list(map(int, lines[2].split()))
-    print(min_coins(amount, coins))
+    result = min_coins(amount, coins)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -367,16 +436,23 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long minCoins(long long amount, const vector<long long>& coins) {
+    // TODO: return the minimum number of coins, or -1 if it is impossible
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int amount, k;
+    long long amount;
+    int k;
     cin >> amount >> k;
-    vector<int> coins(k);
-    for (int &coin : coins) cin >> coin;
+    vector<long long> coins(k);
+    for (long long &coin : coins) cin >> coin;
 
-    // TODO: print the minimum number of coins, or -1 if it is impossible
+    long long result = minCoins(amount, coins);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -384,15 +460,21 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long minCoins(long amount, long[] coins) {
+        // TODO: return the minimum number of coins, or -1 if it is impossible
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int amount = Integer.parseInt(reader.readLine().trim());
+        long amount = Long.parseLong(reader.readLine().trim());
         int k = Integer.parseInt(reader.readLine().trim());
+        long[] coins = new long[k];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        int[] coins = new int[k];
-        for (int i = 0; i < k; i++) coins[i] = Integer.parseInt(tokens.nextToken());
+        for (int i = 0; i < k; i += 1) coins[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the minimum number of coins, or -1 if it is impossible
+        long result = minCoins(amount, coins);
+        System.out.println(result);
     }
 }
 `,
@@ -427,26 +509,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const n = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-function climbWays(steps) {
+function climbWays(n) {
   // TODO: return the number of distinct ways to climb the stairs
   return 0
 }
 
-console.log(climbWays(n))
+const result = climbWays(n)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def climb_ways(steps):
+def climb_ways(n):
     # TODO: return the number of distinct ways to climb the stairs
     return 0
 
 
 def main():
     n = int(sys.stdin.read().strip())
-    print(climb_ways(n))
+    result = climb_ways(n)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -455,29 +541,38 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long climbWays(long long n) {
+    // TODO: return the number of distinct ways to climb the stairs
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    long long n;
     cin >> n;
 
-    // TODO: print the number of distinct ways to climb n stairs
+    long long result = climbWays(n);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int climbWays(int steps) {
+    static long climbWays(long n) {
         // TODO: return the number of distinct ways to climb the stairs
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        System.out.println(climbWays(n));
+        long n = Long.parseLong(reader.readLine().trim());
+
+        long result = climbWays(n);
+        System.out.println(result);
     }
 }
 `,

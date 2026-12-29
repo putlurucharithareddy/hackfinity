@@ -29,14 +29,17 @@ export const BEGINNER_CHALLENGES_2: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const line = require('node:fs').readFileSync(0, 'utf8').split(/\r?\n/)[0]
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const text = input
 
 function countVowels(text) {
   // TODO: return the number of vowels in the text
   return 0
 }
 
-console.log(countVowels(line))
+const result = countVowels(text)
+console.log(result)
 `,
       python: String.raw`import sys
 
@@ -47,8 +50,9 @@ def count_vowels(text):
 
 
 def main():
-    line = sys.stdin.readline().rstrip("\n")
-    print(count_vowels(line))
+    text = sys.stdin.read().strip()
+    result = count_vowels(text)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -57,31 +61,40 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long countVowels(const string& text) {
+    // TODO: return the number of vowels in the text
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    string line;
-    getline(cin, line);
-    if (!line.empty() && line.back() == '\r') line.pop_back();
+    string text;
+    getline(cin, text);
 
-    // TODO: count the vowels and print the total
+    long long result = countVowels(text);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int countVowels(String text) {
+    static long countVowels(String text) {
         // TODO: return the number of vowels in the text
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String line = reader.readLine();
-        if (line == null) line = "";
-        System.out.println(countVowels(line));
+        String text = reader.readLine();
+        if (text == null) text = "";
+        text = text.trim();
+
+        long result = countVowels(text);
+        System.out.println(result);
     }
 }
 `,
@@ -125,26 +138,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const n = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-function factorial(value) {
-  // TODO: return value! as a BigInt
+function factorial(n) {
+  // TODO: return n! as a 64-bit integer
   return 1n
 }
 
-console.log(factorial(n).toString())
+const result = factorial(n)
+console.log(result.toString())
 `,
       python: String.raw`import sys
 
 
-def factorial(value):
-    # TODO: return value!
+def factorial(n):
+    # TODO: return n! as a 64-bit integer
     return 1
 
 
 def main():
     n = int(sys.stdin.read().strip())
-    print(factorial(n))
+    result = factorial(n)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -153,29 +170,38 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long factorial(long long n) {
+    // TODO: return n! as a 64-bit integer
+    return 1;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    long long n;
     cin >> n;
 
-    // TODO: compute n! using a 64-bit integer and print the result
+    long long result = factorial(n);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static long factorial(int value) {
-        // TODO: return value!
+    static long factorial(long n) {
+        // TODO: return n! as a 64-bit integer
         return 1;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        System.out.println(factorial(n));
+        long n = Long.parseLong(reader.readLine().trim());
+
+        long result = factorial(n);
+        System.out.println(result);
     }
 }
 `,
@@ -210,26 +236,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const n = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-function fibonacci(value) {
+function fibonacci(n) {
   // TODO: return the n-th Fibonacci number
   return 0
 }
 
-console.log(fibonacci(n))
+const result = fibonacci(n)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def fibonacci(value):
+def fibonacci(n):
     # TODO: return the n-th Fibonacci number
     return 0
 
 
 def main():
     n = int(sys.stdin.read().strip())
-    print(fibonacci(n))
+    result = fibonacci(n)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -238,7 +268,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-long long fibonacci(int value) {
+long long fibonacci(long long n) {
     // TODO: return the n-th Fibonacci number
     return 0;
 }
@@ -247,24 +277,29 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
+    long long n;
     cin >> n;
-    cout << fibonacci(n) << '\n';
+
+    long long result = fibonacci(n);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static long fibonacci(int value) {
+    static long fibonacci(long n) {
         // TODO: return the n-th Fibonacci number
         return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(reader.readLine().trim());
-        System.out.println(fibonacci(n));
+        long n = Long.parseLong(reader.readLine().trim());
+
+        long result = fibonacci(n);
+        System.out.println(result);
     }
 }
 `,
@@ -299,26 +334,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const n = Number(require('node:fs').readFileSync(0, 'utf8').trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const n = Number(input)
 
-function digitSum(number) {
+function digitSum(n) {
   // TODO: return the sum of the digits
   return 0
 }
 
-console.log(digitSum(n))
+const result = digitSum(n)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def digit_sum(number):
+def digit_sum(n):
     # TODO: return the sum of the digits
     return 0
 
 
 def main():
     n = int(sys.stdin.read().strip())
-    print(digit_sum(n))
+    result = digit_sum(n)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -327,6 +366,11 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long digitSum(long long n) {
+    // TODO: return the sum of the digits
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -334,14 +378,16 @@ int main() {
     long long n;
     cin >> n;
 
-    // TODO: compute the sum of the digits of n and print it
+    long long result = digitSum(n);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int digitSum(long number) {
+    static long digitSum(long n) {
         // TODO: return the sum of the digits
         return 0;
     }
@@ -349,7 +395,9 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         long n = Long.parseLong(reader.readLine().trim());
-        System.out.println(digitSum(n));
+
+        long result = digitSum(n);
+        System.out.println(result);
     }
 }
 `,
@@ -390,7 +438,9 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
@@ -414,8 +464,8 @@ def unique_values(values):
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    result = unique_values(values)
+    nums = list(map(int, lines[1].split()))
+    result = unique_values(nums)
     print(len(result))
     print(*result)
 
@@ -426,16 +476,27 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> uniqueValues(const vector<long long>& values) {
+    // TODO: return the unique values in sorted order
+    return values;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the number of unique values, then the unique values
+    vector<long long> result = uniqueValues(numbers);
+    cout << result.size() << '\n';
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -443,14 +504,26 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] uniqueValues(long[] values) {
+        // TODO: return the unique values in sorted order
+        return values;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the number of unique values, then the unique values
+        long[] result = uniqueValues(numbers);
+        System.out.println(result.length);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,

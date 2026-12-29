@@ -26,26 +26,30 @@ export const INTERMEDIATE_CHALLENGES_2: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const value = input
 
-function firstUnique(text) {
+function firstUnique(value) {
   // TODO: return the index of the first non-repeating character, or -1
-  return -1
+  return 0
 }
 
-console.log(firstUnique(value))
+const result = firstUnique(value)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def first_unique(text):
+def first_unique(value):
     # TODO: return the index of the first non-repeating character, or -1
-    return -1
+    return 0
 
 
 def main():
     value = sys.stdin.read().strip()
-    print(first_unique(value))
+    result = first_unique(value)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -54,6 +58,11 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long firstUnique(const string& value) {
+    // TODO: return the index of the first non-repeating character, or -1
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
@@ -61,22 +70,28 @@ int main() {
     string value;
     cin >> value;
 
-    // TODO: print the index of the first non-repeating character, or -1
+    long long result = firstUnique(value);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
-    static int firstUnique(String value) {
+    static long firstUnique(String value) {
         // TODO: return the index of the first non-repeating character, or -1
-        return -1;
+        return 0;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String value = reader.readLine().trim();
-        System.out.println(firstUnique(value));
+        String value = reader.readLine();
+        if (value == null) value = "";
+        value = value.trim();
+
+        long result = firstUnique(value);
+        System.out.println(result);
     }
 }
 `,
@@ -115,30 +130,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
 function majority(values) {
   // TODO: return the majority element
-  return values[0]
+  return 0
 }
 
-console.log(majority(numbers))
+const result = majority(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
 def majority(values):
     # TODO: return the majority element
-    return values[0]
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    values = list(map(int, lines[1].split()))
-    print(majority(values))
+    nums = list(map(int, lines[1].split()))
+    result = majority(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -147,16 +166,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long majority(const vector<long long>& values) {
+    // TODO: return the majority element
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the majority element
+    long long result = majority(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -164,14 +189,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long majority(long[] values) {
+        // TODO: return the majority element
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the majority element
+        long result = majority(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -211,30 +242,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const [n, k] = lines[0].split(/\s+/).map(Number)
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function rotate(values, steps) {
-  // TODO: return the array rotated to the right by steps positions
+function rotate(values, k) {
+  // TODO: return the array rotated to the right by k positions
   return values
 }
 
-console.log(rotate(numbers, k).join(' '))
+const result = rotate(numbers, k)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def rotate(values, steps):
-    # TODO: return the array rotated to the right by steps positions
+def rotate(values, k):
+    # TODO: return the array rotated to the right by k positions
     return values
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n, k = map(int, lines[0].split())
-    values = list(map(int, lines[1].split()))
-    print(*rotate(values, k))
+    nums = list(map(int, lines[1].split()))
+    result = rotate(nums, k)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -243,17 +278,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> rotate(const vector<long long>& values, long long k) {
+    // TODO: return the array rotated to the right by k positions
+    return values;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int n;
-    long long k;
+    int n, k;
     cin >> n >> k;
-    vector<long long> values(n);
-    for (long long &value : values) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: rotate the array to the right by k positions and print it
+    vector<long long> result = rotate(numbers, k);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -261,16 +305,27 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] rotate(long[] values, long k) {
+        // TODO: return the array rotated to the right by k positions
+        return values;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
         int n = Integer.parseInt(header.nextToken());
-        long k = Long.parseLong(header.nextToken());
+        int k = Integer.parseInt(header.nextToken());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] values = new long[n];
-        for (int i = 0; i < n; i++) values[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: rotate the array to the right by k positions and print it
+        long[] result = rotate(numbers, k);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -309,30 +364,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const words = lines.slice(1, n + 1)
 
-function longestPrefix(values) {
-  // TODO: return the longest common prefix, or 'NONE' when there is none
+function longestPrefix(words) {
+  // TODO: return the longest common prefix, or "NONE" when there is none
   return 'NONE'
 }
 
-console.log(longestPrefix(words))
+const result = longestPrefix(words)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def longest_prefix(values):
+def longest_prefix(words):
     # TODO: return the longest common prefix, or "NONE" when there is none
-    return "NONE"
+    return 'NONE'
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
-    words = lines[1 : n + 1]
-    print(longest_prefix(words))
+    words = [lines[1 + i].strip() for i in range(n)]
+    result = longest_prefix(words)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -340,6 +399,11 @@ if __name__ == "__main__":
 `,
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
+
+string longestPrefix(const vector<string>& words) {
+    // TODO: return the longest common prefix, or "NONE" when there is none
+    return "NONE";
+}
 
 int main() {
     ios::sync_with_stdio(false);
@@ -350,20 +414,28 @@ int main() {
     vector<string> words(n);
     for (string &word : words) cin >> word;
 
-    // TODO: print the longest common prefix, or NONE when there is none
+    string result = longestPrefix(words);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
+    static String longestPrefix(String[] words) {
+        // TODO: return the longest common prefix, or "NONE" when there is none
+        return "NONE";
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
         String[] words = new String[n];
-        for (int i = 0; i < n; i++) words[i] = reader.readLine().trim();
+        for (int i = 0; i < n; i += 1) words[i] = reader.readLine().trim();
 
-        // TODO: print the longest common prefix, or NONE when there is none
+        String result = longestPrefix(words);
+        System.out.println(result);
     }
 }
 `,
@@ -398,26 +470,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const value = require('node:fs').readFileSync(0, 'utf8').replace(/\r?\n$/, '')
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const value = input
 
-function isValid(input) {
-  // TODO: return true or false
+function isValid(value) {
+  // TODO: return true when every bracket is closed in the correct order
   return false
 }
 
-console.log(isValid(value) ? 'true' : 'false')
+const result = isValid(value)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
 
 def is_valid(value):
-    # TODO: return True or False
+    # TODO: return True when every bracket is closed in the correct order
     return False
 
 
 def main():
     value = sys.stdin.read().strip()
-    print("true" if is_valid(value) else "false")
+    result = is_valid(value)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -426,8 +502,8 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool isValid(const string &value) {
-    // TODO: return true or false
+bool isValid(const string& value) {
+    // TODO: return true when every bracket is closed in the correct order
     return false;
 }
 
@@ -436,17 +512,19 @@ int main() {
     cin.tie(nullptr);
 
     string value;
-    getline(cin, value);
-    if (!value.empty() && value.back() == '\r') value.pop_back();
-    cout << (isValid(value) ? "true" : "false") << '\n';
+    cin >> value;
+
+    bool result = isValid(value);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static boolean isValid(String value) {
-        // TODO: return true or false
+        // TODO: return true when every bracket is closed in the correct order
         return false;
     }
 
@@ -454,7 +532,10 @@ public class Main {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String value = reader.readLine();
         if (value == null) value = "";
-        System.out.println(isValid(value) ? "true" : "false");
+        value = value.trim();
+
+        boolean result = isValid(value);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,

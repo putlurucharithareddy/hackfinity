@@ -30,30 +30,34 @@ export const INTERMEDIATE_CHALLENGES_3: CodingChallenge[] = [
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function missingNumber(nums) {
-  // TODO: return the missing number from the range 0 to nums.length
-  return -1
+function missingNumber(values) {
+  // TODO: return the missing number from the range 0 to n
+  return 0
 }
 
-console.log(missingNumber(numbers))
+const result = missingNumber(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def missing_number(nums):
-    # TODO: return the missing number from the range 0 to len(nums)
-    return -1
+def missing_number(values):
+    # TODO: return the missing number from the range 0 to n
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print(missing_number(nums))
+    result = missing_number(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -62,16 +66,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long missingNumber(const vector<long long>& values) {
+    // TODO: return the missing number from the range 0 to n
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the missing number from the range 0 to n
+    long long result = missingNumber(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -79,14 +89,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long missingNumber(long[] values) {
+        // TODO: return the missing number from the range 0 to n
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the missing number from the range 0 to n
+        long result = missingNumber(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -125,30 +141,34 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function findDuplicate(nums) {
+function findDuplicate(values) {
   // TODO: return the value that appears twice
-  return -1
+  return 0
 }
 
-console.log(findDuplicate(numbers))
+const result = findDuplicate(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def find_duplicate(nums):
+def find_duplicate(values):
     # TODO: return the value that appears twice
-    return -1
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print(find_duplicate(nums))
+    result = find_duplicate(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -157,16 +177,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long findDuplicate(const vector<long long>& values) {
+    // TODO: return the value that appears twice
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n + 1);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the value that appears twice
+    long long result = findDuplicate(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -174,14 +200,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long findDuplicate(long[] values) {
+        // TODO: return the value that appears twice
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n + 1];
-        for (int i = 0; i <= n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the value that appears twice
+        long result = findDuplicate(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -221,21 +253,24 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function singleNumber(nums) {
+function singleNumber(values) {
   // TODO: return the value that appears exactly once
   return 0
 }
 
-console.log(singleNumber(numbers))
+const result = singleNumber(numbers)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def single_number(nums):
+def single_number(values):
     # TODO: return the value that appears exactly once
     return 0
 
@@ -244,7 +279,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print(single_number(nums))
+    result = single_number(nums)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -253,16 +289,22 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long singleNumber(const vector<long long>& values) {
+    // TODO: return the value that appears exactly once
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the value that appears exactly once
+    long long result = singleNumber(numbers);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -270,14 +312,20 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long singleNumber(long[] values) {
+        // TODO: return the value that appears exactly once
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the value that appears exactly once
+        long result = singleNumber(numbers);
+        System.out.println(result);
     }
 }
 `,
@@ -312,26 +360,30 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const text = require('node:fs').readFileSync(0, 'utf8').trim()
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim()
+const value = input
 
 function longestPalindrome(value) {
   // TODO: return the longest palindromic substring
-  return ''
+  return value
 }
 
-console.log(longestPalindrome(text))
+const result = longestPalindrome(value)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
 def longest_palindrome(value):
     # TODO: return the longest palindromic substring
-    return ""
+    return value
 
 
 def main():
-    text = sys.stdin.read().strip()
-    print(longest_palindrome(text))
+    value = sys.stdin.read().strip()
+    result = longest_palindrome(value)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -340,34 +392,40 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-string longestPalindrome(const string &value) {
+string longestPalindrome(const string& value) {
     // TODO: return the longest palindromic substring
-    return "";
+    return value;
 }
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    string text;
-    cin >> text;
+    string value;
+    cin >> value;
 
-    cout << longestPalindrome(text) << '\n';
+    string result = longestPalindrome(value);
+    cout << result << '\n';
     return 0;
 }
 `,
       java: String.raw`import java.io.*;
+import java.util.*;
 
 public class Main {
     static String longestPalindrome(String value) {
         // TODO: return the longest palindromic substring
-        return "";
+        return value;
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-        String text = reader.readLine().trim();
-        System.out.println(longestPalindrome(text));
+        String value = reader.readLine();
+        if (value == null) value = "";
+        value = value.trim();
+
+        String result = longestPalindrome(value);
+        System.out.println(result);
     }
 }
 `,
@@ -402,32 +460,36 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 const target = Number(lines[2])
 
-function minSubarrayLength(nums, k) {
+function minSubarrayLength(values, target) {
   // TODO: return the shortest subarray length with sum at least k, or -1
-  return -1
+  return 0
 }
 
-console.log(minSubarrayLength(numbers, target))
+const result = minSubarrayLength(numbers, target)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def min_subarray_length(nums, k):
+def min_subarray_length(values, target):
     # TODO: return the shortest subarray length with sum at least k, or -1
-    return -1
+    return 0
 
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    k = int(lines[2])
-    print(min_subarray_length(nums, k))
+    target = int(lines[2])
+    result = min_subarray_length(nums, target)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -436,18 +498,24 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long minSubarrayLength(const vector<long long>& values, long long target) {
+    // TODO: return the shortest subarray length with sum at least k, or -1
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
-    long long k;
-    cin >> k;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
+    long long target;
+    cin >> target;
 
-    // TODO: print the shortest subarray length with sum at least k, or -1
+    long long result = minSubarrayLength(numbers, target);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -455,15 +523,21 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long minSubarrayLength(long[] values, long target) {
+        // TODO: return the shortest subarray length with sum at least k, or -1
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
-        long k = Long.parseLong(reader.readLine().trim());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
+        long target = Long.parseLong(reader.readLine().trim());
 
-        // TODO: print the shortest subarray length with sum at least k, or -1
+        long result = minSubarrayLength(numbers, target);
+        System.out.println(result);
     }
 }
 `,
@@ -498,22 +572,25 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function nextGreater(nums) {
+function nextGreater(values) {
   // TODO: return an array with the next greater element for every position
   return []
 }
 
-console.log(nextGreater(numbers).join(' '))
+const result = nextGreater(numbers)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def next_greater(nums):
-    # TODO: return a list with the next greater element for every position
+def next_greater(values):
+    # TODO: return an array with the next greater element for every position
     return []
 
 
@@ -521,7 +598,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
-    print(*next_greater(nums))
+    result = next_greater(nums)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -530,16 +608,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> nextGreater(const vector<long long>& values) {
+    // TODO: return an array with the next greater element for every position
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the next greater element for every position, or -1 when there is none
+    vector<long long> result = nextGreater(numbers);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -547,14 +635,25 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] nextGreater(long[] values) {
+        // TODO: return an array with the next greater element for every position
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the next greater element for every position, or -1 when there is none
+        long[] result = nextGreater(numbers);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -592,14 +691,17 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const board = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/).map((row) => row.trim())
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const board = input.map((row) => row.trim())
 
-function isValidSudoku(grid) {
+function isValidSudoku(board) {
   // TODO: return true when no row, column, or 3 x 3 box repeats a digit
   return false
 }
 
-console.log(isValidSudoku(board) ? 'true' : 'false')
+const result = isValidSudoku(board)
+console.log(result ? 'true' : 'false')
 `,
       python: String.raw`import sys
 
@@ -610,8 +712,9 @@ def is_valid_sudoku(board):
 
 
 def main():
-    board = sys.stdin.read().strip().splitlines()
-    print("true" if is_valid_sudoku(board) else "false")
+    board = [line.strip() for line in sys.stdin.read().strip().splitlines()]
+    result = is_valid_sudoku(board)
+    print("true" if result else "false")
 
 
 if __name__ == "__main__":
@@ -620,7 +723,7 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
-bool isValidSudoku(const vector<string> &board) {
+bool isValidSudoku(const vector<string>& board) {
     // TODO: return true when no row, column, or 3 x 3 box repeats a digit
     return false;
 }
@@ -632,7 +735,8 @@ int main() {
     vector<string> board(9);
     for (string &row : board) cin >> row;
 
-    cout << (isValidSudoku(board) ? "true" : "false") << '\n';
+    bool result = isValidSudoku(board);
+    cout << (result ? "true" : "false") << '\n';
     return 0;
 }
 `,
@@ -648,8 +752,10 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String[] board = new String[9];
-        for (int r = 0; r < 9; r++) board[r] = reader.readLine().trim();
-        System.out.println(isValidSudoku(board) ? "true" : "false");
+        for (int i = 0; i < 9; i += 1) board[i] = reader.readLine().trim();
+
+        boolean result = isValidSudoku(board);
+        System.out.println(result ? "true" : "false");
     }
 }
 `,
@@ -694,16 +800,19 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
-const [rows, cols] = lines[0].split(/\s+/).map(Number)
-const matrix = lines.slice(1, rows + 1).map((row) => row.split(/\s+/).map(Number))
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
+const [rowCount, colCount] = lines[0].split(/\s+/).map(Number)
+const grid = lines.slice(1, rowCount + 1).map((row) => row.split(/\s+/).map(Number))
 
 function spiralOrder(grid) {
   // TODO: return every element of grid in clockwise spiral order
   return []
 }
 
-console.log(spiralOrder(matrix).join(' '))
+const result = spiralOrder(grid)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
@@ -715,9 +824,10 @@ def spiral_order(grid):
 
 def main():
     lines = sys.stdin.read().strip().splitlines()
-    rows, cols = map(int, lines[0].split())
-    grid = [list(map(int, lines[i + 1].split())) for i in range(rows)]
-    print(*spiral_order(grid))
+    row_count, col_count = map(int, lines[0].split())
+    grid = [list(map(int, lines[1 + i].split())) for i in range(row_count)]
+    result = spiral_order(grid)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -726,18 +836,28 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> spiralOrder(const vector<vector<long long>>& grid) {
+    // TODO: return every element of grid in clockwise spiral order
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int rows, cols;
-    cin >> rows >> cols;
-    vector<vector<long long>> grid(rows, vector<long long>(cols));
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) cin >> grid[i][j];
+    int rowCount, colCount;
+    cin >> rowCount >> colCount;
+    vector<vector<long long>> grid(rowCount, vector<long long>(colCount));
+    for (int i = 0; i < rowCount; i += 1) {
+        for (int j = 0; j < colCount; j += 1) cin >> grid[i][j];
     }
 
-    // TODO: print every element in clockwise spiral order separated by spaces
+    vector<long long> result = spiralOrder(grid);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -745,18 +865,29 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] spiralOrder(long[][] grid) {
+        // TODO: return every element of grid in clockwise spiral order
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
-        int rows = Integer.parseInt(header.nextToken());
-        int cols = Integer.parseInt(header.nextToken());
-        long[][] grid = new long[rows][cols];
-        for (int i = 0; i < rows; i++) {
+        int rowCount = Integer.parseInt(header.nextToken());
+        int colCount = Integer.parseInt(header.nextToken());
+        long[][] grid = new long[rowCount][colCount];
+        for (int i = 0; i < rowCount; i += 1) {
             StringTokenizer tokens = new StringTokenizer(reader.readLine());
-            for (int j = 0; j < cols; j++) grid[i][j] = Long.parseLong(tokens.nextToken());
+            for (int j = 0; j < colCount; j += 1) grid[i][j] = Long.parseLong(tokens.nextToken());
         }
 
-        // TODO: print every element in clockwise spiral order separated by spaces
+        long[] result = spiralOrder(grid);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
@@ -805,24 +936,27 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const n = Number(lines[0])
 const numbers = lines[1].split(/\s+/).map(Number)
 const target = Number(lines[2])
 
-function search(nums, goal) {
+function search(values, target) {
   // TODO: return the index of goal, or -1 when it is absent
-  return -1
+  return 0
 }
 
-console.log(search(numbers, target))
+const result = search(numbers, target)
+console.log(result)
 `,
       python: String.raw`import sys
 
 
-def search(nums, goal):
+def search(values, target):
     # TODO: return the index of goal, or -1 when it is absent
-    return -1
+    return 0
 
 
 def main():
@@ -830,7 +964,8 @@ def main():
     n = int(lines[0])
     nums = list(map(int, lines[1].split()))
     target = int(lines[2])
-    print(search(nums, target))
+    result = search(nums, target)
+    print(result)
 
 
 if __name__ == "__main__":
@@ -839,18 +974,24 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+long long search(const vector<long long>& values, long long target) {
+    // TODO: return the index of goal, or -1 when it is absent
+    return 0;
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n;
     cin >> n;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
     long long target;
     cin >> target;
 
-    // TODO: print the index of target, or -1 when it is absent
+    long long result = search(numbers, target);
+    cout << result << '\n';
     return 0;
 }
 `,
@@ -858,15 +999,21 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long search(long[] values, long target) {
+        // TODO: return the index of goal, or -1 when it is absent
+        return 0;
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(reader.readLine().trim());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
         long target = Long.parseLong(reader.readLine().trim());
 
-        // TODO: print the index of target, or -1 when it is absent
+        long result = search(numbers, target);
+        System.out.println(result);
     }
 }
 `,
@@ -905,21 +1052,24 @@ public class Main {
       },
     ],
     starterCode: {
-      javascript: String.raw`const lines = require('node:fs').readFileSync(0, 'utf8').trim().split(/\r?\n/)
+      javascript: String.raw`const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8').trim().split(/\r?\n/)
+const lines = input
 const [n, k] = lines[0].split(/\s+/).map(Number)
 const numbers = lines[1].split(/\s+/).map(Number)
 
-function topKFrequent(nums, count) {
-  // TODO: return the count most frequent values, ties broken by smaller value first
+function topKFrequent(values, k) {
+  // TODO: return the k most frequent values, ties broken by smaller value first
   return []
 }
 
-console.log(topKFrequent(numbers, k).join(' '))
+const result = topKFrequent(numbers, k)
+console.log(result.join(' '))
 `,
       python: String.raw`import sys
 
 
-def top_k_frequent(nums, k):
+def top_k_frequent(values, k):
     # TODO: return the k most frequent values, ties broken by smaller value first
     return []
 
@@ -928,7 +1078,8 @@ def main():
     lines = sys.stdin.read().strip().splitlines()
     n, k = map(int, lines[0].split())
     nums = list(map(int, lines[1].split()))
-    print(*top_k_frequent(nums, k))
+    result = top_k_frequent(nums, k)
+    print(*result)
 
 
 if __name__ == "__main__":
@@ -937,16 +1088,26 @@ if __name__ == "__main__":
       cpp: String.raw`#include <bits/stdc++.h>
 using namespace std;
 
+vector<long long> topKFrequent(const vector<long long>& values, long long k) {
+    // TODO: return the k most frequent values, ties broken by smaller value first
+    return {};
+}
+
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
     int n, k;
     cin >> n >> k;
-    vector<long long> nums(n);
-    for (long long &value : nums) cin >> value;
+    vector<long long> numbers(n);
+    for (long long &value : numbers) cin >> value;
 
-    // TODO: print the k most frequent values, ties broken by smaller value first
+    vector<long long> result = topKFrequent(numbers, k);
+    for (size_t i = 0; i < result.size(); i += 1) {
+        if (i > 0) cout << ' ';
+        cout << result[i];
+    }
+    cout << '\n';
     return 0;
 }
 `,
@@ -954,16 +1115,27 @@ int main() {
 import java.util.*;
 
 public class Main {
+    static long[] topKFrequent(long[] values, long k) {
+        // TODO: return the k most frequent values, ties broken by smaller value first
+        return new long[0];
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer header = new StringTokenizer(reader.readLine());
         int n = Integer.parseInt(header.nextToken());
         int k = Integer.parseInt(header.nextToken());
+        long[] numbers = new long[n];
         StringTokenizer tokens = new StringTokenizer(reader.readLine());
-        long[] nums = new long[n];
-        for (int i = 0; i < n; i++) nums[i] = Long.parseLong(tokens.nextToken());
+        for (int i = 0; i < n; i += 1) numbers[i] = Long.parseLong(tokens.nextToken());
 
-        // TODO: print the k most frequent values, ties broken by smaller value first
+        long[] result = topKFrequent(numbers, k);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < result.length; i += 1) {
+            if (i > 0) line.append(' ');
+            line.append(result[i]);
+        }
+        System.out.println(line);
     }
 }
 `,
